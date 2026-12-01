@@ -21,16 +21,31 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 `agent_kit`, `agent_kit_core` and `agent_kit_bubblepaw` come from
-`BubbleBuffer/agent-kit` at a commit hash (currently 0.21.1, `bee0480`). The ref is the commit hash
+`BubbleBuffer/agent-kit` at a commit hash (currently v0.22.0, `0d4ae6c`). The ref is the commit hash
 because the kit's packages depend on each other by path inside that repository,
 and pub resolves those to the hash; a tag in the app would conflict with it.
 v0.15.2 added `BubblePawBackend.connectionLost` (idle exit detection); v0.15.3
 added "Rewind from here" and hides the empty ledger.
 `flutter_rust_bridge` is pinned to `2.13.0`, the version of the generated bindings, and
 `bubblepaw_desktop_native` is a path dependency on `native/`, built by `rust_builder/`
-(Cargokit). `bb_ui` is pinned to the kit's own pin, bb-ui 0.9.1 (commit `012d9f2`); the two must stay
-equal or pub cannot resolve. The `bb_lints` plugin in `analysis_options.yaml` uses the same commit. The kit's fonts are bundled in
+(Cargokit). `bb_ui` is pinned to the kit's own pin, bb-ui `v0.14.0` (a tag, as the kit declares it); the two must stay
+equal or pub cannot resolve. `bb_ui_testing` and the `bb_lints` plugin in `analysis_options.yaml` use the same tag. The kit's fonts are bundled in
 `assets/fonts` (the kit says hosts do that), with their OFL licences.
+
+## Commands and intents
+
+bb-ui controls do not take callbacks; a button or switch names an `Intent` and an
+`Action` above it answers (a control with no enabled Action draws disabled).
+The app's intents sit in one file per area (`screens/screen_intents.dart`,
+`settings/settings_intents.dart`, `remote/remote_intents.dart`); an intent with
+a payload extends `ValueIntent`, so two equal ones count as one action in the
+control inventory (`test/control_inventory_test.dart`). The `Actions` that
+answer them are placed next to the state that does the work: the shell in
+`app.dart`, a settings page or dialog in its own state, with an `enabled:` guard
+where the control used to get `onTap: null`. Dialogs and sheets opened with
+bb-ui's route functions see the opener's Actions; the routes the app pushes
+itself wrap their page in `RouteDismissActions` so `DismissIntent` closes them.
+App-local widgets built on `Hover` keep their `onTap`.
 
 ## Tokens and density
 

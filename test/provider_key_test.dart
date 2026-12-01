@@ -5,7 +5,7 @@
 // fake host settings: no host, no model.
 
 import 'package:agent_kit_core/agent_kit_core.dart';
-import 'package:bb_ui/bb_ui.dart' show SecondaryButton;
+import 'package:bb_ui_testing/bb_ui_testing.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:flutter/widgets.dart';
@@ -79,8 +79,10 @@ TextEditingController _fieldController(WidgetTester tester) => tester
     .controller;
 
 /// Whether the Add key or Edit key button of that key responds to a tap.
-bool _enabled(WidgetTester tester, String key) =>
-    tester.widget<SecondaryButton>(find.byKey(ValueKey(key))).onTap != null;
+bool _enabled(WidgetTester tester, String key) => takeControlInventory(
+  tester,
+  view: 'models',
+).controls.singleWhere((c) => c.key == key).enabled;
 
 void main() {
   group('Add key and Edit key', () {

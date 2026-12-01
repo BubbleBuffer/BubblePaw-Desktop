@@ -23,7 +23,7 @@ presses), text entries, scroll gestures and key presses (including back).
 The menu count includes taps that open an overlay or push a route, so menus
 already contribute to the total through taps. Waits and assertions cost zero.
 See the pinned package docs for the step and report formats.
-[bb_ui_testing documentation](https://github.com/BubbleBuffer/bb-ui/blob/0df290fb96cc8982da361c6434c118fe59644c22/docs/testing.md)
+[bb_ui_testing documentation](https://github.com/BubbleBuffer/bb-ui/blob/v0.14.0/docs/testing.md)
 
 ## Read the report and update budgets
 
@@ -69,3 +69,7 @@ flutter test --coverage --coverage-path=build/journeys/lcov.info --exclude-tags 
 dart run bb_ui_testing:coverage --lib lib --private \
   --lcov build/journeys/lcov.info --allow coverage-allowlist.txt
 ```
+
+## Control inventory
+
+`test/control_inventory_test.dart` lists the bb-ui controls on stage in the chat shell and in the settings pages (`takeControlInventory`) and fails when one action sits on two controls or two actions look alike (`expectDistinctControls`). A deliberate repeat goes in an allowlist file with a reason; see the bb-ui testing documentation above.
