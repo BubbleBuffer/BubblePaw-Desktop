@@ -111,20 +111,26 @@ confirm() {
 
 # A fresh app and data directory.
 adb uninstall cc.breadcat.bubblepaw_desktop > /dev/null 2>&1
-n=0
-flutter test integration_test/phone_e2e_test.dart -d emulator-5554 \
-  --dart-define=PAIR_LINK_B64="$b64" 2>&1 | tee "$out/test.log" |
-while IFS= read -r line; do
-  echo "$line"
-  case "$line" in
-    *E2E-NUMBER*) confirm "$(printf %s "${line##*E2E-NUMBER }" | tr -dc 0-9)" ;;
-    *E2E-STEP*)
-      n=$((n + 1))
-      name=${line##*E2E-STEP }
-      adb exec-out screencap -p > "$out/shots/$(printf '%02d' $n)-${name//[^a-zA-Z0-9_-]/}.png"
-      ;;
-  esac
-done
+adb logcat -c
+
+# `flutter test` hands the app's prints over late, so the markers are read from
+# logcat, where debugPrint lands at once.
+(
+  n=0
+  adb logcat -v brief 'flutter:I' '*:S' | while IFS= read -r line; do
+    case "$line" in
+      *E2E-NUMBER*) confirm "$(printf %s "${line##*E2E-NUMBER }" | tr -dc 0-9)" ;;
+      *E2E-STEP*)
+        n=$((n + 1))
+        name=${line##*E2E-STEP }
+        adb exec-out screencap -p > "$out/shots/$(printf '%02d' $n)-$(printf %s "$name" | tr -dc 'a-zA-Z0-9_-').png"
+        ;;
+    esac
+  done
+) &
+
+flutter test integration_test/phone_e2e_test.dart -d emulator-5554   --dart-define=PAIR_LINK_B64="$b64" 2>&1 | tee "$out/test.log"
 status=${PIPESTATUS[0]}
+sleep 2
 [ -f "$out/FAILED" ] && { cat "$out/FAILED"; exit 1; }
 exit "$status"

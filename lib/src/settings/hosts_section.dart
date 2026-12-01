@@ -387,12 +387,17 @@ class _AddHostDialogState extends State<AddHostDialog> {
                 children: [
                   glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
                   const Gap(Space.xs),
-                  Text(
-                    'Connecting to the host',
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.regular,
+                  // The buttons leave little room on a phone.
+                  Flexible(
+                    child: Text(
+                      'Connecting to the host',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(
+                        theme.typeScale.uiSmall,
+                        theme.muted,
+                        weight: Weight.regular,
+                      ),
                     ),
                   ),
                 ],
