@@ -256,7 +256,7 @@ jobs:
   android-smoke:
     name: phone app starts on an emulator (x86_64)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -292,16 +292,47 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: launch on the emulator
+      - name: download and verify the released host and relay
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=v0.16.1
+          base=https://github.com/BubbleBuffer/BubblePaw-Core/releases/download/$version
+          dir="$RUNNER_TEMP/core"
+          mkdir -p "$dir"
+          cd "$dir"
+          for asset in bubblepaw-$version-x86_64-unknown-linux-gnu.tar.gz                        bubblepaw-relay-$version-x86_64-unknown-linux-gnu.tar.gz; do
+            curl --fail --location --retry 3 "$base/$asset" --output "$asset"
+          done
+          curl --fail --location --retry 3 "$base/SHA256SUMS" --output SHA256SUMS
+          for asset in bubblepaw-$version-x86_64-unknown-linux-gnu.tar.gz                        bubblepaw-relay-$version-x86_64-unknown-linux-gnu.tar.gz; do
+            awk -v name="$asset" '$2 == name || $2 == "*" name { print }' SHA256SUMS > "$asset.sha256"
+            test "$(wc -l < "$asset.sha256")" -eq 1
+            sha256sum -c "$asset.sha256"
+            tar -xzf "$asset"
+          done
+          bubblepaw=$(find "$dir" -type f -name bubblepaw | head -1)
+          relay=$(find "$dir" -type f -name bubblepaw-relay | head -1)
+          test -n "$bubblepaw" && test -n "$relay"
+          chmod +x "$bubblepaw" "$relay"
+          echo "E2E_BUBBLEPAW=$bubblepaw" >> "$GITHUB_ENV"
+          echo "E2E_RELAY=$relay" >> "$GITHUB_ENV"
+      - name: smoke, then the phone against a real host and relay
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 33
           arch: x86_64
           target: google_apis
-          script: bash tool/android_smoke.sh
+          script: bash tool/android_smoke.sh && bash tool/android_e2e.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: phone-emulator-screenshot
           path: smoke.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: phone-e2e
+          path: e2e-out/
           if-no-files-found: ignore

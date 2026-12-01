@@ -53,6 +53,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The phone e2e on an emulator (tool/android_e2e.sh).
+  integration_test:
+    sdk: flutter
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
