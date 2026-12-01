@@ -3,6 +3,8 @@
 // form, then write it to the host with the calls [planAdd] and [planEdit]
 // work out; a refusal shows the host's reason at the field it belongs to.
 
+import 'dart:async';
+
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -12,6 +14,7 @@ import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import 'action_widgets.dart' show ActionButton, ActionKind, glyphTrash;
 import 'mcp_servers.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 const LucideGlyph _glyphPlus = (
@@ -284,136 +287,153 @@ class _McpServerDialogState extends State<McpServerDialog> {
     final theme = context.bb;
     final errors = _errors;
     final title = _editing ? 'Edit ${widget.config!.name}' : 'Add server';
-    return Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
-      namesRoute: true,
-      label: title,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.xl,
-              Space.md,
-              Space.md,
-              Space.md,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: ts(
-                        theme.typeScale.h2,
-                        theme.ink,
-                        weight: Weight.strong,
-                      ),
-                    ),
-                  ),
-                ),
-                IconBtn(
-                  Ico.close,
-                  key: const ValueKey('srv-close'),
-                  size: ControlSize.md,
-                  semanticLabel: 'Close',
-                  onTap: () => Navigator.of(context).maybePop(),
-                ),
-              ],
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: theme.seam)),
-            ),
-            child: const SizedBox(width: double.infinity),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
+    return Actions(
+      actions: {
+        RemoveMcpServerIntent: IntentAction<RemoveMcpServerIntent>(
+          (_, _) => unawaited(_remove()),
+          enabled: (_) => !_busy,
+        ),
+        SetEntrySourceIntent: IntentAction<SetEntrySourceIntent>(
+          (i, _) => setState(() => _changeSource(i.entry, i.source)),
+        ),
+        RemoveEntryIntent: IntentAction<RemoveEntryIntent>(
+          (i, _) => setState(() {
+            _form.env.remove(i.entry);
+            _form.headers.remove(i.entry);
+          }),
+        ),
+      },
+      child: Semantics(
+        scopesRoute: true,
+        explicitChildNodes: true,
+        namesRoute: true,
+        label: title,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
               padding: const EdgeInsets.fromLTRB(
                 Space.xl,
-                Space.lg,
-                Space.xl,
-                Space.sm,
+                Space.md,
+                Space.md,
+                Space.md,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Row(
                 children: [
-                  _Labeled(
-                    label: 'Name',
-                    error: errors.name,
-                    child: _TextBox(
-                      controller: _name,
-                      fieldKey: const ValueKey('srv-name'),
-                      placeholder: 'filesystem',
-                      label: 'Name',
-                      readOnly: _editing,
-                      invalid: errors.name.isNotEmpty,
-                    ),
-                  ),
-                  _Labeled(
-                    label: 'Type',
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: SegmentedChoice<McpKind>(
-                        options: McpKind.values,
-                        value: _form.kind,
-                        labelOf: (k) =>
-                            k == McpKind.command ? 'Command' : 'URL',
-                        onChanged: _setKind,
-                        idPrefix: 'srv-kind',
-                      ),
-                    ),
-                  ),
-                  if (_form.kind == McpKind.command)
-                    ..._commandFields(errors)
-                  else
-                    ..._urlFields(errors),
-                  _Labeled(
-                    label: 'Request timeout',
-                    hint: 'Seconds.',
-                    error: errors.timeout.isNotEmpty
-                        ? errors.timeout
-                        : _refused['timeout'] ?? '',
-                    child: _TextBox(
-                      controller: _timeout,
-                      fieldKey: const ValueKey('srv-timeout'),
-                      placeholder: '$defaultCallTimeout',
-                      label: 'Request timeout',
-                      mono: true,
-                      invalid:
-                          errors.timeout.isNotEmpty ||
-                          _refused['timeout'] != null,
-                    ),
-                  ),
-                  if (_refused['general'] != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Space.sm),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          'Could not save. ${_refused['general']}',
-                          key: const ValueKey('srv-error'),
-                          style: ts(theme.typeScale.ui, theme.dangerInk),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: ts(
+                          theme.typeScale.h2,
+                          theme.ink,
+                          weight: Weight.strong,
                         ),
                       ),
                     ),
+                  ),
+                  IconBtn(
+                    Ico.close,
+                    key: const ValueKey('srv-close'),
+                    size: ControlSize.md,
+                    semanticLabel: 'Close',
+                    intent: const DismissIntent(),
+                  ),
                 ],
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.xl,
-              Space.sm,
-              Space.xl,
-              Space.lg,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: theme.seam)),
+              ),
+              child: const SizedBox(width: double.infinity),
             ),
-            child: _footer(),
-          ),
-        ],
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.xl,
+                  Space.lg,
+                  Space.xl,
+                  Space.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Labeled(
+                      label: 'Name',
+                      error: errors.name,
+                      child: _TextBox(
+                        controller: _name,
+                        fieldKey: const ValueKey('srv-name'),
+                        placeholder: 'filesystem',
+                        label: 'Name',
+                        readOnly: _editing,
+                        invalid: errors.name.isNotEmpty,
+                      ),
+                    ),
+                    _Labeled(
+                      label: 'Type',
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: SegmentedChoice<McpKind>(
+                          options: McpKind.values,
+                          value: _form.kind,
+                          labelOf: (k) =>
+                              k == McpKind.command ? 'Command' : 'URL',
+                          onChanged: _setKind,
+                          idPrefix: 'srv-kind',
+                        ),
+                      ),
+                    ),
+                    if (_form.kind == McpKind.command)
+                      ..._commandFields(errors)
+                    else
+                      ..._urlFields(errors),
+                    _Labeled(
+                      label: 'Request timeout',
+                      hint: 'Seconds.',
+                      error: errors.timeout.isNotEmpty
+                          ? errors.timeout
+                          : _refused['timeout'] ?? '',
+                      child: _TextBox(
+                        controller: _timeout,
+                        fieldKey: const ValueKey('srv-timeout'),
+                        placeholder: '$defaultCallTimeout',
+                        label: 'Request timeout',
+                        mono: true,
+                        invalid:
+                            errors.timeout.isNotEmpty ||
+                            _refused['timeout'] != null,
+                      ),
+                    ),
+                    if (_refused['general'] != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.sm),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            'Could not save. ${_refused['general']}',
+                            key: const ValueKey('srv-error'),
+                            style: ts(theme.typeScale.ui, theme.dangerInk),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.xl,
+                Space.sm,
+                Space.xl,
+                Space.lg,
+              ),
+              child: _footer(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -426,7 +446,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
       label: 'Remove server',
       danger: true,
       icon: glyphIcon(glyphTrash, size: IconSize.sm, color: theme.dangerInk),
-      onTap: _busy ? null : _remove,
+      intent: const RemoveMcpServerIntent(),
     );
     final save = ActionButton(
       key: const ValueKey('srv-save'),
@@ -516,8 +536,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 namePlaceholder: 'NAME',
                 named: true,
                 label: 'entry ${i + 1}',
-                onSource: (s) => setState(() => _changeSource(_form.env[i], s)),
-                onRemove: () => setState(() => _form.env.removeAt(i)),
+                removable: true,
               ),
             Align(
               alignment: Alignment.centerLeft,
@@ -598,7 +617,6 @@ class _McpServerDialogState extends State<McpServerDialog> {
             namePlaceholder: '',
             named: false,
             label: 'the token',
-            onSource: (s) => setState(() => _changeSource(_form.token, s)),
           ),
         ),
       _Labeled(
@@ -623,9 +641,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 namePlaceholder: 'Header-Name',
                 named: true,
                 label: 'entry ${i + 1}',
-                onSource: (s) =>
-                    setState(() => _changeSource(_form.headers[i], s)),
-                onRemove: () => setState(() => _form.headers.removeAt(i)),
+                removable: true,
               ),
             Align(
               alignment: Alignment.centerLeft,
@@ -834,8 +850,7 @@ class _EntryRow extends StatelessWidget {
     required this.namePlaceholder,
     required this.named,
     required this.label,
-    required this.onSource,
-    this.onRemove,
+    this.removable = false,
     this.refused,
   });
 
@@ -846,8 +861,9 @@ class _EntryRow extends StatelessWidget {
   final String namePlaceholder;
   final bool named;
   final String label;
-  final ValueChanged<EntrySource> onSource;
-  final VoidCallback? onRemove;
+
+  /// Whether the row has a button that drops it from the form.
+  final bool removable;
 
   /// The host's reason for refusing this entry's stored value.
   final String? refused;
@@ -896,17 +912,17 @@ class _EntryRow extends StatelessWidget {
         options: EntrySource.values,
         labelOf: (s) => s == EntrySource.value ? 'Value' : 'From env var',
         title: 'Source of $label',
-        onChanged: onSource,
+        intent: (s) => SetEntrySourceIntent(entry, s),
       ),
     );
-    final remove = onRemove == null
+    final remove = !removable
         ? const SizedBox.shrink()
         : IconBtn(
             Ico.close,
             key: ValueKey('$id-remove'),
             size: ControlSize.md,
             semanticLabel: 'Remove $label',
-            onTap: onRemove,
+            intent: RemoveEntryIntent(entry),
           );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),

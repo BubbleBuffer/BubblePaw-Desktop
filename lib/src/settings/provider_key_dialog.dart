@@ -13,6 +13,7 @@ import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import 'action_widgets.dart';
 import 'remote_dialogs.dart' show DialogFrame, dialogFooter;
+import 'settings_intents.dart';
 import 'text_box.dart';
 
 /// Opens the dialog for [provider]. Resolves with what the host reported
@@ -146,80 +147,88 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
     final theme = context.bb;
     final ready = _key.text.trim().isNotEmpty && !_busy;
     final env = widget.keyEnv;
-    return DialogFrame(
-      title: '${_isSet ? 'Edit' : 'Add'} key for ${widget.provider}',
-      body: [
-        if (_fromEnvironment && env != null) ...[
-          Text(
-            'The host now uses the key in its environment variable $env. A '
-            'stored key replaces it.',
-            key: const ValueKey('key-dialog-environment'),
-            style: ts(
-              theme.typeScale.uiSmall,
-              theme.muted,
-              weight: Weight.regular,
-            ),
-          ),
-          const Gap(Space.md),
-        ],
-        LabeledField(
-          label: 'API key',
-          hint: 'Stored on the host that runs this provider.',
-          error: _error ?? '',
-          child: TextBox(
-            controller: _key,
-            fieldKey: const ValueKey('key-field'),
-            label: 'API key',
-            obscure: true,
-            invalid: _error != null,
-            onSubmitted: (_) => _save(),
-          ),
+    return Actions(
+      actions: {
+        RemoveProviderKeyIntent: IntentAction<RemoveProviderKeyIntent>(
+          (_, _) => _remove(),
+          enabled: (_) => !_busy,
         ),
-        if (_stored) ...[
-          const Gap(Space.xxs),
-          Text(
-            env == null
-                ? 'Removing the stored key leaves this provider without a '
-                      'key until you add one.'
-                : 'Removing the stored key makes the host fall back to the '
-                      'environment variable $env when it is set.',
-            key: const ValueKey('key-remove-note'),
-            style: ts(
-              theme.typeScale.uiSmall,
-              theme.muted,
-              weight: Weight.regular,
+      },
+      child: DialogFrame(
+        title: '${_isSet ? 'Edit' : 'Add'} key for ${widget.provider}',
+        body: [
+          if (_fromEnvironment && env != null) ...[
+            Text(
+              'The host now uses the key in its environment variable $env. A '
+              'stored key replaces it.',
+              key: const ValueKey('key-dialog-environment'),
+              style: ts(
+                theme.typeScale.uiSmall,
+                theme.muted,
+                weight: Weight.regular,
+              ),
+            ),
+            const Gap(Space.md),
+          ],
+          LabeledField(
+            label: 'API key',
+            hint: 'Stored on the host that runs this provider.',
+            error: _error ?? '',
+            child: TextBox(
+              controller: _key,
+              fieldKey: const ValueKey('key-field'),
+              label: 'API key',
+              obscure: true,
+              invalid: _error != null,
+              onSubmitted: (_) => _save(),
             ),
           ),
-        ],
-      ],
-      footer: dialogFooter(
-        [
-          ActionButton(
-            key: const ValueKey('key-cancel'),
-            label: 'Cancel',
-            onTap: _cancel,
-          ),
-          Opacity(
-            opacity: ready ? 1 : Alpha.muted,
-            child: ActionButton(
-              key: const ValueKey('key-save'),
-              label: _busy ? 'Saving…' : 'Save key',
-              kind: ActionKind.primary,
-              onTap: ready ? _save : () {},
+          if (_stored) ...[
+            const Gap(Space.xxs),
+            Text(
+              env == null
+                  ? 'Removing the stored key leaves this provider without a '
+                        'key until you add one.'
+                  : 'Removing the stored key makes the host fall back to the '
+                        'environment variable $env when it is set.',
+              key: const ValueKey('key-remove-note'),
+              style: ts(
+                theme.typeScale.uiSmall,
+                theme.muted,
+                weight: Weight.regular,
+              ),
             ),
-          ),
+          ],
         ],
-        leading: _stored
-            ? Align(
-                alignment: Alignment.centerLeft,
-                child: OutlineButton(
-                  key: const ValueKey('key-remove'),
-                  label: 'Remove key',
-                  danger: true,
-                  onTap: _busy ? null : _remove,
-                ),
-              )
-            : null,
+        footer: dialogFooter(
+          [
+            ActionButton(
+              key: const ValueKey('key-cancel'),
+              label: 'Cancel',
+              onTap: _cancel,
+            ),
+            Opacity(
+              opacity: ready ? 1 : Alpha.muted,
+              child: ActionButton(
+                key: const ValueKey('key-save'),
+                label: _busy ? 'Saving…' : 'Save key',
+                kind: ActionKind.primary,
+                onTap: ready ? _save : () {},
+              ),
+            ),
+          ],
+          leading: _stored
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: const OutlineButton(
+                    key: ValueKey('key-remove'),
+                    label: 'Remove key',
+                    danger: true,
+                    intent: RemoveProviderKeyIntent(),
+                  ),
+                )
+              : null,
+        ),
       ),
     );
   }

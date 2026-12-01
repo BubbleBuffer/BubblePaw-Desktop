@@ -7,19 +7,13 @@ import 'package:flutter/widgets.dart';
 
 import '../feedback/glyphs.dart';
 import '../settings/settings_widgets.dart';
+import 'screen_intents.dart';
 
 class SavedNotice extends StatelessWidget {
-  const SavedNotice({
-    super.key,
-    required this.id,
-    required this.onOpen,
-    required this.onDismiss,
-  });
+  const SavedNotice({super.key, required this.id});
 
   /// The folder name of the saved report.
   final String id;
-  final VoidCallback onOpen;
-  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -60,12 +54,12 @@ class SavedNotice extends StatelessWidget {
               TextBtn(
                 'Open folder',
                 key: const ValueKey('feedback-saved-open'),
-                onTap: onOpen,
+                intent: const OpenSavedFeedbackIntent(),
               ),
               TextBtn(
                 'Dismiss',
                 key: const ValueKey('feedback-saved-dismiss'),
-                onTap: onDismiss,
+                intent: const DismissSavedFeedbackIntent(),
               ),
             ],
           ),

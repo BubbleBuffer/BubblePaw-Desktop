@@ -19,6 +19,7 @@ import '../core/host_settings.dart';
 import '../remote/hosts_controller.dart';
 import 'provider_key_dialog.dart';
 import 'remote_dialogs.dart' show profileName;
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 class ModelsPage extends StatefulWidget {
@@ -342,11 +343,12 @@ class _ModelsPageState extends State<ModelsPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                SecondaryButton(
-                  key: const ValueKey('provider-retry'),
+                const SecondaryButton(
+                  key: ValueKey('provider-retry'),
                   label: 'Try again',
                   size: ControlSize.md,
-                  onTap: _load,
+                  expand: true,
+                  intent: RetryProvidersLoadIntent(),
                 ),
               ],
             );
@@ -375,11 +377,18 @@ class _ModelsPageState extends State<ModelsPage> {
         keysUnsupported: widget.settings != null && _keysUnsupported,
       );
     }
-    return SettingsPage(
-      title: 'Models',
-      onBack: widget.onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [body],
+    return Actions(
+      actions: {
+        RetryProvidersLoadIntent: IntentAction<RetryProvidersLoadIntent>(
+          (_, _) => unawaited(_load()),
+        ),
+      },
+      child: SettingsPage(
+        title: 'Models',
+        onBack: widget.onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [body],
+      ),
     );
   }
 }
@@ -629,11 +638,19 @@ class _ProviderCard extends StatelessWidget {
             enabled: blocked == null,
             label: '${keySet ? 'Edit' : 'Add'} key for ${provider.name}',
             excludeSemantics: true,
-            child: SecondaryButton(
-              key: ValueKey('key-button-${provider.name}'),
-              label: keySet ? 'Edit key' : 'Add key',
-              size: ControlSize.sm,
-              onTap: blocked == null ? () => controls.onEdit(provider) : null,
+            child: Actions(
+              actions: {
+                EditProviderKeyIntent: IntentAction<EditProviderKeyIntent>(
+                  (_, _) => controls.onEdit(provider),
+                  enabled: (_) => blocked == null,
+                ),
+              },
+              child: SecondaryButton(
+                key: ValueKey('key-button-${provider.name}'),
+                label: keySet ? 'Edit key' : 'Add key',
+                size: ControlSize.sm,
+                intent: EditProviderKeyIntent(provider.name),
+              ),
             ),
           );
     return GroupCard(
@@ -942,13 +959,19 @@ class _ModelRowState extends State<_ModelRow> {
               button: true,
               label: 'Make ${widget.id} the default model',
               excludeSemantics: true,
-              child: SecondaryButton(
-                key: ValueKey('make-default-${widget.id}'),
-                label: widget.making ? 'Making default…' : 'Make default',
-                size: ControlSize.sm,
-                onTap: !widget.usable || widget.busy
-                    ? null
-                    : () => make(widget.id),
+              child: Actions(
+                actions: {
+                  MakeDefaultModelIntent: IntentAction<MakeDefaultModelIntent>(
+                    (i, _) => make(i.model),
+                    enabled: (_) => widget.usable && !widget.busy,
+                  ),
+                },
+                child: SecondaryButton(
+                  key: ValueKey('make-default-${widget.id}'),
+                  label: widget.making ? 'Making default…' : 'Make default',
+                  size: ControlSize.sm,
+                  intent: MakeDefaultModelIntent(widget.id),
+                ),
               ),
             ),
           );

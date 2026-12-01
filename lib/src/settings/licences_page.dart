@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show LicenseEntry, LicenseRegistry;
 import 'package:flutter/widgets.dart';
 
 import '../app_licences.dart' show CrateLicenceEntry;
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 /// One package (or font) and the licence text(s) that cover it.
@@ -174,7 +175,7 @@ class _LicencesPageState extends State<LicencesPage> {
               TextBtn(
                 'About',
                 key: const ValueKey('licences-back'),
-                onTap: widget.onBack,
+                intent: const SettingsBackIntent(),
               ),
             ],
           ),

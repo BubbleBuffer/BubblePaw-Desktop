@@ -86,7 +86,7 @@ class DialogFrame extends StatelessWidget {
                   key: const ValueKey('dialog-close'),
                   size: ControlSize.md,
                   semanticLabel: 'Close',
-                  onTap: () => Navigator.of(context).maybePop(),
+                  intent: const DismissIntent(),
                 ),
               ],
             ),

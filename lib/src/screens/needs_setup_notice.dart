@@ -7,16 +7,10 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../settings/settings_widgets.dart';
+import 'screen_intents.dart';
 
 class NeedsSetupNotice extends StatelessWidget {
-  const NeedsSetupNotice({
-    super.key,
-    required this.onOpenModels,
-    required this.onDismiss,
-  });
-
-  final VoidCallback onOpenModels;
-  final VoidCallback onDismiss;
+  const NeedsSetupNotice({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -53,12 +47,12 @@ class NeedsSetupNotice extends StatelessWidget {
               TextBtn(
                 'Open Models',
                 key: const ValueKey('needs-setup-open'),
-                onTap: onOpenModels,
+                intent: const OpenModelsIntent(),
               ),
               TextBtn(
                 'Dismiss',
                 key: const ValueKey('needs-setup-dismiss'),
-                onTap: onDismiss,
+                intent: const DismissNeedsSetupIntent(),
               ),
             ],
           ),

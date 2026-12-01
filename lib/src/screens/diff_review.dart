@@ -5,11 +5,12 @@ import 'package:agent_kit_core/agent_kit_core.dart' show FileDiff;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'screen_intents.dart';
+
 class DiffReview extends StatelessWidget {
-  const DiffReview({super.key, required this.diff, required this.onClose});
+  const DiffReview({super.key, required this.diff});
 
   final FileDiff diff;
-  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +55,7 @@ class DiffReview extends StatelessWidget {
                 TextBtn(
                   'Close',
                   key: const ValueKey('diff-close'),
-                  onTap: onClose,
+                  intent: const CloseDiffReviewIntent(),
                 ),
               ],
             ),

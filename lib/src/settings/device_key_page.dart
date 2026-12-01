@@ -16,6 +16,7 @@ import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
 import 'remote_dialogs.dart';
 import 'remote_glyphs.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
 
@@ -43,130 +44,137 @@ class DeviceKeyPage extends StatelessWidget {
     final theme = context.bb;
     final key = remote.key;
     final compact = sizeClassOf(context).isCompact;
-    return SettingsPage(
-      title: 'Device key',
-      onBack: onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [
-        if (!compact)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.lg),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ActionButton(
-                key: const ValueKey('key-back'),
-                label: 'Remote access',
-                kind: ActionKind.quiet,
-                glyph: glyphChevronLeft,
-                onTap: onBack,
+    return Actions(
+      actions: {
+        AskRegenerateKeyIntent: IntentAction<AskRegenerateKeyIntent>(
+          (_, _) => unawaited(
+            showModalPanel<void>(
+              context,
+              (_) => SizeClassBuilder(
+                builder: (_, _) =>
+                    _RegenerateDialog(remote: remote, hostCount: hostCount),
               ),
+              width: Panels.keyRegenerate.width,
+              height: Panels.keyRegenerate.height,
+              shrink: true,
             ),
           ),
-        const SettingsHeading('Current key'),
-        GroupCard(
-          children: [
-            SettingsKeyValueRow(
-              'Device ID',
-              key?.id ?? '',
-              valueKey: const ValueKey('key-id'),
-              trailing: ActionButton(
-                key: const ValueKey('key-copy'),
-                label: 'Copy',
-                kind: ActionKind.quiet,
-                glyph: glyphCopy,
-                onTap: () => unawaited(services.copy(key?.id ?? '')),
-              ),
-            ),
-            SettingsKeyValueRow(
-              'Fingerprint',
-              _spaced(key?.fingerprint ?? ''),
-              valueKey: const ValueKey('key-fingerprint'),
-            ),
-          ],
         ),
-        const Gap(Space.md),
-        const SettingsHeading('Key file', top: Space.md),
-        SettingsRow(
-          label: 'Export key file',
-          description:
-              'Saves a .bpkey file locked with a passphrase you choose. The '
-              'same key works in other BubbleBuffer apps.',
-          trailing: ActionButton(
-            key: const ValueKey('key-export'),
-            label: 'Export…',
-            glyph: glyphDownload,
-            onTap: () => unawaited(
-              showModalPanel<void>(
-                context,
-                (_) => SizeClassBuilder(
-                  builder: (_, _) =>
-                      _ExportDialog(remote: remote, services: services),
+      },
+      child: SettingsPage(
+        title: 'Device key',
+        onBack: onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [
+          if (!compact)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.lg),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ActionButton(
+                  key: const ValueKey('key-back'),
+                  label: 'Remote access',
+                  kind: ActionKind.quiet,
+                  glyph: glyphChevronLeft,
+                  onTap: onBack,
                 ),
-                width: Panels.keyExport.width,
-                height: Panels.keyExport.height,
-                shrink: true,
               ),
             ),
+          const SettingsHeading('Current key'),
+          GroupCard(
+            children: [
+              SettingsKeyValueRow(
+                'Device ID',
+                key?.id ?? '',
+                valueKey: const ValueKey('key-id'),
+                trailing: ActionButton(
+                  key: const ValueKey('key-copy'),
+                  label: 'Copy',
+                  kind: ActionKind.quiet,
+                  glyph: glyphCopy,
+                  onTap: () => unawaited(services.copy(key?.id ?? '')),
+                ),
+              ),
+              SettingsKeyValueRow(
+                'Fingerprint',
+                _spaced(key?.fingerprint ?? ''),
+                valueKey: const ValueKey('key-fingerprint'),
+              ),
+            ],
           ),
-        ),
-        SettingsRow(
-          label: 'Import key file',
-          description:
-              "Replaces this device's key. Existing pairings stop working.",
-          trailing: ActionButton(
-            key: const ValueKey('key-import'),
-            label: 'Import…',
-            glyph: glyphFolderOpen,
-            onTap: () => unawaited(
-              showModalPanel<void>(
-                context,
-                (_) => SizeClassBuilder(
-                  builder: (_, _) => _ImportDialog(
-                    remote: remote,
-                    services: services,
-                    hostCount: hostCount,
+          const Gap(Space.md),
+          const SettingsHeading('Key file', top: Space.md),
+          SettingsRow(
+            label: 'Export key file',
+            description:
+                'Saves a .bpkey file locked with a passphrase you choose. The '
+                'same key works in other BubbleBuffer apps.',
+            trailing: ActionButton(
+              key: const ValueKey('key-export'),
+              label: 'Export…',
+              glyph: glyphDownload,
+              onTap: () => unawaited(
+                showModalPanel<void>(
+                  context,
+                  (_) => SizeClassBuilder(
+                    builder: (_, _) =>
+                        _ExportDialog(remote: remote, services: services),
                   ),
+                  width: Panels.keyExport.width,
+                  height: Panels.keyExport.height,
+                  shrink: true,
                 ),
-                width: Panels.keyImport.width,
-                height: Panels.keyImport.height,
-                shrink: true,
               ),
             ),
           ),
-        ),
-        const SettingsHeading('Regenerate', top: Space.md),
-        NoticeBox(
-          key: const ValueKey('key-regen-warning'),
-          tone: NoticeTone.danger,
-          child: Text(_consequence(remote.devices.length, hostCount)),
-        ),
-        const Gap(Space.md),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlineButton(
-            key: const ValueKey('key-regenerate'),
-            label: 'Regenerate device key…',
-            danger: true,
-            icon: glyphIcon(
-              glyphTrash,
-              size: IconSize.sm,
-              color: theme.dangerInk,
-            ),
-            onTap: () => unawaited(
-              showModalPanel<void>(
-                context,
-                (_) => SizeClassBuilder(
-                  builder: (_, _) =>
-                      _RegenerateDialog(remote: remote, hostCount: hostCount),
+          SettingsRow(
+            label: 'Import key file',
+            description:
+                "Replaces this device's key. Existing pairings stop working.",
+            trailing: ActionButton(
+              key: const ValueKey('key-import'),
+              label: 'Import…',
+              glyph: glyphFolderOpen,
+              onTap: () => unawaited(
+                showModalPanel<void>(
+                  context,
+                  (_) => SizeClassBuilder(
+                    builder: (_, _) => _ImportDialog(
+                      remote: remote,
+                      services: services,
+                      hostCount: hostCount,
+                    ),
+                  ),
+                  width: Panels.keyImport.width,
+                  height: Panels.keyImport.height,
+                  shrink: true,
                 ),
-                width: Panels.keyRegenerate.width,
-                height: Panels.keyRegenerate.height,
-                shrink: true,
               ),
             ),
           ),
-        ),
-      ],
+          const SettingsHeading('Regenerate', top: Space.md),
+          NoticeBox(
+            key: const ValueKey('key-regen-warning'),
+            tone: NoticeTone.danger,
+            child: Text(_consequence(remote.devices.length, hostCount)),
+          ),
+          const Gap(Space.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlineButton(
+              key: const ValueKey('key-regenerate'),
+              label: 'Regenerate device key…',
+              danger: true,
+              icon: glyphIcon(
+                glyphTrash,
+                size: IconSize.sm,
+                color: theme.dangerInk,
+              ),
+              intent: const AskRegenerateKeyIntent(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -446,73 +454,81 @@ class _ImportDialogState extends State<_ImportDialog> {
     }
     final count = widget.remote.devices.length;
     final ready = _file != null && _pass.text.isNotEmpty;
-    return DialogFrame(
-      title: 'Import key file',
-      body: [
-        NoticeBox(
-          tone: NoticeTone.danger,
-          child: Text(
-            'Importing replaces this device\'s key. All '
-            '${_counted(count, 'paired device', 'paired devices')} and '
-            '${_counted(widget.hostCount, 'host', 'hosts')} stop '
-            'recognising it and are cleared.',
-          ),
+    return Actions(
+      actions: {
+        ImportKeyIntent: IntentAction<ImportKeyIntent>(
+          (_, _) => unawaited(_import()),
+          enabled: (_) => ready && !_busy,
         ),
-        const Gap(Space.lg),
-        LabeledField(
-          label: 'Key file',
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _file ?? 'No file chosen',
-                  key: const ValueKey('import-file'),
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(
-                    theme.typeScale.uiSmall,
-                    theme.ink,
-                    mono: true,
-                    weight: Weight.regular,
+      },
+      child: DialogFrame(
+        title: 'Import key file',
+        body: [
+          NoticeBox(
+            tone: NoticeTone.danger,
+            child: Text(
+              'Importing replaces this device\'s key. All '
+              '${_counted(count, 'paired device', 'paired devices')} and '
+              '${_counted(widget.hostCount, 'host', 'hosts')} stop '
+              'recognising it and are cleared.',
+            ),
+          ),
+          const Gap(Space.lg),
+          LabeledField(
+            label: 'Key file',
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _file ?? 'No file chosen',
+                    key: const ValueKey('import-file'),
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(
+                      theme.typeScale.uiSmall,
+                      theme.ink,
+                      mono: true,
+                      weight: Weight.regular,
+                    ),
                   ),
                 ),
-              ),
-              const Gap(Space.sm),
-              ActionButton(
-                key: const ValueKey('import-choose'),
-                label: 'Choose file…',
-                glyph: glyphFolderOpen,
-                onTap: () => unawaited(_choose()),
-              ),
-            ],
+                const Gap(Space.sm),
+                ActionButton(
+                  key: const ValueKey('import-choose'),
+                  label: 'Choose file…',
+                  glyph: glyphFolderOpen,
+                  onTap: () => unawaited(_choose()),
+                ),
+              ],
+            ),
           ),
-        ),
-        LabeledField(
-          label: 'Passphrase',
-          error: _error ?? '',
-          child: TextBox(
-            controller: _pass,
-            fieldKey: const ValueKey('import-pass'),
+          LabeledField(
             label: 'Passphrase',
-            obscure: true,
-            invalid: _error != null,
+            error: _error ?? '',
+            child: TextBox(
+              controller: _pass,
+              fieldKey: const ValueKey('import-pass'),
+              label: 'Passphrase',
+              obscure: true,
+              invalid: _error != null,
+            ),
           ),
-        ),
-      ],
-      footer: dialogFooter([
-        ActionButton(
-          label: 'Cancel',
-          onTap: () => Navigator.of(context).maybePop(),
-        ),
-        Opacity(
-          opacity: ready ? 1 : Alpha.muted,
-          child: OutlineButton(
-            key: const ValueKey('import-key'),
-            label: 'Import key',
-            danger: true,
-            onTap: ready && !_busy ? () => unawaited(_import()) : null,
+        ],
+        footer: dialogFooter([
+          ActionButton(
+            label: 'Cancel',
+            onTap: () => Navigator.of(context).maybePop(),
           ),
-        ),
-      ]),
+          Opacity(
+            opacity: ready ? 1 : Alpha.muted,
+            child: const OutlineButton(
+              key: ValueKey('import-key'),
+              label: 'Import key',
+              danger: true,
+              intent: ImportKeyIntent(),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -575,47 +591,55 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
         ]),
       );
     }
-    return DialogFrame(
-      title: 'Regenerate device key?',
-      body: [
-        NoticeBox(
-          tone: NoticeTone.danger,
-          child: Text(
-            _consequence(widget.remote.devices.length, widget.hostCount),
+    return Actions(
+      actions: {
+        RegenerateKeyIntent: IntentAction<RegenerateKeyIntent>(
+          (_, _) => unawaited(_regenerate()),
+          enabled: (_) => !_busy,
+        ),
+      },
+      child: DialogFrame(
+        title: 'Regenerate device key?',
+        body: [
+          NoticeBox(
+            tone: NoticeTone.danger,
+            child: Text(
+              _consequence(widget.remote.devices.length, widget.hostCount),
+            ),
           ),
-        ),
-        const Gap(Space.md),
-        Text(
-          'This cannot be undone. Export the current key file first if you '
-          'may want it back.',
-          style: ts(theme.typeScale.ui, theme.ink),
-        ),
-        if (_error != null) ...[
-          const Gap(Space.sm),
+          const Gap(Space.md),
           Text(
-            _error!,
-            key: const ValueKey('regen-error'),
-            style: ts(theme.typeScale.ui, theme.dangerInk),
+            'This cannot be undone. Export the current key file first if you '
+            'may want it back.',
+            style: ts(theme.typeScale.ui, theme.ink),
           ),
+          if (_error != null) ...[
+            const Gap(Space.sm),
+            Text(
+              _error!,
+              key: const ValueKey('regen-error'),
+              style: ts(theme.typeScale.ui, theme.dangerInk),
+            ),
+          ],
         ],
-      ],
-      footer: dialogFooter([
-        ActionButton(
-          label: 'Cancel',
-          onTap: () => Navigator.of(context).maybePop(),
-        ),
-        OutlineButton(
-          key: const ValueKey('regen-confirm'),
-          label: 'Regenerate and clear pairings',
-          danger: true,
-          icon: glyphIcon(
-            glyphTrash,
-            size: IconSize.sm,
-            color: theme.dangerInk,
+        footer: dialogFooter([
+          ActionButton(
+            label: 'Cancel',
+            onTap: () => Navigator.of(context).maybePop(),
           ),
-          onTap: _busy ? null : () => unawaited(_regenerate()),
-        ),
-      ]),
+          OutlineButton(
+            key: const ValueKey('regen-confirm'),
+            label: 'Regenerate and clear pairings',
+            danger: true,
+            icon: glyphIcon(
+              glyphTrash,
+              size: IconSize.sm,
+              color: theme.dangerInk,
+            ),
+            intent: const RegenerateKeyIntent(),
+          ),
+        ]),
+      ),
     );
   }
 }

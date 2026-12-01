@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../feedback/glyphs.dart' show glyphChevronDown;
 import '../settings/remote_glyphs.dart';
 import '../settings/settings_widgets.dart' show glyphIcon;
+import 'screen_intents.dart';
 import 'workspace_menu.dart';
 
 class PhoneHome extends StatelessWidget {
@@ -162,12 +163,21 @@ class PhoneHome extends StatelessWidget {
               ),
               child: Opacity(
                 opacity: Alpha.muted,
-                child: PrimaryButton(
-                  key: const ValueKey('phone-new-chat'),
-                  label: 'New chat',
-                  size: ControlSize.xxl,
-                  icon: Ico.compose,
-                  onTap: () {},
+                // Dimmed and inert with no host open. Its Action does
+                // nothing; without it the button would draw disabled.
+                child: Actions(
+                  actions: {
+                    PhoneNewChatIntent: IntentAction<PhoneNewChatIntent>(
+                      (_, _) {},
+                    ),
+                  },
+                  child: const PrimaryButton(
+                    key: ValueKey('phone-new-chat'),
+                    label: 'New chat',
+                    size: ControlSize.xxl,
+                    icon: Ico.compose,
+                    intent: PhoneNewChatIntent(),
+                  ),
                 ),
               ),
             ),

@@ -17,9 +17,11 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../screens/host_open_notice.dart';
+import '../screens/screen_intents.dart';
 import '../search/chat_search.dart';
 import 'project_groups.dart';
 import 'remote_chats.dart';
+import 'remote_intents.dart';
 import 'remote_rail.dart';
 
 class RemoteWorkbench extends StatefulWidget {
@@ -415,9 +417,14 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
               bottom: Space.lg,
               child: KeyedSubtree(
                 key: const ValueKey('new-chat-error'),
-                child: HostOpenNotice(
-                  message: error,
-                  onDismiss: () => setState(() => _newChatError = null),
+                child: Actions(
+                  actions: {
+                    DismissHostOpenNoticeIntent:
+                        IntentAction<DismissHostOpenNoticeIntent>(
+                          (_, _) => setState(() => _newChatError = null),
+                        ),
+                  },
+                  child: HostOpenNotice(message: error),
                 ),
               ),
             ),
@@ -537,22 +544,30 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
       );
     }
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _listError ?? 'No chats yet',
-            style: ts(t.typeScale.ui, t.muted, weight: Weight.regular),
+      child: Actions(
+        actions: {
+          RetryChatListIntent: IntentAction<RetryChatListIntent>(
+            (_, _) => unawaited(_refresh()),
           ),
-          if (_listError != null) ...[
-            const Gap(Space.md),
-            SecondaryButton(
-              label: 'Retry',
-              size: ControlSize.lg,
-              onTap: () => unawaited(_refresh()),
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _listError ?? 'No chats yet',
+              style: ts(t.typeScale.ui, t.muted, weight: Weight.regular),
             ),
+            if (_listError != null) ...[
+              const Gap(Space.md),
+              const SecondaryButton(
+                label: 'Retry',
+                size: ControlSize.lg,
+                expand: true,
+                intent: RetryChatListIntent(),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
