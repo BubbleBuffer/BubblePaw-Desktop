@@ -161,7 +161,7 @@ void main() {
 
     // The chat is in the list now, under its project.
     await tap('rail-show');
-    final project = keyed('project-');
+    final project = find.text('workspace');
     await shown('project group', project);
     await tester.tap(project.first);
     await tester.pump(const Duration(milliseconds: 400));
