@@ -116,10 +116,11 @@ void main() {
 
     // The chat list is home: its search box and New chat show for the host.
     await shown('chat list', key('chat-search-field'), seconds: 60);
-    await shown('new chat', key('rail-new-chat'));
+    await shown('new chat', find.text('New chat'));
     step('chat-list');
 
-    await tap('rail-new-chat');
+    await tester.tap(find.text('New chat').first);
+    await tester.pump(const Duration(milliseconds: 400));
     final composer = find.bySemanticsLabel('Message to the agent');
     await shown('composer', composer);
     await tester.enterText(composer, 'List the files here');
