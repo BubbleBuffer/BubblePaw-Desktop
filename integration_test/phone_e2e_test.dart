@@ -30,6 +30,11 @@ void main() {
     final link = utf8.decode(base64Decode(_linkB64));
 
     Finder key(String k) => find.byKey(ValueKey(k));
+    Finder keyed(String prefix) => find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey &&
+          '${(w.key! as ValueKey).value}'.startsWith(prefix),
+    );
 
     List<String> texts() => [
       for (final w in tester.widgetList<RichText>(find.byType(RichText)))
@@ -105,11 +110,7 @@ void main() {
 
     // Adding a host does not open it: the host menu does.
     await tap('phone-host-button');
-    final hostItem = find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey &&
-          '${(w.key! as ValueKey).value}'.startsWith('host-menu-item-'),
-    );
+    final hostItem = keyed('host-menu-item-');
     await shown('saved host in the menu', hostItem);
     await tester.tap(hostItem.first);
     await tester.pump(const Duration(milliseconds: 400));
@@ -149,39 +150,22 @@ void main() {
     expect(replied, isTrue, reason: 'no streamed reply');
     _say('E2E-APPROVALS $approvals');
 
-    // Tool activity: the demo run lists the workspace, writes, reads, execs.
-    final activity = texts().where(
-      (t) =>
-          RegExp(
-            r'\b(exec|write|read|list)\b',
-            caseSensitive: false,
-          ).hasMatch(t) &&
-          !t.contains(_reply),
-    );
-    _say('E2E-ACTIVITY ${activity.length}');
-    expect(activity, isNotEmpty, reason: 'no tool activity row');
+    // Tool activity: the demo run lists the workspace, writes, reads and
+    // execs, and the open turn shows each call as a row.
+    for (final tool in ['list', 'write', 'read', 'exec']) {
+      expect(find.text(tool), findsWidgets, reason: 'no $tool activity row');
+    }
+    _say('E2E-ACTIVITY list write read exec');
+    // The host asked before the write and the exec.
+    expect(approvals, 2, reason: 'approval prompts answered');
 
-    // The chat is in the list now.
+    // The chat is in the list now, under its project.
     await tap('rail-show');
-    await until(
-      () => find
-          .byWidgetPredicate(
-            (w) =>
-                w.key is ValueKey &&
-                '${(w.key! as ValueKey).value}'.contains('-row-'),
-          )
-          .evaluate()
-          .isNotEmpty,
-      seconds: 20,
-    );
+    final project = keyed('project-');
+    await shown('project group', project);
+    await tester.tap(project.first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await shown('chat row', keyed('rail-row-'));
     step('chat-in-list');
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey &&
-            '${(w.key! as ValueKey).value}'.contains('-row-'),
-      ),
-      findsWidgets,
-    );
   });
 }
