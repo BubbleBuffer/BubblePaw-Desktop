@@ -5,6 +5,7 @@
 // host's [y/N] when this test reports the number, and takes a screenshot at
 // each E2E-STEP line.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bubblepaw_desktop/main_phone.dart' as phone;
@@ -15,7 +16,9 @@ import 'package:integration_test/integration_test.dart';
 const _linkB64 = String.fromEnvironment('PAIR_LINK_B64');
 const _reply = 'Offline demo completed through native capabilities.';
 
-void _say(String line) => debugPrint(line);
+// The root zone prints to logcat at once; the test zone's print is held back
+// until the run ends, and the script reads the markers while it runs.
+void _say(String line) => Zone.root.print(line);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
