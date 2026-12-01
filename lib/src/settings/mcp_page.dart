@@ -409,11 +409,9 @@ class _ServerCard extends StatelessWidget {
     required this.busy,
     required this.onOpen,
     required this.onEdit,
-    required this.onEnabled,
     required this.onSignIn,
     required this.onSignOut,
     required this.onCancel,
-    required this.onTool,
   });
 
   final McpServerStatus status;
