@@ -103,6 +103,17 @@ void main() {
     await tap('settings-page-back');
     await tap('settings-back');
 
+    // Adding a host does not open it: the host menu does.
+    await tap('phone-host-button');
+    final hostItem = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey &&
+          '${(w.key! as ValueKey).value}'.startsWith('host-menu-item-'),
+    );
+    await shown('saved host in the menu', hostItem);
+    await tester.tap(hostItem.first);
+    await tester.pump(const Duration(milliseconds: 400));
+
     // The chat list is home: its search box and New chat show for the host.
     await shown('chat list', key('chat-search-field'), seconds: 60);
     await shown('new chat', key('rail-new-chat'));

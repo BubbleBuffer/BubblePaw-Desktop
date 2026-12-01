@@ -35,6 +35,10 @@ The remote-only test (`native/src/remote_only_tests.rs`) starts a relay and a ho
 
 The Android project is generated in CI (`flutter create --platforms=android`, then `tool/android_setup.py` for the name, INTERNET and CAMERA permissions, minSdk 26 and the arm64 ABI). `cargo ndk` builds `libbubblepaw_desktop_native.so` into `jniLibs/arm64-v8a`, and `flutter build apk --debug -t lib/main_phone.dart` makes a debug-signed APK, uploaded as the `bubblepaw-phone-debug-apk` artifact. It is not published anywhere. The default relay is `wss://paw-relay.breadcat.cc`.
 
+### The phone against a real host (CI)
+
+The `android-smoke` job, after the start-up smoke test, runs `tool/android_e2e.sh` on the same x86_64 emulator. The job downloads the released Core host and relay (pinned in `ci.yml`, SHA-256 checked) and the script starts both on the runner (keyless `demo` provider, `--confirm write,exec` so the host asks for approvals, relay at `ws://127.0.0.1:8787`, which `adb reverse` makes reachable from the emulator). It asks the host for a `full` pairing offer and runs `integration_test/phone_e2e_test.dart` with the offer. The test runs the real `main_phone.dart` with the real native library and drives the UI by keys: it pastes the link into Add a host, reports the number shown, and the script checks that the host shows the same one and answers `y`. Then the test asserts the chat list, a new chat, a sent message, the streamed reply, tool activity, approvals and the chat in the list. The `phone-e2e` artifact holds one screenshot per step, the test log and the host, relay, pairing and logcat logs. To run it again, push the branch, or follow the script by hand on a machine with an emulator, `adb`, the two release binaries (`E2E_BUBBLEPAW`, `E2E_RELAY`) and the Android project set up as above.
+
 ## Tests
 
 `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
