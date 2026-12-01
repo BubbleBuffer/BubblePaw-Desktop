@@ -153,7 +153,7 @@ void main() {
     // Tool activity: the demo run lists the workspace, writes, reads and
     // execs, and the open turn shows each call as a row.
     for (final tool in ['list', 'write', 'read', 'exec']) {
-      expect(find.text(tool), findsWidgets, reason: 'no $tool activity row');
+      expect(texts(), contains(tool), reason: 'no $tool activity row');
     }
     _say('E2E-ACTIVITY list write read exec');
     // The host asked before the write and the exec.
