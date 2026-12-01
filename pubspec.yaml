@@ -39,13 +39,13 @@ dependencies:
   flutter_rust_bridge: 2.13.0
   # Tray, window hiding and login start. tray_manager 0.8 builds on nativeapi;
   # the app keeps the 0.5.x API through its legacy.dart bridge.
-  tray_manager: 0.8.0
-  window_manager: 0.5.2
+  tray_manager: 0.9.1
+  window_manager: 0.7.1
   launch_at_startup: 0.5.1
   # The same pin as bb_ui's, for the Lucide glyphs its Ico enum lacks.
   lucide_icons_flutter: 3.1.25
   # The QR code of the pairing link, drawn from its modules.
-  qr: ^3.0.2
+  qr: ^4.0.1
   # The phone build: its data directory and the QR scan of a pairing link.
   path_provider: ^2.1.5
   mobile_scanner: ^7.0.1
