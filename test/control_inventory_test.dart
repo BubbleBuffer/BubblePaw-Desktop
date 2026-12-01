@@ -11,6 +11,8 @@ import 'scenes.dart';
 import 'support.dart';
 import 'tools_samples.dart';
 
+const _allowlist = 'test/control-allowlist.txt';
+
 void main() {
   testWidgets('the chat shell and the settings pages have no redundant '
       'controls', (tester) async {
@@ -18,6 +20,7 @@ void main() {
     await pumpApp(tester, Played(settings: settings).controller());
     expectDistinctControls(
       takeControlInventory(tester, view: 'chat'),
+      allowlist: _allowlist,
       reportDirectory: null,
     );
 
@@ -33,6 +36,7 @@ void main() {
       await settle(tester);
       expectDistinctControls(
         takeControlInventory(tester, view: 'settings-$section'),
+        allowlist: _allowlist,
         reportDirectory: null,
       );
     }

@@ -1,0 +1,4 @@
+# Deliberate repeats in the control inventory, one "<rule> <key>" per line.
+# About lists two "View" buttons, one under each heading (Licences, Feedback);
+# the heading tells them apart, and the labels are the app's design.
+[settings-about] look-alike View
