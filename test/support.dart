@@ -124,6 +124,7 @@ Future<void> pumpApp(
   PlatformServices services = const PlatformServices(),
   Stream<LicenseEntry> Function()? licenceSource,
   FeedbackController? feedback,
+  Stream<void>? shakes,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -137,6 +138,7 @@ Future<void> pumpApp(
       pickFolder: pickFolder ?? (() async => null),
       services: services,
       licenceSource: licenceSource ?? (() => const Stream.empty()),
+      shakes: shakes,
     ),
   );
   if (init) await tester.runAsync(controller.init);
