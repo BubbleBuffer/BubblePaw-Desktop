@@ -32,6 +32,9 @@ dependencies:
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
+  # The phone's shake gesture (user accelerometer); Android and iOS only, so
+  # only lib/src/feedback/shake_sensor.dart, imported by main_phone.dart, uses it.
+  sensors_plus: ^7.1.1
   file_selector: ^1.1.0
   # Core, embedded through bubblepaw-sdk (native/), and its Dart bridge.
   bubblepaw_desktop_native:

@@ -19,6 +19,12 @@ const chatExcerptMessages = 20;
 /// The longest message kept whole in chat.md.
 const _maxMessageChars = 4000;
 
+/// The line under the chat heading that says what the ids in chat.md are.
+const chatIdsNote =
+    "Ids: a message line carries the host's message id (the one session.rewind "
+    'takes), a tool line its tool call id; a reply still streaming has a '
+    'bubblepaw:reply: id.';
+
 /// The heading of the host block. The host's own log is not available to
 /// Desktop yet, so the block says whose view it is.
 const hostBlockTitle = 'Host (as seen by Desktop), last $maxLogLines lines';
@@ -167,10 +173,14 @@ String firstLineOf(String text) => text
 
 /// One message of a chat excerpt.
 class ChatLine {
-  const ChatLine(this.role, this.time, this.text);
+  const ChatLine(this.role, this.time, this.id, this.text);
 
   /// `user`, `assistant` or `tool`.
   final String role;
+
+  /// The transcript item's id: the host's message id, a tool call id, or the
+  /// synthetic `bubblepaw:reply:<runId>` of a reply still streaming.
+  final String id;
   final DateTime? time;
   final String text;
 }
@@ -182,14 +192,15 @@ List<ChatLine> chatLines(List<TranscriptItem> items) {
   for (final item in items) {
     switch (item) {
       case UserMessage():
-        out.add(ChatLine('user', item.at, item.text));
+        out.add(ChatLine('user', item.at, item.id, item.text));
       case AssistantMessage():
-        out.add(ChatLine('assistant', item.at, item.markdown));
+        out.add(ChatLine('assistant', item.at, item.id, item.markdown));
       case FileEdit():
         out.add(
           ChatLine(
             'tool',
             item.at,
+            item.id,
             'edit ${item.diff.path}, ${item.undone ? 'undone' : 'ok'}',
           ),
         );
@@ -197,7 +208,12 @@ List<ChatLine> chatLines(List<TranscriptItem> items) {
         for (final row in item.rows) {
           if (row is ToolRow) {
             out.add(
-              ChatLine('tool', row.startedAt ?? item.at, _toolSummary(row)),
+              ChatLine(
+                'tool',
+                row.startedAt ?? item.at,
+                row.id,
+                _toolSummary(row),
+              ),
             );
           }
         }
@@ -253,7 +269,7 @@ String? chatFileFor(
   return chatFilePath(dataDirectory, chatId, archived: archived);
 }
 
-/// chat.md for the last [count] of [lines]: role, time and text, oldest
+/// chat.md for the last [count] of [lines]: role, time, id and text, oldest
 /// first, redacted. [chatFile] is the file holding the whole chat on this
 /// computer; null leaves the line out (a remote host, or no known file).
 /// Multi-line text keeps its lines, indented under the
@@ -290,9 +306,10 @@ String buildChatMarkdown({
     'Chat  $heading',
     if (chatFile != null) "Full chat  $chatFile (on the reporter's computer)",
     'Last ${last.length} messages, oldest first',
+    chatIdsNote,
     '',
     for (final l in last)
-      '${l.role.padRight(10)} ${when(l.time)}  ${body(l.text)}',
+      '${l.role.padRight(10)} ${when(l.time)}  ${l.id}  ${body(l.text)}',
   ].join('\n');
   return '${redact(text, home: home)}\n';
 }
