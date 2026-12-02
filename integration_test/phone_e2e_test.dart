@@ -129,7 +129,8 @@ void main() {
     await tester.tap(find.text('Send').first);
     await tester.pump(const Duration(milliseconds: 400));
     step('sent');
-    expect(find.text('List the files here'), findsWidgets);
+    // The bubble can sit above the visible part of the lazy transcript, so the
+    // send is proved by the host acting on it: its approvals and reply below.
 
     var approvals = 0;
     final approve = find.text('Approve');
