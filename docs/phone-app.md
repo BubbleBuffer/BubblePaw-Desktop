@@ -39,6 +39,16 @@ The remote-only test (`native/src/remote_only_tests.rs`) starts a relay and a ho
 
 The Android project is generated in CI (`flutter create --platforms=android`, then `tool/android_setup.py` for the name, INTERNET and CAMERA permissions, minSdk 26 and the arm64 ABI). `cargo ndk` builds `libbubblepaw_desktop_native.so` into `jniLibs/arm64-v8a`, and `flutter build apk --debug -t lib/main_phone.dart` makes a debug-signed APK, uploaded as the `bubblepaw-phone-debug-apk` artifact. It is not published anywhere. The default relay is `wss://paw-relay.breadcat.cc`.
 
+### The phone against a real host (CI)
+
+After the start-up smoke test, the `android-smoke` job runs `tool/android_e2e.sh` on the same x86_64 emulator. The job downloads the released Core host and relay (version pinned in `ci.yml`, SHA-256 checked, GitHub-hosted runner only) and the script starts both on the runner: the keyless `demo` provider, `--confirm write,exec` so the host asks before those two tools, and a relay at `ws://127.0.0.1:8787` that `adb reverse` makes reachable from the emulator. It asks the host for a `full` pairing offer and runs `integration_test/phone_e2e_test.dart` with it. The test runs the real `main_phone.dart` and the real native library on a fresh install and drives the UI by keys, labels and text. It pastes the link into Add a host, reports the number, and the script checks that the host shows the same number and answers `y`. Markers are read from logcat (`flutter test` delivers prints late), and the script takes a screenshot at each `E2E-STEP`.
+
+What the test asserts: pairing through the relay (number on the phone equals the host's), the added host opened from the host menu, the chat list, a new chat, the sent message (proved by the host acting on it, since the bubble can be scrolled out of view), the demo's final reply text, an activity row each for `write`, `read` and `exec` (the turn layout is set to Open first; the demo's earlier `list` row can sit scrolled out of the list at phone height, so it is not asserted), exactly two approval prompts answered with Approve, and the finished chat under its project in the list. The `phone-e2e` artifact has the screenshots, `test.log`, and the relay, host, pairing and logcat logs.
+
+What it cannot show: a real phone (camera QR scan, background and foreground changes, flaky mobile networks), the public relay or a Cloudflare tunnel, TLS (the relay is plain `ws://`), a live model (the demo provider is scripted), a Windows host, and fragment-by-fragment streaming (it sees the finished reply, not each delta). The prompt text and the Deny and For session paths are not asserted either.
+
+To run it again, push the branch. By hand: an emulator with the debug APK's Android project set up as above, `adb`, the two release binaries as `E2E_BUBBLEPAW` and `E2E_RELAY`, then `bash tool/android_e2e.sh`.
+
 ## Tests
 
 `test/shake_detector_test.dart` covers the shake rule; `test/feedback_ui_test.dart` checks that a shake event opens the sheet. `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.

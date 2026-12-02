@@ -13,3 +13,4 @@ pubspec.lock
 .vscode/
 /test/failures/
 /android/
+e2e-out/
