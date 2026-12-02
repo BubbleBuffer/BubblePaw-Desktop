@@ -52,7 +52,12 @@ class BubblePawApp extends StatefulWidget {
     this.pickFolder = picker.pickFolder,
     this.services = const PlatformServices(),
     this.licenceSource = LicencesPage.defaultSource,
+    this.shakes,
   });
+
+  /// Each event opens the feedback sheet, like Ctrl+Shift+F. The phone passes
+  /// the device's shakes; null (Desktop) does nothing.
+  final Stream<void>? shakes;
 
   final HostController controller;
 
@@ -135,6 +140,7 @@ class _BubblePawAppState extends State<BubblePawApp> {
       pickFolder: widget.pickFolder,
       services: widget.services,
       licenceSource: widget.licenceSource,
+      shakes: widget.shakes,
     ),
   );
 }
@@ -149,10 +155,12 @@ class AppShell extends StatefulWidget {
     this.pickFolder = picker.pickFolder,
     this.services = const PlatformServices(),
     this.licenceSource = LicencesPage.defaultSource,
+    this.shakes,
   });
 
   final HostController controller;
   final FeedbackController feedback;
+  final Stream<void>? shakes;
   final Future<String?> Function() pickFolder;
   final PlatformServices services;
   final Stream<LicenseEntry> Function() licenceSource;
@@ -164,6 +172,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   // The root the screenshot is taken from.
   final _root = GlobalKey();
+  StreamSubscription<void>? _shakes;
 
   HostController get controller => widget.controller;
   FeedbackController get feedback => widget.feedback;
@@ -183,11 +192,13 @@ class _AppShellState extends State<AppShell> {
     // Not a focus shortcut: it must work whatever has the focus, and the
     // update dialog and the sheet take the focus for their own Escape.
     HardwareKeyboard.instance.addHandler(_onKey);
+    _shakes = widget.shakes?.listen((_) => unawaited(_sendFeedback()));
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    unawaited(_shakes?.cancel());
     super.dispose();
   }
 

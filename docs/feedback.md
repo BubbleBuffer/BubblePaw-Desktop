@@ -8,6 +8,7 @@ mockups are in `design/feedback/` (open `index.html`).
 - **Ctrl+Shift+F** in any window state (chat, settings, a failure notice).
 - **Settings > Feedback > Send feedback**, and **Settings > About > Help > Send feedback**.
 - Not from the tray: the tray menu is unchanged.
+- **On the phone, shake the device.** The same sheet opens through the same code path (`_sendFeedback`). The phone has no feedback button, no Feedback page in Settings and no setting for the shake; the report is saved on the phone and nothing is sent. See [phone-app.md](phone-app.md).
 
 The shortcut sits on `AppShell` (`lib/src/app.dart`). A second press while the sheet is
 open does nothing (`FeedbackController.sheetOpen`).
@@ -47,8 +48,8 @@ The Desktop data folder is the folder that holds `config.json` (`--config-dir`, 
 app-support folder). Two saves in the same second get a `-2` suffix.
 
 `report.md` has the person's text, a list of attached files, and the diagnostics block.
-`chat.md` has the last 20 messages oldest first: role, time and text; a tool call or a
-file edit is one line. Under the `Chat` line a `Full chat` line gives the file that holds
+`chat.md` has the last 20 messages oldest first: role, time, id and text (`role  time  id  text`; a continuation line of a multi-line text is indented under the id column); a tool call or a
+file edit is one line. The id is the transcript item's id: for a user or assistant message the host's message id (the one `session.rewind` takes as `message_id`), for a tool line the tool call id, for a file edit its own id; a reply still streaming has the synthetic `bubblepaw:reply:<run id>`. A line under the `Last N messages` line says so. Ids pass through the redactor unchanged (it only takes 64 or more hex characters). Under the `Chat` line a `Full chat` line gives the file that holds
 the whole chat on the reporter's computer, `<Core data folder>/chats/<chat id>.db` (Core's
 layout). A chat whose snapshot says it is archived gets `<chat id>.db.zst`. The line is left
 out when the chat is on a remote host (the host API returns no path), and when the chat has a
@@ -110,7 +111,8 @@ saved". At compact width the row actions are labelled buttons.
 - `test/feedback_test.dart`: redaction patterns, the log limits, diagnostics, `report.md`
   and `chat.md` text, the files a save writes (and does not write), list read-back and
   delete, chat tracking in `GuardedBackend`, the host log.
-- `test/feedback_ui_test.dart`: Ctrl+Shift+F, Save disabled when empty, a save, the
+- `test/shake_detector_test.dart`: the phone's shake rule (threshold, debounce).
+- `test/feedback_ui_test.dart`: Ctrl+Shift+F, a shake event, Save disabled when empty, a save, the
   screenshot toggle, the chat box (file written only when ticked), the Feedback page.
 - `test/golden_test.dart`: the sheet (empty, written with diagnostics open, chat
   attached with preview), the saved confirmation, and the Feedback page (with reports

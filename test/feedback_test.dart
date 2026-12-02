@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bubblepaw_desktop/src/feedback/feedback_controller.dart';
 import 'package:bubblepaw_desktop/src/feedback/feedback_store.dart';
 import 'package:bubblepaw_desktop/src/feedback/log_buffer.dart';
@@ -167,16 +168,19 @@ void main() {
         ChatLine(
           i.isEven ? 'assistant' : 'user',
           DateTime(2026, 10, 29, 9, i),
+          'm$i',
           'message $i',
         ),
       ChatLine(
         'tool',
         DateTime(2026, 10, 29, 10),
+        'call_1',
         'read /home/user/a.dart, ok',
       ),
       ChatLine(
         'user',
         DateTime(2026, 10, 29, 10, 1),
+        'm27',
         'use Bearer secret123 and\nmore',
       ),
     ];
@@ -198,6 +202,46 @@ void main() {
       expect(md, contains('Bearer $redacted'));
       expect(md, isNot(contains('secret123')));
       expect(md, isNot(contains('/home/user')));
+    });
+
+    test('every line carries the id of its transcript item', () {
+      const ulid = '01JD4Z8K3Q7X5N2M9R6T0V1WAB';
+      final items = <TranscriptItem>[
+        UserMessage(id: ulid, at: DateTime(2026, 12, 2, 12, 3), text: 'hi'),
+        AssistantMessage(
+          id: 'bubblepaw:reply:run_9',
+          at: DateTime(2026, 12, 2, 12, 4),
+          markdown: 'line one\nline two',
+          streaming: true,
+        ),
+        ActivityGroup(
+          id: 'g_1',
+          at: DateTime(2026, 12, 2, 12, 5),
+          rows: const [ToolRow(id: 'call_7', name: 'read', target: 'a.dart')],
+        ),
+        FileEdit(
+          id: 'edit_3',
+          at: DateTime(2026, 12, 2, 12, 6),
+          diff: FileDiff(path: 'b.dart'),
+        ),
+      ];
+      final md = buildChatMarkdown(
+        chatId: 'c_1',
+        title: 'T',
+        lines: chatLines(items),
+      );
+      expect(md, contains(chatIdsNote));
+      final rows = md.split('\n');
+      expect(rows, contains(matches(r'^user\s+12:03  ' + ulid + r'  hi$')));
+      expect(
+        rows,
+        contains(
+          matches(r'^assistant\s+12:04  bubblepaw:reply:run_9  line one$'),
+        ),
+      );
+      expect(rows, contains(matches(r'^ {18}line two$')));
+      expect(rows, contains(matches(r'^tool\s+12:05  call_7  read a.dart')));
+      expect(rows, contains(matches(r'^tool\s+12:06  edit_3  edit b.dart')));
     });
 
     test('the chat file follows the chat: archived, child, fork', () {
@@ -380,7 +424,9 @@ void main() {
     FeedbackChat chat() => FeedbackChat(
       id: 'c_1',
       title: 'T',
-      lines: [ChatLine('user', DateTime(2026, 10, 29, 9), 'see /home/user/x')],
+      lines: [
+        ChatLine('user', DateTime(2026, 10, 29, 9), 'm1', 'see /home/user/x'),
+      ],
     );
 
     test(

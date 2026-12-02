@@ -8,8 +8,12 @@ Entry point: `lib/main_phone.dart`. It builds the same `BubblePawApp` as Desktop
 
 - This computer: no local host, so no "This computer" entry in the host menu, no data directory or workspace setting, and no Core download.
 - Sharing: no "Share this host", pairing offers, paired devices, Cloudflare or cloudflared. The sharing calls on the phone answer "nothing" (`PhoneRemoteAccess`) or fail with "this device has no host of its own to share".
-- Feedback: the Feedback section is not offered.
+- Feedback: the Feedback section is not offered. Shaking the phone still opens the feedback sheet (see below); reports stay on the phone.
 - Startup, tray and window settings.
+
+## Send feedback by shaking
+
+There is no feedback button or page. Shaking the phone opens the same sheet as Ctrl+Shift+F on Desktop (`_sendFeedback` in `app.dart`); the report is saved on the phone under its data folder and nothing is sent. `lib/src/feedback/shake_sensor.dart` turns `sensors_plus`' user-accelerometer stream (gravity removed) into shake events with `ShakeDetector`: one sample of 20 m/s^2 (about 2 g) or more, then 2 s during which samples are ignored. Only `main_phone.dart` imports the sensor file and passes the stream as `BubblePawApp.shakes`; Desktop passes none, so it never loads `sensors_plus` (no Windows or Linux support). Android needs no permission or manifest change at the default sampling rate. A shake while the sheet is open does nothing.
 
 ## Navigation
 
@@ -37,7 +41,7 @@ The Android project is generated in CI (`flutter create --platforms=android`, th
 
 ## Tests
 
-`test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
+`test/shake_detector_test.dart` covers the shake rule; `test/feedback_ui_test.dart` checks that a shake event opens the sheet. `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
 
 ## States not built
 

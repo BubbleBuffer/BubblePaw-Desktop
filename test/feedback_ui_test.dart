@@ -1,6 +1,8 @@
 // The feedback sheet, the saved confirmation and the Feedback page, driven
 // through the app.
 
+import 'dart:async';
+
 import 'package:bubblepaw_desktop/src/feedback/feedback_controller.dart';
 import 'package:bubblepaw_desktop/src/settings/settings_section.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +35,22 @@ void main() {
       expect(_key('feedback-text'), findsOneWidget);
 
       await _shortcut(tester);
+      expect(_key('feedback-text'), findsOneWidget);
+    });
+
+    testWidgets('a shake opens it like the shortcut, once', (tester) async {
+      final shakes = StreamController<void>.broadcast();
+      addTearDown(shakes.close);
+      final scripted = Scripted();
+      await pumpApp(tester, scripted.controller(), shakes: shakes.stream);
+      expect(_key('feedback-text'), findsNothing);
+
+      shakes.add(null);
+      await settle(tester);
+      expect(_key('feedback-text'), findsOneWidget);
+
+      shakes.add(null);
+      await settle(tester);
       expect(_key('feedback-text'), findsOneWidget);
     });
 

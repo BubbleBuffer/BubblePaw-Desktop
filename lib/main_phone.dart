@@ -14,6 +14,7 @@ import 'src/app_licences.dart';
 import 'src/config.dart';
 import 'src/feedback/feedback_controller.dart';
 import 'src/feedback/log_buffer.dart';
+import 'src/feedback/shake_sensor.dart';
 import 'src/host_controller.dart';
 import 'src/platform/qr_scan_page.dart';
 import 'src/remote/link_scanner.dart';
@@ -42,6 +43,8 @@ Future<void> main() async {
     BubblePawApp(
       controller: controller,
       feedback: feedback,
+      // Shaking the phone opens the feedback sheet.
+      shakes: deviceShakes(),
       // Touch sizes and type on a phone or tablet.
       density: Density.forPlatform(defaultTargetPlatform),
     ),
