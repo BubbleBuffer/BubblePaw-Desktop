@@ -6,16 +6,12 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../settings/settings_widgets.dart';
+import 'screen_intents.dart';
 
 class HostOpenNotice extends StatelessWidget {
-  const HostOpenNotice({
-    super.key,
-    required this.message,
-    required this.onDismiss,
-  });
+  const HostOpenNotice({super.key, required this.message});
 
   final String message;
-  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +50,7 @@ class HostOpenNotice extends StatelessWidget {
                 TextBtn(
                   'Dismiss',
                   key: const ValueKey('host-open-dismiss'),
-                  onTap: onDismiss,
+                  intent: const DismissHostOpenNoticeIntent(),
                 ),
               ],
             ),

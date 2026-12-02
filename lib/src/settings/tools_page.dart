@@ -6,6 +6,8 @@
 // `approvals.deny`. Each change is written at once and the page reads the
 // settings again, so it shows what the host holds.
 
+import 'dart:async';
+
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +17,7 @@ import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import '../feedback/glyphs.dart';
 import 'action_widgets.dart' show ActionButton, ActionKind;
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'toolsets.dart';
 
@@ -335,11 +338,12 @@ class _ToolsPageState extends State<ToolsPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                SecondaryButton(
-                  key: const ValueKey('tools-retry'),
+                const SecondaryButton(
+                  key: ValueKey('tools-retry'),
                   label: 'Try again',
                   size: ControlSize.md,
-                  onTap: _load,
+                  expand: true,
+                  intent: RetryToolsLoadIntent(),
                 ),
               ],
             );
@@ -349,6 +353,26 @@ class _ToolsPageState extends State<ToolsPage> {
       body = _overview();
     }
     final compact = sizeClassOf(context).isCompact;
+    return Actions(
+      actions: {
+        RetryToolsLoadIntent: IntentAction<RetryToolsLoadIntent>(
+          (_, _) => unawaited(_load()),
+        ),
+        ChooseMainToolsetIntent: IntentAction<ChooseMainToolsetIntent>(
+          (intent, _) => unawaited(_chooseMain(intent.toolset)),
+          enabled: (_) => !_busy,
+        ),
+        DeleteToolsetIntent: IntentAction<DeleteToolsetIntent>(
+          (intent, _) => unawaited(_deleteToolset(intent.toolset)),
+          enabled: (intent) => _config.main != intent.toolset,
+        ),
+      },
+      child: _page(editing, compact, body),
+    );
+  }
+
+  Widget _page(String? editing, bool compact, Widget body) {
+    final theme = context.bb;
     return SettingsPage(
       title: editing == null ? 'Tools' : 'Toolset',
       onBack: editing == null ? widget.onBack : _closeEditor,
@@ -453,7 +477,7 @@ class _ToolsPageState extends State<ToolsPage> {
               options: _setNames,
               labelOf: (n) => n,
               title: 'Main chat uses',
-              onChanged: _busy ? null : _chooseMain,
+              intent: ChooseMainToolsetIntent.new,
             ),
           ),
         const SettingsHeading('Approvals', top: Space.xl),
@@ -621,13 +645,13 @@ class _ToolsPageState extends State<ToolsPage> {
                 OutlineButton(
                   key: const ValueKey('delete-toolset'),
                   label: 'Delete toolset',
+                  intent: DeleteToolsetIntent(name),
                   danger: true,
                   icon: glyphIcon(
                     glyphTrash,
                     size: IconSize.sm,
                     color: theme.dangerInk,
                   ),
-                  onTap: isMain ? null : () => _deleteToolset(name),
                 ),
                 if (isMain)
                   Flexible(

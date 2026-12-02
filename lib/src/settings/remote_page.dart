@@ -18,6 +18,7 @@ import 'device_key_page.dart';
 import 'hosts_section.dart';
 import 'remote_dialogs.dart';
 import 'remote_glyphs.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
 
@@ -283,31 +284,34 @@ class _RemotePageState extends State<RemotePage> {
   // Share this host.
   Widget _sharingSection(RemoteController r) {
     final on = r.wantOn;
-    return _Section(
-      title: 'Sharing',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SwitchRow(
-            id: 'share',
-            label: 'Share this host',
-            description: on
-                ? 'Paired devices can open chats on this computer while '
-                      'BubblePaw is running.'
-                : 'Nobody can reach this computer. Paired devices stay paired.',
-            value: on,
-            enabled: !r.busy,
-            onChanged: (v) => unawaited(r.setEnabled(v)),
-          ),
-          if (r.sharedElsewhere) ...[
-            const Gap(Space.sm),
-            NoticeBox(
-              key: const ValueKey('remote-other'),
-              tone: NoticeTone.info,
-              child: Text(_otherText(r.other!)),
+    return _SharingActions(
+      remote: r,
+      child: _Section(
+        title: 'Sharing',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SwitchRow(
+              id: 'share',
+              label: 'Share this host',
+              description: on
+                  ? 'Paired devices can open chats on this computer while '
+                        'BubblePaw is running.'
+                  : 'Nobody can reach this computer. Paired devices stay paired.',
+              value: on,
+              enabled: !r.busy,
+              intent: SetSharingIntent.new,
             ),
+            if (r.sharedElsewhere) ...[
+              const Gap(Space.sm),
+              NoticeBox(
+                key: const ValueKey('remote-other'),
+                tone: NoticeTone.info,
+                child: Text(_otherText(r.other!)),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -326,97 +330,100 @@ class _RemotePageState extends State<RemotePage> {
     final theme = context.bb;
     final mode = r.mode;
     final quick = mode == ShareMode.quick;
-    return _Section(
-      title: 'How devices reach this computer',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ChoiceCard(
-            key: const ValueKey('reach-quick'),
-            title: 'Cloudflare Tunnel, temporary address',
-            description:
-                'No account. The address changes each time the host starts, '
-                'so paired devices need a new code after a restart.',
-            selected: quick,
-            onTap: () => unawaited(r.setMode(ShareMode.quick)),
-          ),
-          ChoiceCard(
-            key: const ValueKey('reach-domain'),
-            title: 'Cloudflare Tunnel, your domain',
-            description:
-                'A stable address such as bubblepaw-desk.example.com. Needs a '
-                'Cloudflare account with a domain.',
-            selected: mode == ShareMode.domain,
-            onTap: () => unawaited(r.setMode(ShareMode.domain)),
-          ),
-          if (mode == ShareMode.domain) _domainPanel(r),
-          ChoiceCard(
-            key: const ValueKey('reach-relay'),
-            title: 'Relay server',
-            description: 'Devices meet through a relay server you run.',
-            selected: mode == ShareMode.relay,
-            onTap: () => unawaited(r.setMode(ShareMode.relay)),
-          ),
-          if (mode == ShareMode.relay)
-            _SubPanel(
-              child: LabeledField(
-                label: 'Relay address',
-                bottom: 0,
-                child: TextBox(
-                  controller: _relay,
-                  fieldKey: const ValueKey('remote-relay'),
-                  label: 'Relay address',
-                  mono: true,
-                  onSubmitted: (v) => unawaited(r.setRelay(v)),
-                  onBlur: (v) => unawaited(r.setRelay(v)),
-                ),
-              ),
+    return _SharingActions(
+      remote: r,
+      child: _Section(
+        title: 'How devices reach this computer',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ChoiceCard(
+              key: const ValueKey('reach-quick'),
+              title: 'Cloudflare Tunnel, temporary address',
+              description:
+                  'No account. The address changes each time the host starts, '
+                  'so paired devices need a new code after a restart.',
+              selected: quick,
+              onTap: () => unawaited(r.setMode(ShareMode.quick)),
             ),
-          Padding(
-            padding: const EdgeInsets.only(top: Space.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                glyphIcon(
-                  glyphShieldCheck,
-                  size: IconSize.sm,
-                  color: theme.muted,
-                ),
-                const Gap(Space.sm),
-                Expanded(
-                  child: Text(
-                    mode == ShareMode.relay
-                        ? 'Traffic is end-to-end encrypted between paired '
-                              'devices. The relay sees only encrypted data.'
-                        : 'Traffic is end-to-end encrypted between paired '
-                              'devices. Cloudflare sees only encrypted data.',
-                    key: const ValueKey('remote-consequence'),
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.regular,
-                    ),
+            ChoiceCard(
+              key: const ValueKey('reach-domain'),
+              title: 'Cloudflare Tunnel, your domain',
+              description:
+                  'A stable address such as bubblepaw-desk.example.com. Needs a '
+                  'Cloudflare account with a domain.',
+              selected: mode == ShareMode.domain,
+              onTap: () => unawaited(r.setMode(ShareMode.domain)),
+            ),
+            if (mode == ShareMode.domain) _domainPanel(r),
+            ChoiceCard(
+              key: const ValueKey('reach-relay'),
+              title: 'Relay server',
+              description: 'Devices meet through a relay server you run.',
+              selected: mode == ShareMode.relay,
+              onTap: () => unawaited(r.setMode(ShareMode.relay)),
+            ),
+            if (mode == ShareMode.relay)
+              _SubPanel(
+                child: LabeledField(
+                  label: 'Relay address',
+                  bottom: 0,
+                  child: TextBox(
+                    controller: _relay,
+                    fieldKey: const ValueKey('remote-relay'),
+                    label: 'Relay address',
+                    mono: true,
+                    onSubmitted: (v) => unawaited(r.setRelay(v)),
+                    onBlur: (v) => unawaited(r.setRelay(v)),
                   ),
                 ),
-              ],
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: Space.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  glyphIcon(
+                    glyphShieldCheck,
+                    size: IconSize.sm,
+                    color: theme.muted,
+                  ),
+                  const Gap(Space.sm),
+                  Expanded(
+                    child: Text(
+                      mode == ShareMode.relay
+                          ? 'Traffic is end-to-end encrypted between paired '
+                                'devices. The relay sees only encrypted data.'
+                          : 'Traffic is end-to-end encrypted between paired '
+                                'devices. Cloudflare sees only encrypted data.',
+                      key: const ValueKey('remote-consequence'),
+                      style: ts(
+                        theme.typeScale.uiSmall,
+                        theme.muted,
+                        weight: Weight.regular,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Gap(Space.md),
-          SwitchRow(
-            id: 'share-at-start',
-            label: 'Share automatically when the host starts',
-            description: quick
-                ? 'Needs a relay server or your own domain. A temporary '
-                      'address changes on every start.'
-                : 'The host starts sharing as soon as it runs, for example at '
-                      'login.',
-            value: !quick && r.shareAtStart(),
-            enabled: !quick,
-            onChanged: (v) => unawaited(r.setShareAtStart(v)),
-          ),
-          const Gap(Space.md),
-          _status(r),
-        ],
+            const Gap(Space.md),
+            SwitchRow(
+              id: 'share-at-start',
+              label: 'Share automatically when the host starts',
+              description: quick
+                  ? 'Needs a relay server or your own domain. A temporary '
+                        'address changes on every start.'
+                  : 'The host starts sharing as soon as it runs, for example at '
+                        'login.',
+              value: !quick && r.shareAtStart(),
+              enabled: !quick,
+              intent: SetShareAtStartIntent.new,
+            ),
+            const Gap(Space.md),
+            _status(r),
+          ],
+        ),
       ),
     );
   }
@@ -1031,6 +1038,29 @@ LucideGlyph _kindGlyph(String kind) {
   if (k.contains('tablet')) return glyphTablet;
   if (k.contains('laptop')) return glyphLaptop;
   return glyphMonitor;
+}
+
+/// Answers the two sharing switches with the remote controller.
+class _SharingActions extends StatelessWidget {
+  const _SharingActions({required this.remote, required this.child});
+
+  final RemoteController remote;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      SetSharingIntent: IntentAction<SetSharingIntent>(
+        (intent, _) => unawaited(remote.setEnabled(intent.on)),
+        enabled: (_) => !remote.busy,
+      ),
+      SetShareAtStartIntent: IntentAction<SetShareAtStartIntent>(
+        (intent, _) => unawaited(remote.setShareAtStart(intent.on)),
+        enabled: (_) => remote.mode != ShareMode.quick,
+      ),
+    },
+    child: child,
+  );
 }
 
 /// A heading with an optional action at its end, over [child].

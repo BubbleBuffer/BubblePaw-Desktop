@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../host_controller.dart';
 import '../preferences.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 /// The line the section list shows under "General".
@@ -39,93 +40,111 @@ class GeneralPage extends StatelessWidget {
     final prefs = controller.prefs;
     final tray = controller.trayAvailable;
     void set(AppPrefs next) => controller.updatePrefs(next);
-    return SettingsPage(
-      title: 'General',
-      onBack: onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [
-        const SettingsHeading('Appearance'),
-        SettingsRow(
-          label: 'Theme',
-          description: 'System follows the operating system.',
-          trailing: SegmentedChoice<ThemeSetting>(
-            idPrefix: 'theme',
-            options: ThemeSetting.values,
-            value: prefs.theme,
-            labelOf: (t) => switch (t) {
-              ThemeSetting.system => 'System',
-              ThemeSetting.light => 'Light',
-              ThemeSetting.dark => 'Dark',
-            },
-            onChanged: (t) => set(prefs.copyWith(theme: t)),
-          ),
+    // "Start in the tray" needs Open at login and a tray; the switch is
+    // dimmed and the Action disabled together.
+    final startInTrayOn = prefs.openAtLogin && tray;
+    return Actions(
+      actions: {
+        SetOpenAtLoginIntent: IntentAction<SetOpenAtLoginIntent>(
+          (i, _) => set(prefs.copyWith(openAtLogin: i.on)),
         ),
-        SettingsRow(
-          label: 'Turn layout',
-          description: 'How the steps of a finished turn are shown.',
-          trailing: SegmentedChoice<TurnLayoutSetting>(
-            idPrefix: 'turn-layout',
-            options: TurnLayoutSetting.values,
-            value: prefs.turnLayout,
-            labelOf: (t) => switch (t) {
-              TurnLayoutSetting.collapsed => 'Collapsed',
-              TurnLayoutSetting.open => 'Open',
-            },
-            onChanged: (t) => set(prefs.copyWith(turnLayout: t)),
-          ),
+        SetStartInTrayIntent: IntentAction<SetStartInTrayIntent>(
+          (i, _) => set(prefs.copyWith(startInTray: i.on)),
+          enabled: (_) => startInTrayOn,
         ),
-        if (!phone) ...[
-          const SettingsHeading('Startup', top: Space.xl),
-          SwitchRow(
-            id: 'open-at-login',
-            label: 'Open at login',
-            description:
-                'BubblePaw starts with this computer. Remote access only '
-                'works while it is running.',
-            value: prefs.openAtLogin,
-            onChanged: (v) => set(prefs.copyWith(openAtLogin: v)),
-          ),
-          SwitchRow(
-            id: 'start-in-tray',
-            label: 'Start in the tray',
-            description: prefs.openAtLogin
-                ? 'At login, BubblePaw starts hidden in the tray instead of '
-                      'opening the window.'
-                : 'Needs Open at login.',
-            value: prefs.effectiveStartInTray,
-            enabled: prefs.openAtLogin && tray,
-            onChanged: (v) => set(prefs.copyWith(startInTray: v)),
-          ),
-          SwitchRow(
-            id: 'keep-in-tray',
-            label: 'Keep running in the tray when the window is closed',
-            description: !tray
-                ? 'This system shows no tray icon, so closing the window quits.'
-                : prefs.keepInTray
-                ? 'Closing the window hides it to the tray. Quit from the tray '
-                      'menu.'
-                : 'Closing the window quits BubblePaw.',
-            value: prefs.keepInTray && tray,
-            enabled: tray,
-            onChanged: (v) => set(prefs.copyWith(keepInTray: v)),
-          ),
-          const SettingsHeading('Storage', top: Space.xl),
-          _DataDirectoryRow(controller: controller),
-        ],
-        if (controller.startupFailed)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.sm),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                'The login entry could not be changed. BubblePaw will not '
-                'start at login until it can.',
-                key: const ValueKey('startup-error'),
-                style: ts(theme.typeScale.ui, theme.dangerInk),
-              ),
+        SetKeepInTrayIntent: IntentAction<SetKeepInTrayIntent>(
+          (i, _) => set(prefs.copyWith(keepInTray: i.on)),
+          enabled: (_) => tray,
+        ),
+      },
+      child: SettingsPage(
+        title: 'General',
+        onBack: onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [
+          const SettingsHeading('Appearance'),
+          SettingsRow(
+            label: 'Theme',
+            description: 'System follows the operating system.',
+            trailing: SegmentedChoice<ThemeSetting>(
+              idPrefix: 'theme',
+              options: ThemeSetting.values,
+              value: prefs.theme,
+              labelOf: (t) => switch (t) {
+                ThemeSetting.system => 'System',
+                ThemeSetting.light => 'Light',
+                ThemeSetting.dark => 'Dark',
+              },
+              onChanged: (t) => set(prefs.copyWith(theme: t)),
             ),
           ),
-      ],
+          SettingsRow(
+            label: 'Turn layout',
+            description: 'How the steps of a finished turn are shown.',
+            trailing: SegmentedChoice<TurnLayoutSetting>(
+              idPrefix: 'turn-layout',
+              options: TurnLayoutSetting.values,
+              value: prefs.turnLayout,
+              labelOf: (t) => switch (t) {
+                TurnLayoutSetting.collapsed => 'Collapsed',
+                TurnLayoutSetting.open => 'Open',
+              },
+              onChanged: (t) => set(prefs.copyWith(turnLayout: t)),
+            ),
+          ),
+          if (!phone) ...[
+            const SettingsHeading('Startup', top: Space.xl),
+            SwitchRow(
+              id: 'open-at-login',
+              label: 'Open at login',
+              description:
+                  'BubblePaw starts with this computer. Remote access only '
+                  'works while it is running.',
+              value: prefs.openAtLogin,
+              intent: SetOpenAtLoginIntent.new,
+            ),
+            SwitchRow(
+              id: 'start-in-tray',
+              label: 'Start in the tray',
+              description: prefs.openAtLogin
+                  ? 'At login, BubblePaw starts hidden in the tray instead of '
+                        'opening the window.'
+                  : 'Needs Open at login.',
+              value: prefs.effectiveStartInTray,
+              enabled: startInTrayOn,
+              intent: SetStartInTrayIntent.new,
+            ),
+            SwitchRow(
+              id: 'keep-in-tray',
+              label: 'Keep running in the tray when the window is closed',
+              description: !tray
+                  ? 'This system shows no tray icon, so closing the window quits.'
+                  : prefs.keepInTray
+                  ? 'Closing the window hides it to the tray. Quit from the tray '
+                        'menu.'
+                  : 'Closing the window quits BubblePaw.',
+              value: prefs.keepInTray && tray,
+              enabled: tray,
+              intent: SetKeepInTrayIntent.new,
+            ),
+            const SettingsHeading('Storage', top: Space.xl),
+            _DataDirectoryRow(controller: controller),
+          ],
+          if (controller.startupFailed)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.sm),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  'The login entry could not be changed. BubblePaw will not '
+                  'start at login until it can.',
+                  key: const ValueKey('startup-error'),
+                  style: ts(theme.typeScale.ui, theme.dangerInk),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -183,54 +202,64 @@ class _DataDirectoryRowState extends State<_DataDirectoryRow> {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SettingsRow(
-          label: 'Data directory',
-          description:
-              'Where this app’s chats are stored. Do not share it with '
-              'another BubblePaw host.',
-          stack: true,
-          trailing: SettingsField(
-            controller: _text,
-            mono: true,
-            fieldKey: const ValueKey('settings-data'),
-            onSubmitted: (_) => _save(),
-          ),
+    return Actions(
+      actions: {
+        SaveDataDirectoryIntent: IntentAction<SaveDataDirectoryIntent>(
+          (_, _) => _save(),
         ),
-        if (_error != null) ...[
-          const Gap(Space.sm),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              _error!,
-              key: const ValueKey('settings-error'),
-              style: ts(theme.typeScale.ui, theme.dangerInk),
+        CancelDataDirectoryIntent: IntentAction<CancelDataDirectoryIntent>(
+          (_, _) => _cancel(),
+        ),
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SettingsRow(
+            label: 'Data directory',
+            description:
+                'Where this app’s chats are stored. Do not share it with '
+                'another BubblePaw host.',
+            stack: true,
+            trailing: SettingsField(
+              controller: _text,
+              mono: true,
+              fieldKey: const ValueKey('settings-data'),
+              onSubmitted: (_) => _save(),
             ),
           ),
-        ],
-        if (_dirty) ...[
-          const Gap(Space.lg),
-          Row(
-            children: [
-              PrimaryButton(
-                key: const ValueKey('settings-save'),
-                label: 'Save and restart',
-                size: ControlSize.lg,
-                onTap: _save,
+          if (_error != null) ...[
+            const Gap(Space.sm),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                _error!,
+                key: const ValueKey('settings-error'),
+                style: ts(theme.typeScale.ui, theme.dangerInk),
               ),
-              const Gap(Space.sm),
-              SecondaryButton(
-                key: const ValueKey('settings-cancel'),
-                label: 'Cancel',
-                size: ControlSize.lg,
-                onTap: _cancel,
-              ),
-            ],
-          ),
+            ),
+          ],
+          if (_dirty) ...[
+            const Gap(Space.lg),
+            Row(
+              children: [
+                const PrimaryButton(
+                  key: ValueKey('settings-save'),
+                  label: 'Save and restart',
+                  size: ControlSize.lg,
+                  intent: SaveDataDirectoryIntent(),
+                ),
+                const Gap(Space.sm),
+                const SecondaryButton(
+                  key: ValueKey('settings-cancel'),
+                  label: 'Cancel',
+                  size: ControlSize.lg,
+                  intent: CancelDataDirectoryIntent(),
+                ),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

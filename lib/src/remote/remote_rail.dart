@@ -15,6 +15,7 @@ import '../search/search_widgets.dart';
 import '../settings/remote_glyphs.dart';
 import '../settings/settings_widgets.dart' show glyphIcon;
 import 'project_groups.dart';
+import 'remote_intents.dart';
 import 'remote_chats.dart' show RemoteWait;
 
 /// A project the new chat can start in: its path on the host and its name.
@@ -194,11 +195,18 @@ class RemoteRail extends StatelessWidget {
                 Expanded(
                   child: KeyedSubtree(
                     key: const ValueKey('remote-new-chat'),
-                    child: PrimaryButton(
-                      label: 'New chat',
-                      size: ControlSize.lg,
-                      icon: Ico.compose,
-                      onTap: onNewChat ?? () {},
+                    child: Actions(
+                      actions: {
+                        RailNewChatIntent: IntentAction<RailNewChatIntent>(
+                          (_, _) => onNewChat?.call(),
+                        ),
+                      },
+                      child: const PrimaryButton(
+                        label: 'New chat',
+                        size: ControlSize.lg,
+                        icon: Ico.compose,
+                        intent: RailNewChatIntent(),
+                      ),
                     ),
                   ),
                 ),

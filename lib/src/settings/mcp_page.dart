@@ -18,6 +18,7 @@ import '../platform/releases.dart';
 import 'action_widgets.dart';
 import 'mcp_form.dart';
 import 'mcp_servers.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 const LucideGlyph _glyphChevronRight = (
@@ -267,11 +268,12 @@ class _McpPageState extends State<McpPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                SecondaryButton(
-                  key: const ValueKey('mcp-retry'),
+                const SecondaryButton(
+                  key: ValueKey('mcp-retry'),
                   label: 'Try again',
                   size: ControlSize.md,
-                  onTap: _load,
+                  expand: true,
+                  intent: RetryMcpLoadIntent(),
                 ),
               ],
             );
@@ -309,47 +311,71 @@ class _McpPageState extends State<McpPage> {
                 if (!_open.remove(server.name)) _open.add(server.name);
               }),
               onEdit: () => _form(server: server),
-              onEnabled: (on) => _setEnabled(server, on),
               onSignIn: () => _signIn(server),
               onSignOut: () => _signOut(server, cancel: false),
               onCancel: () => _signOut(server, cancel: true),
-              onTool: (tool, on) => _toggleTool(server, tool, on),
             ),
         ],
       );
     }
-    return SettingsPage(
-      title: 'MCP servers',
-      onBack: widget.onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [
-        body,
-        if (_restart)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.md),
-            child: Text(
-              'Applies after restart.',
-              key: const ValueKey('mcp-restart'),
-              style: ts(
-                theme.typeScale.uiSmall,
-                theme.muted,
-                weight: Weight.regular,
-              ),
-            ),
-          ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.md),
-            child: Semantics(
-              liveRegion: true,
+    McpServerStatus? serverNamed(String name) {
+      for (final s in servers ?? const <McpServerStatus>[]) {
+        if (s.name == name) return s;
+      }
+      return null;
+    }
+
+    return Actions(
+      actions: {
+        RetryMcpLoadIntent: IntentAction<RetryMcpLoadIntent>(
+          (_, _) => unawaited(_load()),
+        ),
+        // A server that is being changed ignores another change.
+        SetServerEnabledIntent: IntentAction<SetServerEnabledIntent>((i, _) {
+          final server = serverNamed(i.server);
+          if (server != null) unawaited(_setEnabled(server, i.on));
+        }, enabled: (i) => !_busy.contains(i.server)),
+        SetMcpToolEnabledIntent: IntentAction<SetMcpToolEnabledIntent>((i, _) {
+          final server = serverNamed(i.server);
+          final tool = server?.tools.where((t) => t.name == i.tool).firstOrNull;
+          if (server != null && tool != null) {
+            unawaited(_toggleTool(server, tool, i.on));
+          }
+        }, enabled: (i) => !_busy.contains(i.server)),
+      },
+      child: SettingsPage(
+        title: 'MCP servers',
+        onBack: widget.onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [
+          body,
+          if (_restart)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.md),
               child: Text(
-                _error!,
-                key: const ValueKey('mcp-error'),
-                style: ts(theme.typeScale.ui, theme.dangerInk),
+                'Applies after restart.',
+                key: const ValueKey('mcp-restart'),
+                style: ts(
+                  theme.typeScale.uiSmall,
+                  theme.muted,
+                  weight: Weight.regular,
+                ),
               ),
             ),
-          ),
-      ],
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.md),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _error!,
+                  key: const ValueKey('mcp-error'),
+                  style: ts(theme.typeScale.ui, theme.dangerInk),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -383,11 +409,9 @@ class _ServerCard extends StatelessWidget {
     required this.busy,
     required this.onOpen,
     required this.onEdit,
-    required this.onEnabled,
     required this.onSignIn,
     required this.onSignOut,
     required this.onCancel,
-    required this.onTool,
   });
 
   final McpServerStatus status;
@@ -398,11 +422,9 @@ class _ServerCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
-  final ValueChanged<bool> onEnabled;
   final VoidCallback onSignIn;
   final VoidCallback onSignOut;
   final VoidCallback onCancel;
-  final void Function(McpTool tool, bool on) onTool;
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +462,8 @@ class _ServerCard extends StatelessWidget {
         id: 'server-$name',
         label: 'Server $name',
         value: status.enabled,
-        onChanged: busy ? null : onEnabled,
+        enabled: !busy,
+        intent: (on) => SetServerEnabledIntent(name, on),
       ),
     ];
     final compact = sizeClassOf(context).isCompact;
@@ -574,13 +597,7 @@ class _ServerCard extends StatelessWidget {
           rows.add(const _Note('The server has not listed any tools.'));
         }
         for (final tool in status.tools) {
-          rows.add(
-            _ToolRow(
-              server: name,
-              tool: tool,
-              onChanged: busy ? null : (on) => onTool(tool, on),
-            ),
-          );
+          rows.add(_ToolRow(server: name, tool: tool, enabled: !busy));
         }
       } else {
         rows.add(
@@ -707,12 +724,12 @@ class _ToolRow extends StatelessWidget {
   const _ToolRow({
     required this.server,
     required this.tool,
-    required this.onChanged,
+    required this.enabled,
   });
 
   final String server;
   final McpTool tool;
-  final ValueChanged<bool>? onChanged;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -741,7 +758,8 @@ class _ToolRow extends StatelessWidget {
               id: 'tool-$server-${tool.name}',
               label: 'Tool ${tool.name}',
               value: tool.enabled,
-              onChanged: onChanged,
+              enabled: enabled,
+              intent: (on) => SetMcpToolEnabledIntent(server, tool.name, on),
             ),
           ],
         ),
@@ -756,13 +774,17 @@ class _Switch extends StatelessWidget {
     required this.id,
     required this.label,
     required this.value,
-    required this.onChanged,
+    required this.intent,
+    this.enabled = true,
   });
 
   final String id;
   final String label;
   final bool value;
-  final ValueChanged<bool>? onChanged;
+
+  /// Dimmed while false; the page's Action for [intent] is disabled then too.
+  final bool enabled;
+  final Intent Function(bool value) intent;
 
   @override
   Widget build(BuildContext context) {
@@ -770,17 +792,13 @@ class _Switch extends StatelessWidget {
     return Semantics(
       label: label,
       toggled: value,
-      enabled: onChanged != null,
+      enabled: enabled,
       child: Opacity(
-        opacity: onChanged == null ? Alpha.muted : 1,
+        opacity: enabled ? 1 : Alpha.muted,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Toggle(
-              key: ValueKey('toggle-$id'),
-              value: value,
-              onChanged: onChanged,
-            ),
+            Toggle(key: ValueKey('toggle-$id'), value: value, intent: intent),
             SizedBox(
               width: SettingsSizes.switchState,
               child: Padding(

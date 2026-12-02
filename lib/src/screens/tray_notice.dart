@@ -6,11 +6,10 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../settings/settings_widgets.dart';
+import 'screen_intents.dart';
 
 class TrayNotice extends StatelessWidget {
-  const TrayNotice({super.key, required this.onDismiss});
-
-  final VoidCallback onDismiss;
+  const TrayNotice({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +46,7 @@ class TrayNotice extends StatelessWidget {
               TextBtn(
                 'Dismiss',
                 key: const ValueKey('tray-notice-dismiss'),
-                onTap: onDismiss,
+                intent: const DismissTrayNoticeIntent(),
               ),
             ],
           ),

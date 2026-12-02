@@ -10,7 +10,9 @@ Future<String?> scanQrCode(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push<String>(
       PageRouteBuilder<String>(
         opaque: true,
-        pageBuilder: (_, _, _) => const _QrScanPage(),
+        // The close button sends DismissIntent; the route answers it.
+        pageBuilder: (_, _, _) =>
+            const RouteDismissActions(child: _QrScanPage()),
       ),
     );
 
@@ -78,7 +80,7 @@ class _QrScanPageState extends State<_QrScanPage> {
                     key: const ValueKey('scan-close'),
                     size: ControlSize.xl,
                     semanticLabel: 'Close',
-                    onTap: () => Navigator.of(context).pop(),
+                    intent: const DismissIntent(),
                   ),
                 ],
               ),

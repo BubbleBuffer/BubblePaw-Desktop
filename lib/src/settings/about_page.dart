@@ -18,6 +18,7 @@ import '../preferences.dart';
 import '../updates/update_controller.dart';
 import '../versions.dart';
 import 'action_widgets.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 /// `today, 09:14`, `yesterday, 21:02` or `2026-10-27 09:14`.
@@ -108,33 +109,56 @@ class _AboutPageState extends State<AboutPage> {
     };
   }
 
+  /// The commands both layouts send.
+  Map<Type, Action<Intent>> _actions() => {
+    SetAutomaticUpdatesIntent: IntentAction<SetAutomaticUpdatesIntent>(
+      (i, _) => unawaited(_updates.setAutomatic(i.on)),
+    ),
+    OpenLicencesIntent: IntentAction<OpenLicencesIntent>(
+      (_, _) => widget.onLicences(),
+    ),
+    SendFeedbackIntent: IntentAction<SendFeedbackIntent>(
+      (_, _) => widget.onSendFeedback(),
+    ),
+    ViewFeedbackIntent: IntentAction<ViewFeedbackIntent>(
+      (_, _) => widget.onViewFeedback(),
+    ),
+  };
+
   Widget _phonePage(BuildContext context) {
     final theme = context.bb;
-    return SettingsPage(
-      title: 'About',
-      onBack: widget.onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [
-        const SettingsHeading('Versions'),
-        GroupCard(
-          children: [
-            _Version('Agent kit', kitVersion),
-            _Version('Protocol', BubblePawBackend.protocolVersion),
-          ],
-        ),
-        const SettingsHeading('Licences', top: Space.xl),
-        SettingsRow(
-          label: 'Open source licences',
-          description:
-              'Packages, crates, fonts and icons bundled with this app.',
-          trailing: OutlineButton(
-            key: const ValueKey('about-licences'),
-            label: 'View',
-            icon: Icon20(Ico.chevronRight, size: IconSize.sm, color: theme.ink),
-            onTap: widget.onLicences,
+    return Actions(
+      actions: _actions(),
+      child: SettingsPage(
+        title: 'About',
+        onBack: widget.onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [
+          const SettingsHeading('Versions'),
+          GroupCard(
+            children: [
+              _Version('Agent kit', kitVersion),
+              _Version('Protocol', BubblePawBackend.protocolVersion),
+            ],
           ),
-        ),
-      ],
+          const SettingsHeading('Licences', top: Space.xl),
+          SettingsRow(
+            label: 'Open source licences',
+            description:
+                'Packages, crates, fonts and icons bundled with this app.',
+            trailing: OutlineButton(
+              key: const ValueKey('about-licences'),
+              label: 'View',
+              icon: Icon20(
+                Ico.chevronRight,
+                size: IconSize.sm,
+                color: theme.ink,
+              ),
+              intent: const OpenLicencesIntent(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -159,140 +183,147 @@ class _AboutPageState extends State<AboutPage> {
         : formatChecked(last, widget.now?.call() ?? DateTime.now());
     final status = _statusLine(phase, offered);
     final coreVersion = _host.hostVersion;
-    return SettingsPage(
-      title: 'About',
-      onBack: widget.onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [
-        const SettingsHeading('Updates'),
-        SwitchRow(
-          id: 'auto-update',
-          label: 'Check for updates automatically',
-          description:
-              'Looks at GitHub releases when BubblePaw starts, at most once '
-              'a day.',
-          value: prefs.checkUpdates,
-          onChanged: (v) => unawaited(_updates.setAutomatic(v)),
-        ),
-        SettingsRow(
-          label: 'BubblePaw $buildVersion',
-          description: status,
-          trailing: Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            alignment: WrapAlignment.end,
-            children: [
-              if (available)
+    return Actions(
+      actions: _actions(),
+      child: SettingsPage(
+        title: 'About',
+        onBack: widget.onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [
+          const SettingsHeading('Updates'),
+          SwitchRow(
+            id: 'auto-update',
+            label: 'Check for updates automatically',
+            description:
+                'Looks at GitHub releases when BubblePaw starts, at most once '
+                'a day.',
+            value: prefs.checkUpdates,
+            intent: SetAutomaticUpdatesIntent.new,
+          ),
+          SettingsRow(
+            label: 'BubblePaw $buildVersion',
+            description: status,
+            trailing: Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              alignment: WrapAlignment.end,
+              children: [
+                if (available)
+                  ActionButton(
+                    key: const ValueKey('update-review'),
+                    label: 'Review update',
+                    kind: ActionKind.primary,
+                    onTap: _updates.review,
+                  ),
                 ActionButton(
-                  key: const ValueKey('update-review'),
-                  label: 'Review update',
-                  kind: ActionKind.primary,
-                  onTap: _updates.review,
+                  key: const ValueKey('update-check'),
+                  label: 'Check for updates',
+                  glyph: glyphRefresh,
+                  onTap: checking ? () {} : () => unawaited(_updates.check()),
                 ),
-              ActionButton(
-                key: const ValueKey('update-check'),
-                label: 'Check for updates',
-                glyph: glyphRefresh,
-                onTap: checking ? () {} : () => unawaited(_updates.check()),
-              ),
-            ],
-          ),
-        ),
-        SettingsRow(
-          label: 'Channel',
-          description: prefs.updateChannel == UpdateChannel.stable
-              ? 'Stable releases.'
-              : 'Prerelease builds from main.',
-          trailing: SegmentedChoice<UpdateChannel>(
-            idPrefix: 'channel',
-            options: UpdateChannel.values,
-            value: prefs.updateChannel,
-            labelOf: (c) => c == UpdateChannel.stable ? 'Stable' : 'Nightly',
-            onChanged: (c) => unawaited(_updates.setChannel(c)),
-          ),
-        ),
-        if (prefs.updateChannel == UpdateChannel.nightly) ...[
-          const Gap(Space.xxs),
-          const NoticeBox(
-            key: ValueKey('nightly-notice'),
-            tone: NoticeTone.info,
-            child: Text(
-              'Nightly builds are prereleases built from main. You get '
-              'changes sooner, and they can have bugs. Switching back to '
-              'Stable installs the next stable release. It does not '
-              'downgrade.',
+              ],
             ),
           ),
-          const Gap(Space.sm),
-        ],
-        KeyedSubtree(
-          key: const ValueKey('update-core'),
-          child: SettingsRow(
-            label: coreVersion == null ? 'Core' : 'Core $coreVersion',
-            description: 'Bundled with BubblePaw. It updates with the app.',
+          SettingsRow(
+            label: 'Channel',
+            description: prefs.updateChannel == UpdateChannel.stable
+                ? 'Stable releases.'
+                : 'Prerelease builds from main.',
+            trailing: SegmentedChoice<UpdateChannel>(
+              idPrefix: 'channel',
+              options: UpdateChannel.values,
+              value: prefs.updateChannel,
+              labelOf: (c) => c == UpdateChannel.stable ? 'Stable' : 'Nightly',
+              onChanged: (c) => unawaited(_updates.setChannel(c)),
+            ),
+          ),
+          if (prefs.updateChannel == UpdateChannel.nightly) ...[
+            const Gap(Space.xxs),
+            const NoticeBox(
+              key: ValueKey('nightly-notice'),
+              tone: NoticeTone.info,
+              child: Text(
+                'Nightly builds are prereleases built from main. You get '
+                'changes sooner, and they can have bugs. Switching back to '
+                'Stable installs the next stable release. It does not '
+                'downgrade.',
+              ),
+            ),
+            const Gap(Space.sm),
+          ],
+          KeyedSubtree(
+            key: const ValueKey('update-core'),
+            child: SettingsRow(
+              label: coreVersion == null ? 'Core' : 'Core $coreVersion',
+              description: 'Bundled with BubblePaw. It updates with the app.',
+              trailing: null,
+            ),
+          ),
+          SettingsRow(
+            label: 'Last checked',
+            description: lastText,
             trailing: null,
           ),
-        ),
-        SettingsRow(
-          label: 'Last checked',
-          description: lastText,
-          trailing: null,
-        ),
-        const Gap(Space.xxs),
-        const SettingsHeading('Versions', top: Space.xl),
-        GroupCard(
-          children: [
-            _Version('BubblePaw', buildVersion),
-            _Version('Agent kit', kitVersion),
-            _Version('Core', _host.hostVersion ?? 'Not running'),
-            _Version('Protocol', BubblePawBackend.protocolVersion),
-          ],
-        ),
-        const SettingsHeading('Help', top: Space.xl),
-        SettingsRow(
-          label: 'Send feedback',
-          description:
-              'Saves what you write, a screenshot and diagnostics on this '
-              'computer. Nothing is sent. Shortcut: Ctrl+Shift+F',
-          trailing: PrimaryButton(
-            key: const ValueKey('about-feedback'),
+          const Gap(Space.xxs),
+          const SettingsHeading('Versions', top: Space.xl),
+          GroupCard(
+            children: [
+              _Version('BubblePaw', buildVersion),
+              _Version('Agent kit', kitVersion),
+              _Version('Core', _host.hostVersion ?? 'Not running'),
+              _Version('Protocol', BubblePawBackend.protocolVersion),
+            ],
+          ),
+          const SettingsHeading('Help', top: Space.xl),
+          SettingsRow(
             label: 'Send feedback',
-            size: ControlSize.lg,
-            onTap: widget.onSendFeedback,
+            description:
+                'Saves what you write, a screenshot and diagnostics on this '
+                'computer. Nothing is sent. Shortcut: Ctrl+Shift+F',
+            trailing: PrimaryButton(
+              key: const ValueKey('about-feedback'),
+              label: 'Send feedback',
+              size: ControlSize.lg,
+              intent: const SendFeedbackIntent(),
+            ),
           ),
-        ),
-        ListenableBuilder(
-          listenable: widget.feedback,
-          builder: (context, _) {
-            final n = widget.feedback.reports.length;
-            return SettingsRow(
-              label: 'Saved feedback',
-              description: n == 0
-                  ? 'No reports saved.'
-                  : n == 1
-                  ? '1 report saved.'
-                  : '$n reports saved.',
-              trailing: OutlineButton(
-                key: const ValueKey('about-feedback-view'),
-                label: 'View',
-                onTap: widget.onViewFeedback,
+          ListenableBuilder(
+            listenable: widget.feedback,
+            builder: (context, _) {
+              final n = widget.feedback.reports.length;
+              return SettingsRow(
+                label: 'Saved feedback',
+                description: n == 0
+                    ? 'No reports saved.'
+                    : n == 1
+                    ? '1 report saved.'
+                    : '$n reports saved.',
+                trailing: OutlineButton(
+                  key: const ValueKey('about-feedback-view'),
+                  label: 'View',
+                  intent: const ViewFeedbackIntent(),
+                ),
+              );
+            },
+          ),
+          const SettingsHeading('Licences', top: Space.xl),
+          SettingsRow(
+            label: 'Open source licences',
+            description:
+                'Packages, crates, fonts and icons bundled with this app.',
+            trailing: OutlineButton(
+              key: const ValueKey('about-licences'),
+              label: 'View',
+              icon: Icon20(
+                Ico.chevronRight,
+                size: IconSize.sm,
+                color: theme.ink,
               ),
-            );
-          },
-        ),
-        const SettingsHeading('Licences', top: Space.xl),
-        SettingsRow(
-          label: 'Open source licences',
-          description:
-              'Packages, crates, fonts and icons bundled with this app.',
-          trailing: OutlineButton(
-            key: const ValueKey('about-licences'),
-            label: 'View',
-            icon: Icon20(Ico.chevronRight, size: IconSize.sm, color: theme.ink),
-            onTap: widget.onLicences,
+              intent: const OpenLicencesIntent(),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -12,23 +12,23 @@ dependencies:
   agent_kit:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: bee0480d7552dbf850253164232bf31f4afbb373 # v0.21.1
+      ref: 0d4ae6c8528616577d6b5b4194a9a7e4bf0f2baa # v0.22.0
       path: packages/agent_kit
   agent_kit_core:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: bee0480d7552dbf850253164232bf31f4afbb373 # v0.21.1
+      ref: 0d4ae6c8528616577d6b5b4194a9a7e4bf0f2baa # v0.22.0
       path: packages/agent_kit_core
   agent_kit_bubblepaw:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: bee0480d7552dbf850253164232bf31f4afbb373 # v0.21.1
+      ref: 0d4ae6c8528616577d6b5b4194a9a7e4bf0f2baa # v0.22.0
       path: packages/agent_kit_bubblepaw
   # Same pin as the kit's own, so the primitives come from one place.
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: 012d9f283b8378fb7197c6238e7068dfd3205c30 # v0.9.1
+      ref: v0.14.0
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
@@ -56,7 +56,7 @@ dev_dependencies:
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: 0df290fb96cc8982da361c6434c118fe59644c22
+      ref: v0.14.0
       path: packages/bb_ui_testing
   flutter_lints: ^6.0.0
 

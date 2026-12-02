@@ -3,12 +3,15 @@
 // `skills.<name>.enabled`, which applies at the next turn. A skill the host
 // skipped or that is not valid is not listed.
 
+import 'dart:async';
+
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 class SkillsPage extends StatefulWidget {
@@ -67,20 +70,20 @@ class _SkillsPageState extends State<SkillsPage> {
     }
   }
 
-  Future<void> _toggle(HostSkill skill, bool on) async {
+  Future<void> _toggle(String name, bool on) async {
     final settings = widget.settings;
-    if (settings == null || !_saving.add(skill.name)) return;
+    if (settings == null || !_saving.add(name)) return;
     setState(() => _error = null);
     try {
-      final change = await settings.set('skills.${skill.name}.enabled', on);
+      final change = await settings.set('skills.$name.enabled', on);
       if (change.applied == SettingApplied.restartRequired) _restart = true;
     } catch (error) {
       _error =
-          'Could not turn ${skill.name} ${on ? 'on' : 'off'}. '
+          'Could not turn $name ${on ? 'on' : 'off'}. '
           '${_describe(error)}';
     }
     await _load();
-    if (mounted) setState(() => _saving.remove(skill.name));
+    if (mounted) setState(() => _saving.remove(name));
   }
 
   @override
@@ -113,11 +116,12 @@ class _SkillsPageState extends State<SkillsPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                SecondaryButton(
-                  key: const ValueKey('skills-retry'),
+                const SecondaryButton(
+                  key: ValueKey('skills-retry'),
                   label: 'Try again',
                   size: ControlSize.md,
-                  onTap: _load,
+                  expand: true,
+                  intent: RetrySkillsLoadIntent(),
                 ),
               ],
             );
@@ -131,13 +135,27 @@ class _SkillsPageState extends State<SkillsPage> {
             _SkillRow(
               key: ValueKey('skill-${skill.name}'),
               skill: skill,
-              onChanged: _saving.contains(skill.name)
-                  ? null
-                  : (on) => _toggle(skill, on),
+              enabled: !_saving.contains(skill.name),
             ),
         ],
       );
     }
+    return Actions(
+      actions: {
+        RetrySkillsLoadIntent: IntentAction<RetrySkillsLoadIntent>(
+          (_, _) => unawaited(_load()),
+        ),
+        SetSkillEnabledIntent: IntentAction<SetSkillEnabledIntent>(
+          (intent, _) => unawaited(_toggle(intent.skill, intent.on)),
+          enabled: (intent) => !_saving.contains(intent.skill),
+        ),
+      },
+      child: _page(body),
+    );
+  }
+
+  Widget _page(Widget body) {
+    final theme = context.bb;
     return SettingsPage(
       title: 'Skills',
       onBack: widget.onBack,
@@ -196,10 +214,10 @@ String skillFolder(HostSkill skill) {
 }
 
 class _SkillRow extends StatelessWidget {
-  const _SkillRow({super.key, required this.skill, required this.onChanged});
+  const _SkillRow({super.key, required this.skill, required this.enabled});
 
   final HostSkill skill;
-  final ValueChanged<bool>? onChanged;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +293,7 @@ class _SkillRow extends StatelessWidget {
           _SkillSwitch(
             name: skill.name,
             value: skill.enabled,
-            onChanged: onChanged,
+            enabled: enabled,
           ),
         ],
       ),
@@ -287,12 +305,12 @@ class _SkillSwitch extends StatelessWidget {
   const _SkillSwitch({
     required this.name,
     required this.value,
-    required this.onChanged,
+    required this.enabled,
   });
 
   final String name;
   final bool value;
-  final ValueChanged<bool>? onChanged;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -300,16 +318,16 @@ class _SkillSwitch extends StatelessWidget {
     return Semantics(
       label: 'Skill $name',
       toggled: value,
-      enabled: onChanged != null,
+      enabled: enabled,
       child: Opacity(
-        opacity: onChanged == null ? Alpha.muted : 1,
+        opacity: enabled ? 1 : Alpha.muted,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Toggle(
               key: ValueKey('toggle-skill-$name'),
               value: value,
-              onChanged: onChanged,
+              intent: (on) => SetSkillEnabledIntent(name, on),
             ),
             SizedBox(
               width: SettingsSizes.switchState,

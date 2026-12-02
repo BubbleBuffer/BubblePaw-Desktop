@@ -34,6 +34,7 @@ import 'screens/needs_setup_notice.dart';
 import 'screens/notice.dart';
 import 'screens/phone_home.dart';
 import 'screens/saved_notice.dart';
+import 'screens/screen_intents.dart';
 import 'screens/tray_notice.dart';
 import 'screens/trust_notice.dart';
 import 'screens/update_dialog.dart';
@@ -206,67 +207,89 @@ class _AppShellState extends State<AppShell> {
     key: _root,
     child: ListenableBuilder(
       listenable: Listenable.merge([controller, feedback]),
-      builder: (context, _) => Stack(
-        children: [
-          Positioned.fill(child: _screen(context)),
-          // The notices stack up from the bottom right, newest kind on top,
-          // each as tall as its text needs. Bounded on both sides, so a long
-          // message wraps on a phone.
-          if (controller.trayNoticePending ||
-              controller.trust?.pending != null ||
-              controller.needsSetupPending ||
-              feedback.savedId != null ||
-              controller.openError != null)
-            Positioned(
-              left: Space.lg,
-              right: Space.lg,
-              bottom: Space.lg,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: Space.sm,
-                children: [
-                  if (controller.openError != null)
-                    HostOpenNotice(
-                      message: controller.openError!,
-                      onDismiss: controller.dismissOpenError,
-                    ),
-                  if (feedback.savedId != null)
-                    SavedNotice(
-                      id: feedback.savedId!,
-                      onOpen: () => unawaited(feedback.open(feedback.savedId)),
-                      onDismiss: feedback.dismissSaved,
-                    ),
-                  if (controller.needsSetupPending)
-                    NeedsSetupNotice(
-                      onOpenModels: controller.openModelsFromNotice,
-                      onDismiss: controller.dismissNeedsSetup,
-                    ),
-                  if (controller.trust?.pending case final pending?)
-                    TrustNotice(
-                      workspace: pending,
-                      busy: controller.trust!.busy(pending.path),
-                      error: controller.trust!.error,
-                      onTrust: () =>
-                          unawaited(controller.trust!.trustPending()),
-                      onDismiss: controller.trust!.dismiss,
-                    ),
-                  if (controller.trayNoticePending)
-                    TrayNotice(onDismiss: controller.dismissTrayNotice),
-                ],
+      builder: (context, _) => Actions(
+        actions: _actions(),
+        child: Stack(
+          children: [
+            Positioned.fill(child: _screen(context)),
+            // The notices stack up from the bottom right, newest kind on top,
+            // each as tall as its text needs. Bounded on both sides, so a long
+            // message wraps on a phone.
+            if (controller.trayNoticePending ||
+                controller.trust?.pending != null ||
+                controller.needsSetupPending ||
+                feedback.savedId != null ||
+                controller.openError != null)
+              Positioned(
+                left: Space.lg,
+                right: Space.lg,
+                bottom: Space.lg,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: Space.sm,
+                  children: [
+                    if (controller.openError != null)
+                      HostOpenNotice(message: controller.openError!),
+                    if (feedback.savedId != null)
+                      SavedNotice(id: feedback.savedId!),
+                    if (controller.needsSetupPending) const NeedsSetupNotice(),
+                    if (controller.trust?.pending case final pending?)
+                      TrustNotice(
+                        workspace: pending,
+                        busy: controller.trust!.busy(pending.path),
+                        error: controller.trust!.error,
+                        onTrust: () =>
+                            unawaited(controller.trust!.trustPending()),
+                      ),
+                    if (controller.trayNoticePending) const TrayNotice(),
+                  ],
+                ),
               ),
-            ),
-          if (controller.updates.dialogOpen)
-            Positioned.fill(
-              child: UpdateDialog(
-                updates: controller.updates,
-                services: widget.services,
+            if (controller.updates.dialogOpen)
+              Positioned.fill(
+                child: UpdateDialog(
+                  updates: controller.updates,
+                  services: widget.services,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );
+
+  /// The commands of the shell and its notices, answered where their state
+  /// lives. Made in `build`, so the guards are asked again on every change.
+  Map<Type, Action<Intent>> _actions() => {
+    RestartHostIntent: IntentAction<RestartHostIntent>(
+      (_, _) => unawaited(controller.restart()),
+    ),
+    OpenSettingsIntent: IntentAction<OpenSettingsIntent>(
+      (_, _) => controller.openSettings(),
+    ),
+    DismissHostOpenNoticeIntent: IntentAction<DismissHostOpenNoticeIntent>(
+      (_, _) => controller.dismissOpenError(),
+    ),
+    OpenSavedFeedbackIntent: IntentAction<OpenSavedFeedbackIntent>(
+      (_, _) => unawaited(feedback.open(feedback.savedId)),
+    ),
+    DismissSavedFeedbackIntent: IntentAction<DismissSavedFeedbackIntent>(
+      (_, _) => feedback.dismissSaved(),
+    ),
+    OpenModelsIntent: IntentAction<OpenModelsIntent>(
+      (_, _) => controller.openModelsFromNotice(),
+    ),
+    DismissNeedsSetupIntent: IntentAction<DismissNeedsSetupIntent>(
+      (_, _) => controller.dismissNeedsSetup(),
+    ),
+    DismissTrustPromptIntent: IntentAction<DismissTrustPromptIntent>(
+      (_, _) => controller.trust?.dismiss(),
+    ),
+    DismissTrayNoticeIntent: IntentAction<DismissTrayNoticeIntent>(
+      (_, _) => controller.dismissTrayNotice(),
+    ),
+  };
 
   /// The hosts in the switcher; null when this app has no saved hosts side.
   HostMenu? _hostMenu() {
@@ -350,13 +373,13 @@ class _AppShellState extends State<AppShell> {
             label: 'Start the host',
             size: ControlSize.lg,
             icon: Ico.turnInto,
-            onTap: () => unawaited(controller.restart()),
+            intent: const RestartHostIntent(),
           ),
           SecondaryButton(
             key: const ValueKey('notice-settings'),
             label: 'Settings',
             size: ControlSize.lg,
-            onTap: () => controller.openSettings(),
+            intent: const OpenSettingsIntent(),
           ),
         ],
       ),
@@ -375,13 +398,13 @@ class _AppShellState extends State<AppShell> {
             label: 'Restart',
             size: ControlSize.lg,
             icon: Ico.turnInto,
-            onTap: () => unawaited(controller.restart()),
+            intent: const RestartHostIntent(),
           ),
           SecondaryButton(
             key: const ValueKey('notice-settings'),
             label: 'Settings',
             size: ControlSize.lg,
-            onTap: () => controller.openSettings(),
+            intent: const OpenSettingsIntent(),
           ),
         ],
       ),
@@ -693,9 +716,13 @@ class _WorkbenchState extends State<Workbench> {
       ),
       if (_review != null)
         Positioned.fill(
-          child: DiffReview(
-            diff: _review!,
-            onClose: () => setState(() => _review = null),
+          child: Actions(
+            actions: {
+              CloseDiffReviewIntent: IntentAction<CloseDiffReviewIntent>(
+                (_, _) => setState(() => _review = null),
+              ),
+            },
+            child: DiffReview(diff: _review!),
           ),
         ),
     ],

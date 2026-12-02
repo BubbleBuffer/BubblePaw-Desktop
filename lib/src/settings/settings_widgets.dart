@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_tokens.dart';
+import 'settings_intents.dart';
 
 // Lucide glyphs that bb_ui's Ico enum lacks. The kit names its own the same
 // way; they move to Ico when bb_ui gains them.
@@ -92,22 +93,34 @@ class SettingsPage extends StatelessWidget {
         ),
       ),
     );
-    if (!compact) return body;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _CompactBar(title: title, onBack: onBack, backKey: backKey),
-        Expanded(child: body),
-      ],
+    return Actions(
+      actions: {
+        SettingsBackIntent: IntentAction<SettingsBackIntent>(
+          (_, _) => onBack?.call(),
+        ),
+      },
+      child: compact
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _CompactBar(
+                  title: title,
+                  hasBack: onBack != null,
+                  backKey: backKey,
+                ),
+                Expanded(child: body),
+              ],
+            )
+          : body,
     );
   }
 }
 
 class _CompactBar extends StatelessWidget {
-  const _CompactBar({required this.title, this.onBack, this.backKey});
+  const _CompactBar({required this.title, required this.hasBack, this.backKey});
 
   final String title;
-  final VoidCallback? onBack;
+  final bool hasBack;
   final Key? backKey;
 
   @override
@@ -122,13 +135,13 @@ class _CompactBar extends StatelessWidget {
         child: Row(
           children: [
             const Gap(Space.sm),
-            if (onBack != null)
+            if (hasBack)
               IconBtn(
                 Ico.chevronLeft,
                 key: backKey,
                 size: ControlSize.xl,
                 semanticLabel: 'Back',
-                onTap: onBack,
+                intent: const SettingsBackIntent(),
               )
             else
               const Gap(Space.xxxl),
@@ -153,15 +166,15 @@ class _CompactBar extends StatelessWidget {
   }
 }
 
-/// A switch with its state spelled out beside it. A disabled one is dimmed
-/// and does not respond.
+/// A switch with its state spelled out beside it. A disabled one is dimmed;
+/// it does not respond when the page's Action for [intent] is disabled too.
 class SwitchRow extends StatelessWidget {
   const SwitchRow({
     super.key,
     required this.id,
     required this.label,
     required this.value,
-    required this.onChanged,
+    required this.intent,
     this.description,
     this.enabled = true,
   });
@@ -172,7 +185,9 @@ class SwitchRow extends StatelessWidget {
   final String? description;
   final bool value;
   final bool enabled;
-  final ValueChanged<bool> onChanged;
+
+  /// The Intent for the new state.
+  final Intent Function(bool value) intent;
 
   @override
   Widget build(BuildContext context) {
@@ -189,11 +204,7 @@ class SwitchRow extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Toggle(
-                key: ValueKey('toggle-$id'),
-                value: value,
-                onChanged: enabled ? onChanged : null,
-              ),
+              Toggle(key: ValueKey('toggle-$id'), value: value, intent: intent),
               SizedBox(
                 width: SettingsSizes.switchState,
                 child: Padding(

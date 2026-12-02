@@ -349,18 +349,21 @@ Future<void> showHostSheet(BuildContext context, {required HostMenu hosts}) =>
         barrierDismissible: true,
         barrierLabel: 'Close the host menu',
         barrierColor: context.bb.colors.overlay,
-        pageBuilder: (context, animation, secondary) => HostSheet(
-          hosts: HostMenu(
-            listenable: hosts.listenable,
-            choices: hosts.choices,
-            onPick: (id) {
-              Navigator.of(context).pop();
-              hosts.onPick(id);
-            },
-            onAdd: () {
-              Navigator.of(context).pop();
-              hosts.onAdd();
-            },
+        // The close button sends DismissIntent; the route answers it.
+        pageBuilder: (context, animation, secondary) => RouteDismissActions(
+          child: HostSheet(
+            hosts: HostMenu(
+              listenable: hosts.listenable,
+              choices: hosts.choices,
+              onPick: (id) {
+                Navigator.of(context).pop();
+                hosts.onPick(id);
+              },
+              onAdd: () {
+                Navigator.of(context).pop();
+                hosts.onAdd();
+              },
+            ),
           ),
         ),
       ),
@@ -428,7 +431,7 @@ class HostSheet extends StatelessWidget {
                           key: const ValueKey('host-sheet-close'),
                           size: ControlSize.xl,
                           semanticLabel: 'Close',
-                          onTap: () => Navigator.of(context).maybePop(),
+                          intent: const DismissIntent(),
                         ),
                       ],
                     ),

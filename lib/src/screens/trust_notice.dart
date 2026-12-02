@@ -9,20 +9,19 @@ import '../core/workspace_trust.dart';
 import '../settings/action_widgets.dart';
 import '../settings/remote_glyphs.dart' show glyphShieldCheck;
 import '../settings/settings_widgets.dart';
+import 'screen_intents.dart';
 
 class TrustNotice extends StatelessWidget {
   const TrustNotice({
     super.key,
     required this.workspace,
     required this.onTrust,
-    required this.onDismiss,
     this.busy = false,
     this.error,
   });
 
   final UntrustedWorkspace workspace;
   final VoidCallback onTrust;
-  final VoidCallback onDismiss;
   final bool busy;
   final String? error;
 
@@ -96,7 +95,7 @@ class TrustNotice extends StatelessWidget {
               TextBtn(
                 'Not now',
                 key: const ValueKey('trust-notice-dismiss'),
-                onTap: onDismiss,
+                intent: const DismissTrustPromptIntent(),
               ),
             ],
           ),
