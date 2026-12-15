@@ -15,17 +15,18 @@ mod share;
 #[cfg(all(test, feature = "local-host"))]
 mod sharing_tests;
 
-/// The Core release this build embeds (the `tag` of `bubblepaw-sdk` in Cargo.toml).
-pub const CORE_VERSION: &str = "0.16.1";
+/// The Core build this build embeds: the short `rev` of `bubblepaw-sdk` in Cargo.toml
+/// until Core has a release, then the release version and its `tag`.
+pub const CORE_VERSION: &str = "c213c41";
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn core_version_matches_the_pinned_tag() {
+    fn core_version_matches_the_pinned_rev() {
         let manifest = include_str!("../Cargo.toml");
         assert!(
-            manifest.contains(&format!("tag = \"v{}\"", super::CORE_VERSION)),
-            "CORE_VERSION and the bubblepaw-sdk tag in Cargo.toml disagree"
+            manifest.contains(&format!("rev = \"{}", super::CORE_VERSION)),
+            "CORE_VERSION and the bubblepaw-sdk rev in Cargo.toml disagree"
         );
     }
 }
