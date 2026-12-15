@@ -21,14 +21,14 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 `agent_kit`, `agent_kit_core` and `agent_kit_bubblepaw` come from
-`BubbleBuffer/agent-kit` at a commit hash (currently v0.22.0 plus the generated-origin fix, `d7d3db3`). The ref is the commit hash
+`BubbleBuffer/agent-kit` at a commit hash (currently v0.23.0, `f8681d7`). The ref is the commit hash
 because the kit's packages depend on each other by path inside that repository,
 and pub resolves those to the hash; a tag in the app would conflict with it.
 v0.15.2 added `BubblePawBackend.connectionLost` (idle exit detection); v0.15.3
 added "Rewind from here" and hides the empty ledger.
 `flutter_rust_bridge` is pinned to `2.13.0`, the version of the generated bindings, and
 `bubblepaw_desktop_native` is a path dependency on `native/`, built by `rust_builder/`
-(Cargokit). `bb_ui` is pinned to the kit's own pin, bb-ui `v0.14.0` (a tag, as the kit declares it); the two must stay
+(Cargokit). `bb_ui` is pinned to the kit's own pin, bb-ui `v0.15.2` (a tag, as the kit declares it); the two must stay
 equal or pub cannot resolve. `bb_ui_testing` and the `bb_lints` plugin in `analysis_options.yaml` use the same tag. The kit's fonts are bundled in
 `assets/fonts` (the kit says hosts do that), with their OFL licences.
 
