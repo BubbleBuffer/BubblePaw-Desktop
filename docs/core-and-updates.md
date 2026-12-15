@@ -4,7 +4,7 @@ Core is part of the app, on purpose. If the UI dies, the agents stop with it, be
 the user could not otherwise tell they were still running. With "Keep running in the
 tray" on, closing the window keeps the app and the agents running in the tray. `native/`
 is a Rust crate (`bubblepaw_desktop_native`) that
-depends on `bubblepaw-sdk` at Core tag `v0.16.1`; flutter_rust_bridge exposes it to Dart.
+depends on `bubblepaw-sdk` at Core commit `c213c41` (a `rev` pin; Core has no release for it yet); flutter_rust_bridge exposes it to Dart.
 The app also checks for new versions of itself. Code: `native/`, `rust_builder/`,
 `lib/src/rust/` (generated), `lib/src/core/ffi_transport.dart`, `lib/src/updates/`,
 `lib/src/platform/download.dart`, `lib/src/semver.dart`.
@@ -71,7 +71,7 @@ compare one by one (numbers as numbers), build metadata is ignored. A nightly lo
 `0.1.0-nightly.20261029+abc1234`, so it is older than `0.1.0` and newer than the
 previous nightly.
 
-Moving to a new Core means changing the `tag` in `native/Cargo.toml` and `CORE_VERSION`
+Moving to a new Core means changing the `tag` (or `rev`) in `native/Cargo.toml` and `CORE_VERSION`
 together, regenerating nothing unless the API changed, and releasing the app. Settings >
 About shows the embedded version, and its Updates section has a Core row, "Bundled with
 BubblePaw. It updates with the app.", because Core has no update of its own.

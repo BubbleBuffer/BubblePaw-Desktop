@@ -335,6 +335,22 @@
    ]
   },
   {
+   "name": "bubblepaw-agent",
+   "version": "0.2.1",
+   "license": "AGPL-3.0-only",
+   "texts": [
+    64
+   ]
+  },
+  {
+   "name": "bubblepaw-ai",
+   "version": "0.2.1",
+   "license": "AGPL-3.0-only",
+   "texts": [
+    64
+   ]
+  },
+  {
    "name": "bubblepaw-core",
    "version": "0.2.1",
    "license": "AGPL-3.0-only",
