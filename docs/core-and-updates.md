@@ -71,7 +71,7 @@ compare one by one (numbers as numbers), build metadata is ignored. A nightly lo
 `0.1.0-nightly.20261029+abc1234`, so it is older than `0.1.0` and newer than the
 previous nightly.
 
-Moving to a new Core means changing the `tag` in `native/Cargo.toml` and `CORE_VERSION`
+Moving to a new Core means changing the `tag` (or `rev`) in `native/Cargo.toml` and `CORE_VERSION`
 together, regenerating nothing unless the API changed, and releasing the app. Settings >
 About shows the embedded version, and its Updates section has a Core row, "Bundled with
 BubblePaw. It updates with the app.", because Core has no update of its own.
