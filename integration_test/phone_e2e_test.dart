@@ -150,6 +150,18 @@ void main() {
     await tester.tap(find.text('Send').first);
     await tester.pump(const Duration(milliseconds: 400));
     step('sent');
+    // The dock's error line must never show on a healthy chat: a decode
+    // failure on the host's events once put a false "Something went wrong."
+    // there while everything else worked.
+    final banner = find.textContaining('Something went wrong');
+    var bannerSeen = false;
+    void checkBanner(String when) {
+      if (banner.evaluate().isEmpty) return;
+      bannerSeen = true;
+      dump('error line $when');
+    }
+
+    checkBanner('after send');
     // The bubble can sit above the visible part of the lazy transcript, so the
     // send is proved by the host acting on it: its approvals and reply below.
 
@@ -159,6 +171,7 @@ void main() {
       () => find.textContaining(_reply).evaluate().isNotEmpty,
       seconds: 180,
       each: () async {
+        checkBanner('while the run goes');
         if (approve.evaluate().isNotEmpty) {
           approvals++;
           step('approval-$approvals');
@@ -169,6 +182,8 @@ void main() {
     );
     step('reply');
     dump('after reply');
+    checkBanner('after reply');
+    expect(bannerSeen, isFalse, reason: 'the chat showed its error line');
     expect(replied, isTrue, reason: 'no streamed reply');
     _say('E2E-APPROVALS $approvals');
 
