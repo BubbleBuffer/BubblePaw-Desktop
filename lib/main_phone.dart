@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart' show SystemChrome, SystemUiMode;
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -21,6 +22,8 @@ import 'src/remote/link_scanner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind the status and gesture bars; PhoneInsets pads for them.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   registerFontLicences();
   registerCrateLicences(asset: phoneCratesAsset);
   installLogHooks();

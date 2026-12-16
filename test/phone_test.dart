@@ -43,6 +43,8 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
   List<SavedHostEntry> hosts = const [],
   bool failOpen = false,
   HostSettings? settings,
+  Size size = phone,
+  FakeViewPadding? bars,
 }) async {
   final links = FakeHostLinks(hosts: hosts);
   final started = _Started();
@@ -62,7 +64,13 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
           },
   );
   addTearDown(controller.close);
-  await pumpApp(tester, controller, size: phone, density: Density.touch);
+  await pumpApp(
+    tester,
+    controller,
+    size: size,
+    density: Density.touch,
+    bars: bars,
+  );
   // The last host opens after start up; give it time.
   for (var i = 0; i < 4; i++) {
     await settle(tester);
@@ -276,6 +284,27 @@ void main() {
       expect(find.byKey(const ValueKey('hosts-add')), findsOneWidget);
       expect(find.text('Share this host'), findsNothing);
       expect(find.text('Pair a device'), findsNothing);
+    });
+  });
+
+  group('Phone, system bars', () {
+    testWidgets('screens stay clear of the status and gesture bars', (
+      tester,
+    ) async {
+      const size = Size(412, 915);
+      await _open(
+        tester,
+        hosts: [_maya],
+        size: size,
+        bars: const FakeViewPadding(top: 48, bottom: 24),
+      );
+      final top = find.byKey(const ValueKey('remote-new-chat'));
+      expect(tester.getTopLeft(top).dy, greaterThanOrEqualTo(48));
+      final settings = find.byKey(const ValueKey('rail-settings'));
+      expect(tester.getBottomLeft(settings).dy, lessThanOrEqualTo(915 - 24));
+      await _tap(tester, 'rail-settings');
+      final back = find.byKey(const ValueKey('settings-back'));
+      expect(tester.getTopLeft(back).dy, greaterThanOrEqualTo(48));
     });
   });
 

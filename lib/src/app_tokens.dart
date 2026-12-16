@@ -19,8 +19,20 @@ abstract final class Panels {
   static const keyRegenerate = (width: 460.0, height: 520.0);
 }
 
+/// The phone's system bars.
+abstract final class PhoneChrome {
+  /// The bars are transparent: the screen's own colour shows through.
+  static const clear = Color(0x00000000);
+
+  /// A colour brighter than this wants dark icons on it.
+  static const double lightLuminance = 0.5;
+}
+
 /// Sizes particular to the settings pages.
 abstract final class SettingsSizes {
+  /// A row of the compact settings list, at least this tall (touch size).
+  static const double listRow = 56;
+
   /// The widest a settings page's column runs.
   static const double column = 640;
 

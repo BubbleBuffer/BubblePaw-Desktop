@@ -33,6 +33,7 @@ import 'screens/host_open_notice.dart';
 import 'screens/needs_setup_notice.dart';
 import 'screens/notice.dart';
 import 'screens/phone_home.dart';
+import 'screens/phone_insets.dart';
 import 'screens/saved_notice.dart';
 import 'screens/screen_intents.dart';
 import 'screens/tray_notice.dart';
@@ -220,55 +221,72 @@ class _AppShellState extends State<AppShell> {
       listenable: Listenable.merge([controller, feedback]),
       builder: (context, _) => Actions(
         actions: _actions(),
-        child: Stack(
-          children: [
-            Positioned.fill(child: _screen(context)),
-            // The notices stack up from the bottom right, newest kind on top,
-            // each as tall as its text needs. Bounded on both sides, so a long
-            // message wraps on a phone.
-            if (controller.trayNoticePending ||
-                controller.trust?.pending != null ||
-                controller.needsSetupPending ||
-                feedback.savedId != null ||
-                controller.openError != null)
-              Positioned(
-                left: Space.lg,
-                right: Space.lg,
-                bottom: Space.lg,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: Space.sm,
-                  children: [
-                    if (controller.openError != null)
-                      HostOpenNotice(message: controller.openError!),
-                    if (feedback.savedId != null)
-                      SavedNotice(id: feedback.savedId!),
-                    if (controller.needsSetupPending) const NeedsSetupNotice(),
-                    if (controller.trust?.pending case final pending?)
-                      TrustNotice(
-                        workspace: pending,
-                        busy: controller.trust!.busy(pending.path),
-                        error: controller.trust!.error,
-                        onTrust: () =>
-                            unawaited(controller.trust!.trustPending()),
-                      ),
-                    if (controller.trayNoticePending) const TrayNotice(),
-                  ],
+        child: _insets(
+          context,
+          Stack(
+            children: [
+              Positioned.fill(child: _screen(context)),
+              // The notices stack up from the bottom right, newest kind on top,
+              // each as tall as its text needs. Bounded on both sides, so a long
+              // message wraps on a phone.
+              if (controller.trayNoticePending ||
+                  controller.trust?.pending != null ||
+                  controller.needsSetupPending ||
+                  feedback.savedId != null ||
+                  controller.openError != null)
+                Positioned(
+                  left: Space.lg,
+                  right: Space.lg,
+                  bottom: Space.lg,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: Space.sm,
+                    children: [
+                      if (controller.openError != null)
+                        HostOpenNotice(message: controller.openError!),
+                      if (feedback.savedId != null)
+                        SavedNotice(id: feedback.savedId!),
+                      if (controller.needsSetupPending)
+                        const NeedsSetupNotice(),
+                      if (controller.trust?.pending case final pending?)
+                        TrustNotice(
+                          workspace: pending,
+                          busy: controller.trust!.busy(pending.path),
+                          error: controller.trust!.error,
+                          onTrust: () =>
+                              unawaited(controller.trust!.trustPending()),
+                        ),
+                      if (controller.trayNoticePending) const TrayNotice(),
+                    ],
+                  ),
                 ),
-              ),
-            if (controller.updates.dialogOpen)
-              Positioned.fill(
-                child: UpdateDialog(
-                  updates: controller.updates,
-                  services: widget.services,
+              if (controller.updates.dialogOpen)
+                Positioned.fill(
+                  child: UpdateDialog(
+                    updates: controller.updates,
+                    services: widget.services,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
   );
+
+  /// The phone draws between the status bar and the gesture bar, and above
+  /// the keyboard; the bars are painted in the screen's own colour.
+  Widget _insets(BuildContext context, Widget child) {
+    if (controller.localHost) return child;
+    final theme = context.bb;
+    return PhoneInsets(
+      color: controller.settingsOpen || controller.backend == null
+          ? theme.canvas
+          : theme.rail,
+      child: child,
+    );
+  }
 
   /// The commands of the shell and its notices, answered where their state
   /// lives. Made in `build`, so the guards are asked again on every change.

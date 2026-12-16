@@ -278,7 +278,9 @@ class SegmentedChoice<T> extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Space.md),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: ControlSize.sm.height,
+                      minHeight:
+                          (context.touch ? ControlSize.xxl : ControlSize.sm)
+                              .height,
                     ),
                     child: Center(
                       child: Text(

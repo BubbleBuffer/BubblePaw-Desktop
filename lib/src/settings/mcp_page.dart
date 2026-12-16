@@ -388,6 +388,17 @@ class _HeadingWithAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A touch-size button is taller than the heading: it goes under it.
+    if (context.touch) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsHeading(title),
+          const Gap(Space.sm),
+          Align(alignment: Alignment.centerRight, child: action),
+        ],
+      );
+    }
     return Stack(
       children: [
         SettingsHeading(title),

@@ -42,7 +42,7 @@ const LucideGlyph glyphExternal = (
 
 enum ActionKind { primary, outline, quiet }
 
-/// A 36 px button: [ActionKind.primary] is the one action of a view,
+/// A 36 px button (48 at touch density): [ActionKind.primary] is the one action of a view,
 /// [ActionKind.outline] a plain one and [ActionKind.quiet] text only.
 class ActionButton extends StatelessWidget {
   const ActionButton({
@@ -82,7 +82,11 @@ class ActionButton extends StatelessWidget {
             : null,
         padding: const EdgeInsets.symmetric(horizontal: Space.md),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: ControlSize.lg.height),
+          constraints: BoxConstraints(
+            // A finger needs 48 dp.
+            minHeight:
+                (context.touch ? ControlSize.xxl : ControlSize.lg).height,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -229,34 +233,66 @@ class SettingsKeyValueRow extends StatelessWidget {
         horizontal: Space.md,
         vertical: Space.sm,
       ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: SettingsSizes.factLabel,
-            child: Text(
-              name,
-              style: ts(
-                theme.typeScale.ui,
-                theme.muted,
-                weight: Weight.regular,
-              ),
+      child: context.touch
+          // The name over the value: beside it the value wraps mid-token.
+          ? Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: ts(
+                          theme.typeScale.uiSmall,
+                          theme.muted,
+                          weight: Weight.regular,
+                        ),
+                      ),
+                      Text(
+                        value,
+                        key: valueKey,
+                        style: ts(
+                          theme.typeScale.ui,
+                          theme.ink,
+                          mono: mono,
+                          weight: mono ? Weight.regular : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[const Gap(Space.sm), trailing!],
+              ],
+            )
+          : Row(
+              children: [
+                SizedBox(
+                  width: SettingsSizes.factLabel,
+                  child: Text(
+                    name,
+                    style: ts(
+                      theme.typeScale.ui,
+                      theme.muted,
+                      weight: Weight.regular,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    value,
+                    key: valueKey,
+                    style: ts(
+                      theme.typeScale.ui,
+                      theme.ink,
+                      mono: mono,
+                      weight: mono ? Weight.regular : null,
+                    ),
+                  ),
+                ),
+                if (trailing != null) ...[const Gap(Space.sm), trailing!],
+              ],
             ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              key: valueKey,
-              style: ts(
-                theme.typeScale.ui,
-                theme.ink,
-                mono: mono,
-                weight: mono ? Weight.regular : null,
-              ),
-            ),
-          ),
-          if (trailing != null) ...[const Gap(Space.sm), trailing!],
-        ],
-      ),
     );
   }
 }

@@ -24,6 +24,10 @@ typedef PickableProject = ({String path, String name});
 /// The picker's first entry: the host decides the project.
 const hostDefaultName = 'Host default';
 
+/// [size]'s height, and at least a finger's 48 on a phone.
+double _hit(BuildContext context, ControlSize size) =>
+    context.touch ? ControlSize.xxl.height : size.height;
+
 /// The rail's contents. [groups] and [needsYou] come from the chat list the
 /// workbench holds; [state] says which groups are open.
 class RemoteRail extends StatelessWidget {
@@ -201,11 +205,11 @@ class RemoteRail extends StatelessWidget {
                           (_, _) => onNewChat?.call(),
                         ),
                       },
-                      child: const PrimaryButton(
+                      child: PrimaryButton(
                         label: 'New chat',
-                        size: ControlSize.lg,
+                        size: context.touch ? ControlSize.xxl : ControlSize.lg,
                         icon: Ico.compose,
-                        intent: RailNewChatIntent(),
+                        intent: const RailNewChatIntent(),
                       ),
                     ),
                   ),
@@ -346,7 +350,7 @@ class _PickerChip extends StatelessWidget {
       onTap: onTap,
       child: SizedBox(
         width: width,
-        height: ControlSize.lg.height,
+        height: _hit(context, ControlSize.lg),
         child: Hover(
           key: const ValueKey('project-picker'),
           onTap: onTap,
@@ -481,7 +485,7 @@ class _PickerItem extends StatelessWidget {
         lift: 0,
         padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.md, 0),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: ControlSize.lg.height),
+          constraints: BoxConstraints(minHeight: _hit(context, ControlSize.lg)),
           child: Row(
             children: [
               Expanded(
@@ -562,7 +566,9 @@ class _GroupHead extends StatelessWidget {
                   Space.xxs,
                 ),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: ControlSize.md.height),
+                  constraints: BoxConstraints(
+                    minHeight: _hit(context, ControlSize.md),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -650,7 +656,7 @@ class _RailIconButton extends StatelessWidget {
         pressedBackground: theme.railSelected,
         lift: 0,
         child: SizedBox.square(
-          dimension: ControlSize.md.height,
+          dimension: _hit(context, ControlSize.md),
           child: Center(
             child: glyphIcon(glyph, size: IconSize.sm, color: theme.railInk),
           ),
@@ -764,7 +770,7 @@ class _SettingsLink extends StatelessWidget {
         lift: 0,
         padding: const EdgeInsets.symmetric(horizontal: Space.sm),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: ControlSize.sm.height),
+          constraints: BoxConstraints(minHeight: _hit(context, ControlSize.sm)),
           child: Row(
             children: [
               glyphIcon(
