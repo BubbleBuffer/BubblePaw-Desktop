@@ -12,17 +12,17 @@ dependencies:
   agent_kit:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: f83399393de2073319c59819540d0d28ee499dba # agent-kit fix/chat-error (PR 78); repin to its release
+      ref: f83399393de2073319c59819540d0d28ee499dba # v0.23.0 + agent-kit PR 78; repin to the release that has it
       path: packages/agent_kit
   agent_kit_core:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: f83399393de2073319c59819540d0d28ee499dba # agent-kit fix/chat-error (PR 78); repin to its release
+      ref: f83399393de2073319c59819540d0d28ee499dba # v0.23.0 + agent-kit PR 78; repin to the release that has it
       path: packages/agent_kit_core
   agent_kit_bubblepaw:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: f83399393de2073319c59819540d0d28ee499dba # agent-kit fix/chat-error (PR 78); repin to its release
+      ref: f83399393de2073319c59819540d0d28ee499dba # v0.23.0 + agent-kit PR 78; repin to the release that has it
       path: packages/agent_kit_bubblepaw
   # Same pin as the kit's own, so the primitives come from one place.
   bb_ui:
