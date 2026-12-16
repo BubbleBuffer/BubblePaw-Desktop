@@ -21,14 +21,8 @@ class PhoneInsets extends StatelessWidget {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final top = media.viewPadding.top;
-    // The keyboard is taller than the gesture bar and covers it, but it may
-    // not leave the chat less than PhoneChrome.minPane.
-    // ignore: bb_lints/no_window_size
-    final room = media.size.height - top - PhoneChrome.minPane;
-    final bottom = math.max(
-      media.viewPadding.bottom,
-      math.min(media.viewInsets.bottom, room),
-    );
+    // The keyboard is taller than the gesture bar and covers it.
+    final bottom = math.max(media.viewPadding.bottom, media.viewInsets.bottom);
     final icons = color.computeLuminance() > PhoneChrome.lightLuminance
         ? Brightness.dark
         : Brightness.light;

@@ -255,9 +255,25 @@ void main() {
   }
   // A chat with content, as a saved host streams it: a question card. (The approval card has no golden: its running dot makes
   // the pixels differ from run to run.)
-  final content = <String, ({ChatScript Function() script, double keyboard})>{
-    'phone-chat-question': (script: mixedQuestionScript, keyboard: 0),
-  };
+  final content =
+      <String, ({ChatScript Function() script, double keyboard, Size size})>{
+        'phone-chat-question': (
+          script: mixedQuestionScript,
+          keyboard: 0,
+          size: _phone,
+        ),
+        'phone-chat-question-keyboard': (
+          script: mixedQuestionScript,
+          keyboard: 300,
+          size: _phone,
+        ),
+        // A short screen: the keyboard leaves the chat well under 480 dp.
+        'phone-chat-question-keyboard-short': (
+          script: mixedQuestionScript,
+          keyboard: 300,
+          size: Size(412, 640),
+        ),
+      };
   for (final scene in content.entries) {
     for (final theme in themes.entries) {
       testWidgets('${scene.key}_${theme.key}', (tester) async {
@@ -284,7 +300,7 @@ void main() {
         await pumpApp(
           tester,
           controller,
-          size: _phone,
+          size: scene.value.size,
           brightness: theme.value,
           density: Density.touch,
           bars: _bars,

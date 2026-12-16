@@ -24,11 +24,6 @@ abstract final class PhoneChrome {
   /// The bars are transparent: the screen's own colour shows through.
   static const clear = Color(0x00000000);
 
-  /// The keyboard may not squeeze the chat below this height: the kit's
-  /// approval card does not scroll and needs about this much room. On a short
-  /// screen the keyboard overlaps the rest instead.
-  static const double minPane = 480;
-
   /// A colour brighter than this wants dark icons on it.
   static const double lightLuminance = 0.5;
 }
