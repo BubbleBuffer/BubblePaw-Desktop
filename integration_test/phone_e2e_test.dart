@@ -7,8 +7,10 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bubblepaw_desktop/main_phone.dart' as phone;
+import 'package:bubblepaw_desktop/src/rust/api/hosts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -82,6 +84,25 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     step('start');
     await shown('home message', key('phone-home-message'));
+
+    // The relay below is plain ws://. A real one is wss://, which needs trusted
+    // roots on Android: a web server that is no relay must get as far as
+    // answering the upgrade request with an HTTP status.
+    Object? refused;
+    try {
+      await pairWithHost(
+        dataDir: Directory.systemTemp.createTempSync('tls').path,
+        link: jsonEncode({
+          ...jsonDecode(link) as Map<String, dynamic>,
+          'relay': 'wss://github.com',
+        }),
+        deviceName: 'tls check',
+      );
+    } on HostLinkError catch (error) {
+      refused = error.message;
+    }
+    _say('E2E-TLS $refused');
+    expect('$refused', contains('HTTP error'));
 
     // Show the steps of a finished turn open, so tool activity stays visible.
     await tap('phone-settings');
