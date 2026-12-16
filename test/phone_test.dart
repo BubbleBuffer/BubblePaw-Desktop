@@ -208,9 +208,10 @@ void main() {
       await _tap(tester, 'settings-nav-general');
       expect(find.text('Theme'), findsOneWidget);
       expect(find.text('Turn layout'), findsOneWidget);
+      // No grey helper line under the settings.
       expect(
         find.text('How the steps of a finished turn are shown.'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('Collapsed'), findsOneWidget);
       expect(controller.prefs.turnLayout, TurnLayoutSetting.collapsed);
