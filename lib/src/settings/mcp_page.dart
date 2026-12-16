@@ -396,6 +396,7 @@ class _HeadingWithAction extends StatelessWidget {
           SettingsHeading(title),
           const Gap(Space.sm),
           Align(alignment: Alignment.centerRight, child: action),
+          const Gap(Space.md),
         ],
       );
     }

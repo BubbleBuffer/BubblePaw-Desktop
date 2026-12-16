@@ -87,8 +87,10 @@ class ActionButton extends StatelessWidget {
             minHeight:
                 (context.touch ? ControlSize.xxl : ControlSize.lg).height,
           ),
+          // Centred: a stretched button keeps its label in the middle.
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (glyph != null) ...[
                 glyphIcon(glyph!, size: IconSize.sm, color: ink),

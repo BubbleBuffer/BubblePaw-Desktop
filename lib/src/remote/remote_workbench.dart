@@ -40,7 +40,12 @@ class RemoteWorkbench extends StatefulWidget {
     this.transcriptActions = const TranscriptActions(),
     this.onReviewApproval,
     this.workspaceController,
+    this.barColor,
   });
+
+  /// The phone's status and gesture bars take this colour: the surface the
+  /// screen has under them (the list, or the chat).
+  final ValueNotifier<Color?>? barColor;
 
   final AgentBackend backend;
 
@@ -114,6 +119,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
     super.initState();
     _selected = widget.initialChatId;
     if (widget.startOnList && widget.initialChatId == null) _rail.open = true;
+    _rail.addListener(_syncBars);
     // Not a focus shortcut: Ctrl+K works from the chat as well.
     if (_search != null && !widget.startOnList) {
       HardwareKeyboard.instance.addHandler(_onKey);
@@ -160,8 +166,20 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
     }
   }
 
+  void _syncBars() {
+    final bars = widget.barColor;
+    if (bars == null || !mounted) return;
+    final t = context.bb;
+    bars.value = !_whole.isCompact
+        ? t.canvas
+        : _rail.open
+        ? t.rail
+        : t.surface;
+  }
+
   @override
   void dispose() {
+    _rail.removeListener(_syncBars);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _search?.dispose();
     _rail.dispose();
@@ -342,6 +360,9 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
     final t = context.bb;
     final clock = widget.now ?? DateTime.now();
     final error = _newChatError;
+    if (widget.barColor != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _syncBars());
+    }
     return ColoredBox(
       color: t.canvas,
       child: Stack(

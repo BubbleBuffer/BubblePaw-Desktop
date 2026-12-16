@@ -382,19 +382,20 @@ class _AddHostDialogState extends State<AddHostDialog> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.lg,
-                Space.sm,
-                Space.lg,
-                Space.lg,
+            if (actions.isNotEmpty || leading != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.lg,
+                  Space.sm,
+                  Space.lg,
+                  Space.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.sm,
+                  children: [?leading, ...actions],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.sm,
-                children: [?leading, ...actions],
-              ),
-            ),
           ],
         ),
       ),
@@ -406,6 +407,31 @@ class _AddHostDialogState extends State<AddHostDialog> {
     final touch = context.touch;
     final scanner = linkScanner != null;
     final ready = _link.text.trim().isNotEmpty && !_flow.busy;
+    final connect = ActionButton(
+      key: const ValueKey('add-host-connect'),
+      label: 'Connect',
+      kind: touch && scanner ? ActionKind.outline : ActionKind.primary,
+      onTap: ready ? () => unawaited(_flow.connect(_link.text)) : () {},
+    );
+    final busy = Row(
+      children: [
+        glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+        const Gap(Space.xs),
+        // The buttons leave little room on a phone.
+        Flexible(
+          child: Text(
+            'Connecting to the host',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ts(
+              theme.typeScale.uiSmall,
+              theme.muted,
+              weight: Weight.regular,
+            ),
+          ),
+        ),
+      ],
+    );
     return _frame(
       context,
       title: 'Add a host',
@@ -464,6 +490,17 @@ class _AddHostDialogState extends State<AddHostDialog> {
             onSubmitted: (v) => unawaited(_flow.connect(v)),
           ),
         ),
+        // On a phone Connect sits right under its field, inside the scroll
+        // body, so the keyboard never hides it.
+        if (touch) ...[
+          const Gap(Space.md),
+          connect,
+          if (_flow.busy)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.md),
+              child: busy,
+            ),
+        ],
         // A phone has no room under a field for a red line: the failure is a
         // notice, which stays also when the link was scanned.
         if (touch && _flow.error != null)
@@ -476,27 +513,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
             ),
           ),
       ],
-      leading: _flow.busy
-          ? Row(
-              children: [
-                glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
-                const Gap(Space.xs),
-                // The buttons leave little room on a phone.
-                Flexible(
-                  child: Text(
-                    'Connecting to the host',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.regular,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : null,
+      leading: !touch && _flow.busy ? busy : null,
       actions: [
         // The screen of a phone has its back button.
         if (!touch)
@@ -505,12 +522,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
             label: 'Cancel',
             onTap: () => Navigator.of(context).maybePop(),
           ),
-        ActionButton(
-          key: const ValueKey('add-host-connect'),
-          label: 'Connect',
-          kind: touch && scanner ? ActionKind.outline : ActionKind.primary,
-          onTap: ready ? () => unawaited(_flow.connect(_link.text)) : () {},
-        ),
+        if (!touch) connect,
       ],
     );
   }

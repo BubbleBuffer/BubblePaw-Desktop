@@ -92,8 +92,11 @@ void main() {
     testWidgets('says so and offers the host menu', (tester) async {
       await _open(tester);
       expect(find.byKey(const ValueKey('phone-home-message')), findsOneWidget);
-      expect(find.textContaining('No host selected'), findsOneWidget);
-      expect(find.byKey(const ValueKey('phone-new-chat')), findsOneWidget);
+      expect(find.text('No host yet'), findsOneWidget);
+      // Nothing to start a chat in: the one button adds a host.
+      expect(find.byKey(const ValueKey('phone-new-chat')), findsNothing);
+      await _tap(tester, 'phone-home-action');
+      expect(find.byKey(const ValueKey('add-host-link')), findsOneWidget);
     });
 
     testWidgets('the host menu offers Add a host', (tester) async {
@@ -163,6 +166,17 @@ void main() {
       );
       expect(controller.openError, isNotNull);
       expect(find.byKey(const ValueKey('phone-home-message')), findsOneWidget);
+      // Saved hosts, none open: the button lists them, and the notice at the
+      // bottom does not cover it.
+      final button = tester.getRect(
+        find.byKey(const ValueKey('phone-home-action')),
+      );
+      final notice = tester.getRect(
+        find.byKey(const ValueKey('host-open-notice')),
+      );
+      expect(button.bottom, lessThanOrEqualTo(notice.top));
+      await _tap(tester, 'phone-home-action');
+      expect(find.byKey(const ValueKey('host-menu-add')), findsOneWidget);
     });
 
     testWidgets('a long open error wraps inside the screen', (tester) async {

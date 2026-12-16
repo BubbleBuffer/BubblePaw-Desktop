@@ -175,6 +175,9 @@ class _AppShellState extends State<AppShell> {
   final _root = GlobalKey();
   StreamSubscription<void>? _shakes;
 
+  // What the chat list or chat under the system bars reports.
+  final _bars = ValueNotifier<Color?>(null);
+
   HostController get controller => widget.controller;
   FeedbackController get feedback => widget.feedback;
 
@@ -200,6 +203,7 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
     unawaited(_shakes?.cancel());
+    _bars.dispose();
     super.dispose();
   }
 
@@ -280,11 +284,15 @@ class _AppShellState extends State<AppShell> {
   Widget _insets(BuildContext context, Widget child) {
     if (controller.localHost) return child;
     final theme = context.bb;
-    return PhoneInsets(
-      color: controller.settingsOpen || controller.backend == null
-          ? theme.canvas
-          : theme.rail,
-      child: child,
+    // Each bar takes the colour of the surface next to it.
+    return ValueListenableBuilder<Color?>(
+      valueListenable: _bars,
+      builder: (context, color, _) => PhoneInsets(
+        color: controller.settingsOpen || controller.backend == null
+            ? theme.canvas
+            : color ?? theme.rail,
+        child: child,
+      ),
     );
   }
 
@@ -348,6 +356,7 @@ class _AppShellState extends State<AppShell> {
         builder: (context, _) => PhoneHome(
           hostMenu: _hostMenu(),
           onSettings: controller.openSettings,
+          onAddHost: controller.requestAddHost,
           hasHosts: hosts != null && hosts.hosts.isNotEmpty,
           opening: controller.opening,
         ),
@@ -369,6 +378,7 @@ class _AppShellState extends State<AppShell> {
       remoteName: controller.openHost?.label ?? 'Host',
       finishedTurnsOpen: controller.prefs.turnLayout == TurnLayoutSetting.open,
       phone: true,
+      barColor: _bars,
     );
   }
 
@@ -493,6 +503,7 @@ class Workbench extends StatefulWidget {
     this.initialChatId,
     this.phone = false,
     this.finishedTurnsOpen = false,
+    this.barColor,
   });
 
   /// How this computer's host searches chat titles; null when it cannot, and
@@ -517,6 +528,10 @@ class Workbench extends StatefulWidget {
   /// A phone: the chat list is home, a chat opens over it, and the host menu
   /// is a sheet from the bottom.
   final bool phone;
+
+  /// Where the phone's chat list or chat reports the colour its status and
+  /// gesture bars take.
+  final ValueNotifier<Color?>? barColor;
 
   final GuardedBackend backend;
   final Stream<ChatSummary>? createdChats;
@@ -677,6 +692,7 @@ class _WorkbenchState extends State<Workbench> {
                 search: widget.remoteSearch,
                 hostName: widget.remoteName,
                 startOnList: widget.phone,
+                barColor: widget.barColor,
                 initialChatId: _openChatId,
                 now: widget.now,
                 onSettings: widget.onSettings,
