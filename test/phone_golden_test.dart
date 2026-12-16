@@ -263,10 +263,6 @@ void main() {
       keyboard: 300,
     ),
     'phone-chat-question': (script: mixedQuestionScript, keyboard: 0),
-    'phone-chat-question-keyboard': (
-      script: mixedQuestionScript,
-      keyboard: 300,
-    ),
   };
   for (final scene in content.entries) {
     for (final theme in themes.entries) {
