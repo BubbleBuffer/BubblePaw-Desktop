@@ -33,6 +33,7 @@ import 'screens/host_open_notice.dart';
 import 'screens/needs_setup_notice.dart';
 import 'screens/notice.dart';
 import 'screens/phone_home.dart';
+import 'screens/phone_insets.dart';
 import 'screens/saved_notice.dart';
 import 'screens/screen_intents.dart';
 import 'screens/tray_notice.dart';
@@ -174,6 +175,9 @@ class _AppShellState extends State<AppShell> {
   final _root = GlobalKey();
   StreamSubscription<void>? _shakes;
 
+  // What the chat list or chat under the system bars reports.
+  final _bars = ValueNotifier<Color?>(null);
+
   HostController get controller => widget.controller;
   FeedbackController get feedback => widget.feedback;
 
@@ -199,6 +203,7 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
     unawaited(_shakes?.cancel());
+    _bars.dispose();
     super.dispose();
   }
 
@@ -220,55 +225,76 @@ class _AppShellState extends State<AppShell> {
       listenable: Listenable.merge([controller, feedback]),
       builder: (context, _) => Actions(
         actions: _actions(),
-        child: Stack(
-          children: [
-            Positioned.fill(child: _screen(context)),
-            // The notices stack up from the bottom right, newest kind on top,
-            // each as tall as its text needs. Bounded on both sides, so a long
-            // message wraps on a phone.
-            if (controller.trayNoticePending ||
-                controller.trust?.pending != null ||
-                controller.needsSetupPending ||
-                feedback.savedId != null ||
-                controller.openError != null)
-              Positioned(
-                left: Space.lg,
-                right: Space.lg,
-                bottom: Space.lg,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: Space.sm,
-                  children: [
-                    if (controller.openError != null)
-                      HostOpenNotice(message: controller.openError!),
-                    if (feedback.savedId != null)
-                      SavedNotice(id: feedback.savedId!),
-                    if (controller.needsSetupPending) const NeedsSetupNotice(),
-                    if (controller.trust?.pending case final pending?)
-                      TrustNotice(
-                        workspace: pending,
-                        busy: controller.trust!.busy(pending.path),
-                        error: controller.trust!.error,
-                        onTrust: () =>
-                            unawaited(controller.trust!.trustPending()),
-                      ),
-                    if (controller.trayNoticePending) const TrayNotice(),
-                  ],
+        child: _insets(
+          context,
+          Stack(
+            children: [
+              Positioned.fill(child: _screen(context)),
+              // The notices stack up from the bottom right, newest kind on top,
+              // each as tall as its text needs. Bounded on both sides, so a long
+              // message wraps on a phone.
+              if (controller.trayNoticePending ||
+                  controller.trust?.pending != null ||
+                  controller.needsSetupPending ||
+                  feedback.savedId != null ||
+                  controller.openError != null)
+                Positioned(
+                  left: Space.lg,
+                  right: Space.lg,
+                  bottom: Space.lg,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: Space.sm,
+                    children: [
+                      if (controller.openError != null)
+                        HostOpenNotice(message: controller.openError!),
+                      if (feedback.savedId != null)
+                        SavedNotice(id: feedback.savedId!),
+                      if (controller.needsSetupPending)
+                        const NeedsSetupNotice(),
+                      if (controller.trust?.pending case final pending?)
+                        TrustNotice(
+                          workspace: pending,
+                          busy: controller.trust!.busy(pending.path),
+                          error: controller.trust!.error,
+                          onTrust: () =>
+                              unawaited(controller.trust!.trustPending()),
+                        ),
+                      if (controller.trayNoticePending) const TrayNotice(),
+                    ],
+                  ),
                 ),
-              ),
-            if (controller.updates.dialogOpen)
-              Positioned.fill(
-                child: UpdateDialog(
-                  updates: controller.updates,
-                  services: widget.services,
+              if (controller.updates.dialogOpen)
+                Positioned.fill(
+                  child: UpdateDialog(
+                    updates: controller.updates,
+                    services: widget.services,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
   );
+
+  /// The phone draws between the status bar and the gesture bar, and above
+  /// the keyboard; the bars are painted in the screen's own colour.
+  Widget _insets(BuildContext context, Widget child) {
+    if (controller.localHost) return child;
+    final theme = context.bb;
+    // Each bar takes the colour of the surface next to it.
+    return ValueListenableBuilder<Color?>(
+      valueListenable: _bars,
+      builder: (context, color, _) => PhoneInsets(
+        color: controller.settingsOpen || controller.backend == null
+            ? theme.canvas
+            : color ?? theme.rail,
+        child: child,
+      ),
+    );
+  }
 
   /// The commands of the shell and its notices, answered where their state
   /// lives. Made in `build`, so the guards are asked again on every change.
@@ -330,6 +356,7 @@ class _AppShellState extends State<AppShell> {
         builder: (context, _) => PhoneHome(
           hostMenu: _hostMenu(),
           onSettings: controller.openSettings,
+          onAddHost: controller.requestAddHost,
           hasHosts: hosts != null && hosts.hosts.isNotEmpty,
           opening: controller.opening,
         ),
@@ -351,6 +378,7 @@ class _AppShellState extends State<AppShell> {
       remoteName: controller.openHost?.label ?? 'Host',
       finishedTurnsOpen: controller.prefs.turnLayout == TurnLayoutSetting.open,
       phone: true,
+      barColor: _bars,
     );
   }
 
@@ -475,6 +503,7 @@ class Workbench extends StatefulWidget {
     this.initialChatId,
     this.phone = false,
     this.finishedTurnsOpen = false,
+    this.barColor,
   });
 
   /// How this computer's host searches chat titles; null when it cannot, and
@@ -499,6 +528,10 @@ class Workbench extends StatefulWidget {
   /// A phone: the chat list is home, a chat opens over it, and the host menu
   /// is a sheet from the bottom.
   final bool phone;
+
+  /// Where the phone's chat list or chat reports the colour its status and
+  /// gesture bars take.
+  final ValueNotifier<Color?>? barColor;
 
   final GuardedBackend backend;
   final Stream<ChatSummary>? createdChats;
@@ -659,6 +692,7 @@ class _WorkbenchState extends State<Workbench> {
                 search: widget.remoteSearch,
                 hostName: widget.remoteName,
                 startOnList: widget.phone,
+                barColor: widget.barColor,
                 initialChatId: _openChatId,
                 now: widget.now,
                 onSettings: widget.onSettings,

@@ -1,11 +1,12 @@
 @Tags(['golden'])
 library;
 
-// The phone states at 375x812, light and dark, at touch density as the
-// phone build runs. New goldens come from the workflow_dispatch run of the
+// The phone states at 412x915 (a Pixel 8 Pro) with its status and gesture
+// bars, light and dark, at touch density as the phone build runs. New goldens come from the workflow_dispatch run of the
 // CI workflow (fix.patch), like the others.
 
 import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:agent_kit_core/fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
@@ -13,6 +14,8 @@ import 'package:bubblepaw_desktop/src/app.dart';
 import 'package:bubblepaw_desktop/src/search/chat_search.dart'
     show searchDebounce;
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
+import 'package:bubblepaw_desktop/src/remote/link_scanner.dart';
+import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
     show RemoteBackend;
 import 'package:flutter/widgets.dart';
@@ -25,7 +28,8 @@ import 'tools_samples.dart';
 import 'scenes.dart';
 import 'support.dart';
 
-const _phone = Size(375, 812);
+const _phone = Size(412, 915);
+const _bars = FakeViewPadding(top: 48, bottom: 24);
 const _link = 'bubblepaw://pair?v=1&code=K7M2QX9PD4';
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -78,6 +82,7 @@ class _KeyedBackend extends ListedBackend {
 }
 
 void main() {
+  tearDown(() => linkScanner = null);
   final maya = fakeSavedHost(lastConnected: 1700000100);
   final scenes = <String, _Scene>{
     'phone-no-host': (
@@ -145,6 +150,8 @@ void main() {
       failOpen: false,
       settings: null,
       after: (tester, _) async {
+        // The camera is there: scanning is the way, pasting the fallback.
+        linkScanner = (_) async => null;
         await _tap(tester, 'phone-settings');
         await _tap(tester, 'settings-nav-remote');
         await _tap(tester, 'hosts-add');
@@ -223,6 +230,7 @@ void main() {
           size: _phone,
           brightness: theme.value,
           density: Density.touch,
+          bars: _bars,
         );
         for (var i = 0; i < 4; i++) {
           await settle(tester);
@@ -235,6 +243,66 @@ void main() {
           await tester.enterText(
             find.byKey(const ValueKey('key-field')),
             markerKey,
+          );
+          await settle(tester);
+        }
+        await expectLater(
+          find.byType(BubblePawApp),
+          matchesGoldenFile('goldens/${scene.key}_${theme.key}.png'),
+        );
+      });
+    }
+  }
+  // A chat with content, as a saved host streams it: a question card. (The approval card has no golden: its running dot makes
+  // the pixels differ from run to run.)
+  final content = <String, ({ChatScript Function() script, double keyboard})>{
+    'phone-chat-question': (script: mixedQuestionScript, keyboard: 0),
+  };
+  for (final scene in content.entries) {
+    for (final theme in themes.entries) {
+      testWidgets('${scene.key}_${theme.key}', (tester) async {
+        final controller = Played(hostLinks: FakeHostLinks(hosts: [maya]))
+            .controller(
+              localHost: false,
+              phoneAccess: (_) => FakeRemoteAccess(),
+              remoteStarter: (links, id) async {
+                final fixture = RemoteFixture();
+                final backend = await playedScript(
+                  scripts: [scene.value.script()],
+                  capabilities: stdioCapabilities,
+                );
+                return StartedBackend(
+                  RemoteBackend(backend, fixture.rows, rawRequest: fixture.raw),
+                  () async {},
+                  now: backend.clock.now(),
+                  attached: true,
+                  remoteRows: fixture.rows,
+                );
+              },
+            );
+        addTearDown(controller.close);
+        await pumpApp(
+          tester,
+          controller,
+          size: _phone,
+          brightness: theme.value,
+          density: Density.touch,
+          bars: _bars,
+        );
+        for (var i = 0; i < 4; i++) {
+          await settle(tester);
+        }
+        final row = find.byWidgetPredicate((w) {
+          final key = w.key;
+          if (key is! ValueKey<String>) return false;
+          return key.value.startsWith('needs-row-') ||
+              key.value.startsWith('rail-row-');
+        });
+        await tester.tap(row.first);
+        await settle(tester);
+        if (scene.value.keyboard > 0) {
+          tester.view.viewInsets = FakeViewPadding(
+            bottom: scene.value.keyboard,
           );
           await settle(tester);
         }
@@ -262,6 +330,7 @@ void main() {
           size: _phone,
           brightness: theme.value,
           density: Density.touch,
+          bars: _bars,
         );
         for (var i = 0; i < 4; i++) {
           await settle(tester);

@@ -54,8 +54,7 @@ class CloseDiffReviewIntent extends Intent {
   const CloseDiffReviewIntent();
 }
 
-/// The phone home's "New chat" button, drawn dimmed while no host is open.
-/// It has nothing to start; the Action only keeps the button drawn as it was.
-class PhoneNewChatIntent extends Intent {
-  const PhoneNewChatIntent();
+/// The phone home's button: adds a host, or lists the saved ones.
+class PhoneHomeActionIntent extends Intent {
+  const PhoneHomeActionIntent();
 }

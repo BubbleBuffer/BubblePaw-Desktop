@@ -535,36 +535,39 @@ class _ListRow extends StatelessWidget {
           horizontal: Space.xxs,
           vertical: Space.md,
         ),
-        child: Row(
-          children: [
-            glyphIcon(glyph, size: IconSize.lg, color: theme.muted),
-            const Gap(Space.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: ts(
-                      theme.typeScale.body,
-                      theme.ink,
-                      weight: Weight.strong,
-                    ),
-                  ),
-                  if (summary != null && summary!.isNotEmpty)
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: SettingsSizes.listRow),
+          child: Row(
+            children: [
+              glyphIcon(glyph, size: IconSize.lg, color: theme.muted),
+              const Gap(Space.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      summary!,
+                      title,
                       style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        weight: Weight.regular,
+                        theme.typeScale.body,
+                        theme.ink,
+                        weight: Weight.strong,
                       ),
                     ),
-                ],
+                    if (summary != null && summary!.isNotEmpty)
+                      Text(
+                        summary!,
+                        style: ts(
+                          theme.typeScale.uiSmall,
+                          theme.muted,
+                          weight: Weight.regular,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            Icon20(Ico.chevronRight, size: IconSize.md, color: theme.muted),
-          ],
+              Icon20(Ico.chevronRight, size: IconSize.md, color: theme.muted),
+            ],
+          ),
         ),
       ),
     );

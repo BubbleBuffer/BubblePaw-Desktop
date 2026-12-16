@@ -125,9 +125,15 @@ Future<void> pumpApp(
   Stream<LicenseEntry> Function()? licenceSource,
   FeedbackController? feedback,
   Stream<void>? shakes,
+  // The system bars of a phone: the window is under them.
+  FakeViewPadding? bars,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  if (bars != null) {
+    tester.view.padding = bars;
+    tester.view.viewPadding = bars;
+  }
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     BubblePawApp(

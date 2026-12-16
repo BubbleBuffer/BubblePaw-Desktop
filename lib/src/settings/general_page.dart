@@ -65,7 +65,7 @@ class GeneralPage extends StatelessWidget {
           const SettingsHeading('Appearance'),
           SettingsRow(
             label: 'Theme',
-            description: 'System follows the operating system.',
+            description: phone ? null : 'System follows the operating system.',
             trailing: SegmentedChoice<ThemeSetting>(
               idPrefix: 'theme',
               options: ThemeSetting.values,
@@ -80,7 +80,9 @@ class GeneralPage extends StatelessWidget {
           ),
           SettingsRow(
             label: 'Turn layout',
-            description: 'How the steps of a finished turn are shown.',
+            description: phone
+                ? null
+                : 'How the steps of a finished turn are shown.',
             trailing: SegmentedChoice<TurnLayoutSetting>(
               idPrefix: 'turn-layout',
               options: TurnLayoutSetting.values,

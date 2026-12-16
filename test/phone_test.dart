@@ -43,6 +43,8 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
   List<SavedHostEntry> hosts = const [],
   bool failOpen = false,
   HostSettings? settings,
+  Size size = phone,
+  FakeViewPadding? bars,
 }) async {
   final links = FakeHostLinks(hosts: hosts);
   final started = _Started();
@@ -62,7 +64,13 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
           },
   );
   addTearDown(controller.close);
-  await pumpApp(tester, controller, size: phone, density: Density.touch);
+  await pumpApp(
+    tester,
+    controller,
+    size: size,
+    density: Density.touch,
+    bars: bars,
+  );
   // The last host opens after start up; give it time.
   for (var i = 0; i < 4; i++) {
     await settle(tester);
@@ -84,8 +92,11 @@ void main() {
     testWidgets('says so and offers the host menu', (tester) async {
       await _open(tester);
       expect(find.byKey(const ValueKey('phone-home-message')), findsOneWidget);
-      expect(find.textContaining('No host selected'), findsOneWidget);
-      expect(find.byKey(const ValueKey('phone-new-chat')), findsOneWidget);
+      expect(find.text('No host yet'), findsOneWidget);
+      // Nothing to start a chat in: the one button adds a host.
+      expect(find.byKey(const ValueKey('phone-new-chat')), findsNothing);
+      await _tap(tester, 'phone-home-action');
+      expect(find.byKey(const ValueKey('add-host-link')), findsOneWidget);
     });
 
     testWidgets('the host menu offers Add a host', (tester) async {
@@ -155,6 +166,17 @@ void main() {
       );
       expect(controller.openError, isNotNull);
       expect(find.byKey(const ValueKey('phone-home-message')), findsOneWidget);
+      // Saved hosts, none open: the button lists them, and the notice at the
+      // bottom does not cover it.
+      final button = tester.getRect(
+        find.byKey(const ValueKey('phone-home-action')),
+      );
+      final notice = tester.getRect(
+        find.byKey(const ValueKey('host-open-notice')),
+      );
+      expect(button.bottom, lessThanOrEqualTo(notice.top));
+      await _tap(tester, 'phone-home-action');
+      expect(find.byKey(const ValueKey('host-menu-add')), findsOneWidget);
     });
 
     testWidgets('a long open error wraps inside the screen', (tester) async {
@@ -200,9 +222,10 @@ void main() {
       await _tap(tester, 'settings-nav-general');
       expect(find.text('Theme'), findsOneWidget);
       expect(find.text('Turn layout'), findsOneWidget);
+      // No grey helper line under the settings.
       expect(
         find.text('How the steps of a finished turn are shown.'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('Collapsed'), findsOneWidget);
       expect(controller.prefs.turnLayout, TurnLayoutSetting.collapsed);
@@ -276,6 +299,27 @@ void main() {
       expect(find.byKey(const ValueKey('hosts-add')), findsOneWidget);
       expect(find.text('Share this host'), findsNothing);
       expect(find.text('Pair a device'), findsNothing);
+    });
+  });
+
+  group('Phone, system bars', () {
+    testWidgets('screens stay clear of the status and gesture bars', (
+      tester,
+    ) async {
+      const size = Size(412, 915);
+      await _open(
+        tester,
+        hosts: [_maya],
+        size: size,
+        bars: const FakeViewPadding(top: 48, bottom: 24),
+      );
+      final top = find.byKey(const ValueKey('remote-new-chat'));
+      expect(tester.getTopLeft(top).dy, greaterThanOrEqualTo(48));
+      final settings = find.byKey(const ValueKey('rail-settings'));
+      expect(tester.getBottomLeft(settings).dy, lessThanOrEqualTo(915 - 24));
+      await _tap(tester, 'rail-settings');
+      final back = find.byKey(const ValueKey('settings-back'));
+      expect(tester.getTopLeft(back).dy, greaterThanOrEqualTo(48));
     });
   });
 

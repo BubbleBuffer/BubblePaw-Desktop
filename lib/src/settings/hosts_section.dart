@@ -91,7 +91,7 @@ class _HostsSectionState extends State<HostsSection> {
     deviceName: widget.deviceName,
   );
 
-  Future<void> _remove(SavedHostEntry host) async {
+  Future<void> _confirmRemove(SavedHostEntry host) async {
     final sure = await showConfirm(
       context,
       title: 'Remove ${host.label}?',
@@ -103,6 +103,13 @@ class _HostsSectionState extends State<HostsSection> {
     );
     if (sure) await widget.hosts.forget(host.id);
   }
+
+  Widget _remove(SavedHostEntry h) => ActionButton(
+    key: ValueKey('host-remove-${h.id}'),
+    label: 'Remove',
+    kind: ActionKind.quiet,
+    onTap: () => unawaited(_confirmRemove(h)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +163,7 @@ class _HostsSectionState extends State<HostsSection> {
           )
         else if (hosts.hosts.isEmpty)
           Text(
-            'No hosts yet. Add a host to open its chats from this device.',
+            context.touch ? 'No hosts yet.' : 'No hosts yet. Add a host to open its chats from this device.',
             key: const ValueKey('hosts-empty'),
             style: ts(theme.typeScale.ui, theme.muted, weight: Weight.regular),
           )
@@ -196,15 +203,10 @@ class _HostsSectionState extends State<HostsSection> {
                                 ),
                               ),
                               TextSpan(
-                                text: [
-                                  '',
-                                  viaName(h.via),
-                                  if (h.lastConnected != null)
-                                    lastSeenText(
-                                      now,
-                                      h.lastConnected,
-                                    ).replaceFirst('Last seen', 'Opened'),
-                                ].join(' · '),
+                                text:
+                                    // One line each at phone width.
+                                    '${context.touch ? '\n' : ' · '}'
+                                    '${[viaName(h.via), if (h.lastConnected != null) lastSeenText(now, h.lastConnected).replaceFirst('Last seen', 'Opened')].join(' · ')}',
                               ),
                             ],
                           ),
@@ -214,27 +216,33 @@ class _HostsSectionState extends State<HostsSection> {
                     ),
                   ),
                   const Gap(Space.sm),
-                  _presence(hosts.presenceOf(h.id)),
-                  const Gap(Space.xxs),
-                  ActionButton(
-                    key: ValueKey('host-remove-${h.id}'),
-                    label: 'Remove',
-                    kind: ActionKind.quiet,
-                    onTap: () => unawaited(_remove(h)),
-                  ),
+                  if (context.touch)
+                    // Side by side they leave the ID no room.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [_presence(hosts.presenceOf(h.id)), _remove(h)],
+                    )
+                  else ...[
+                    _presence(hosts.presenceOf(h.id)),
+                    const Gap(Space.xxs),
+                    _remove(h),
+                  ],
                 ],
               ),
             ),
-        const Gap(Space.md),
-        Text(
-          'Removing a host deletes its pairing from this device. The host '
-          'keeps your device in its list until it is revoked there.',
-          style: ts(
-            theme.typeScale.uiSmall,
-            theme.muted,
-            weight: Weight.regular,
+        // The confirmation of Remove says the same.
+        if (!context.touch) ...[
+          const Gap(Space.md),
+          Text(
+            'Removing a host deletes its pairing from this device. The host '
+            'keeps your device in its list until it is revoked there.',
+            style: ts(
+              theme.typeScale.uiSmall,
+              theme.muted,
+              weight: Weight.regular,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -257,7 +265,8 @@ class _HostsSectionState extends State<HostsSection> {
   };
 }
 
-/// "Add a host". Resolves when the dialog closes.
+/// "Add a host". Resolves when the dialog closes. A phone gets a full screen
+/// in place of the dialog.
 Future<void> showAddHostDialog(
   BuildContext context, {
   required HostsController hosts,
@@ -269,13 +278,21 @@ Future<void> showAddHostDialog(
     onAdded: hosts.added,
   );
   try {
-    await showModalPanel<void>(
-      context,
-      (_) => SizeClassBuilder(builder: (_, _) => AddHostDialog(flow: flow)),
-      width: Panels.addHost.width,
-      height: Panels.addHost.height,
-      shrink: true,
-    );
+    if (context.touch) {
+      await pushScreen<void>(
+        context,
+        (_) => AddHostDialog(flow: flow),
+        name: 'add-host',
+      );
+    } else {
+      await showModalPanel<void>(
+        context,
+        (_) => SizeClassBuilder(builder: (_, _) => AddHostDialog(flow: flow)),
+        width: Panels.addHost.width,
+        height: Panels.addHost.height,
+        shrink: true,
+      );
+    }
   } finally {
     await flow.cancel();
     flow.dispose();
@@ -313,7 +330,8 @@ class _AddHostDialogState extends State<AddHostDialog> {
     if (scan == null) return;
     final text = await scan(context);
     if (!mounted || text == null || text.trim().isEmpty) return;
-    _link.text = text.trim();
+    // The scanned text goes straight to the host: it is not for reading, so
+    // the paste field does not show it.
     await _flow.connect(text);
   }
 
@@ -327,35 +345,125 @@ class _AddHostDialogState extends State<AddHostDialog> {
     },
   );
 
+  /// The dialog on a computer; on a phone a full screen with the actions
+  /// stacked under the body.
+  Widget _frame(
+    BuildContext context, {
+    required String title,
+    String step = '',
+    required List<Widget> body,
+    required List<Widget> actions,
+    Widget? leading,
+  }) {
+    if (!context.touch) {
+      return DialogFrame(
+        title: title,
+        step: step,
+        body: body,
+        footer: dialogFooter(actions, leading: leading),
+      );
+    }
+    return ScreenScaffold(
+      title: title,
+      body: Padding(
+        // The keyboard covers the bottom of the screen.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(Space.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: body,
+                ),
+              ),
+            ),
+            if (actions.isNotEmpty || leading != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.lg,
+                  Space.sm,
+                  Space.lg,
+                  Space.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.sm,
+                  children: [?leading, ...actions],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _enter(BuildContext context) {
     final theme = context.bb;
+    final touch = context.touch;
+    final scanner = linkScanner != null;
     final ready = _link.text.trim().isNotEmpty && !_flow.busy;
-    return DialogFrame(
+    final connect = ActionButton(
+      key: const ValueKey('add-host-connect'),
+      label: 'Connect',
+      stretch: touch,
+      kind: touch && scanner ? ActionKind.outline : ActionKind.primary,
+      onTap: ready ? () => unawaited(_flow.connect(_link.text)) : () {},
+    );
+    final busy = Row(
+      children: [
+        glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+        const Gap(Space.xs),
+        // The buttons leave little room on a phone.
+        Flexible(
+          child: Text(
+            'Connecting to the host',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ts(
+              theme.typeScale.uiSmall,
+              theme.muted,
+              weight: Weight.regular,
+            ),
+          ),
+        ),
+      ],
+    );
+    return _frame(
+      context,
       title: 'Add a host',
       step: 'Step 1 of 2',
       body: [
-        if (linkScanner != null) ...[
+        if (scanner) ...[
           ActionButton(
             key: const ValueKey('add-host-scan'),
             label: 'Scan QR code',
+            stretch: touch,
             kind: ActionKind.primary,
             glyph: glyphScanLine,
             onTap: _flow.busy ? () {} : () => unawaited(_scan()),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.md),
-            child: Center(
-              child: Text(
-                'or paste the pairing link',
-                style: ts(
-                  theme.typeScale.uiSmall,
-                  theme.muted,
-                  weight: Weight.regular,
+          if (touch)
+            const Gap(Space.xl)
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.md),
+              child: Center(
+                child: Text(
+                  'or paste the pairing link',
+                  style: ts(
+                    theme.typeScale.uiSmall,
+                    theme.muted,
+                    weight: Weight.regular,
+                  ),
                 ),
               ),
             ),
-          ),
-        ] else
+        ] else if (!touch)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.md),
             child: Text(
@@ -364,11 +472,15 @@ class _AddHostDialogState extends State<AddHostDialog> {
             ),
           ),
         LabeledField(
-          label: 'Pairing link from the host',
-          hint:
-              'On the host: Settings, Remote access, Share this host, Pair a '
-              'device, Copy pairing link.',
-          error: _flow.error ?? '',
+          label: touch
+              ? (scanner ? 'Or paste the link' : 'Pairing link')
+              : 'Pairing link from the host',
+          // The steps are on the host's own screen.
+          hint: touch
+              ? null
+              : 'On the host: Settings, Remote access, Share this host, Pair '
+                    'a device, Copy pairing link.',
+          error: touch ? '' : _flow.error ?? '',
           bottom: 0,
           child: TextBox(
             controller: _link,
@@ -380,55 +492,55 @@ class _AddHostDialogState extends State<AddHostDialog> {
             onSubmitted: (v) => unawaited(_flow.connect(v)),
           ),
         ),
+        // On a phone Connect sits right under its field, inside the scroll
+        // body, so the keyboard never hides it.
+        if (touch) ...[
+          const Gap(Space.md),
+          connect,
+          if (_flow.busy)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.md),
+              child: busy,
+            ),
+        ],
+        // A phone has no room under a field for a red line: the failure is a
+        // notice, which stays also when the link was scanned.
+        if (touch && _flow.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.md),
+            child: NoticeBox(
+              key: const ValueKey('add-host-error'),
+              tone: NoticeTone.danger,
+              child: Text(_flow.error!),
+            ),
+          ),
       ],
-      footer: dialogFooter(
-        leading: _flow.busy
-            ? Row(
-                children: [
-                  glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
-                  const Gap(Space.xs),
-                  // The buttons leave little room on a phone.
-                  Flexible(
-                    child: Text(
-                      'Connecting to the host',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        weight: Weight.regular,
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : null,
-        [
+      leading: !touch && _flow.busy ? busy : null,
+      actions: [
+        // The screen of a phone has its back button.
+        if (!touch)
           ActionButton(
             key: const ValueKey('add-host-cancel'),
             label: 'Cancel',
             onTap: () => Navigator.of(context).maybePop(),
           ),
-          ActionButton(
-            key: const ValueKey('add-host-connect'),
-            label: 'Connect',
-            kind: ActionKind.primary,
-            onTap: ready ? () => unawaited(_flow.connect(_link.text)) : () {},
-          ),
-        ],
-      ),
+        if (!touch) connect,
+      ],
     );
   }
 
   Widget _compare(BuildContext context) {
     final theme = context.bb;
-    return DialogFrame(
+    return _frame(
+      context,
       title: 'Confirm the number',
       step: 'Step 2 of 2',
       body: [
         Text(
-          'Check that this number is the same on the host. Its owner will be '
-          'asked to confirm.',
+          context.touch
+              ? 'Check that the host shows this number.'
+              : 'Check that this number is the same on the host. Its owner '
+                    'will be asked to confirm.',
           style: ts(theme.typeScale.ui, theme.ink),
         ),
         Padding(
@@ -464,19 +576,21 @@ class _AddHostDialogState extends State<AddHostDialog> {
           ],
         ),
       ],
-      footer: dialogFooter([
+      actions: [
         ActionButton(
           key: const ValueKey('add-host-back'),
           label: 'Cancel',
+          stretch: context.touch,
           onTap: () => unawaited(_flow.cancel()),
         ),
-      ]),
+      ],
     );
   }
 
   Widget _added(BuildContext context) {
     final host = _flow.added!;
-    return DialogFrame(
+    return _frame(
+      context,
       title: 'Add a host',
       body: [
         NoticeBox(
@@ -500,14 +614,15 @@ class _AddHostDialogState extends State<AddHostDialog> {
           ],
         ),
       ],
-      footer: dialogFooter([
+      actions: [
         ActionButton(
           key: const ValueKey('add-host-done'),
           label: 'Done',
+          stretch: context.touch,
           kind: ActionKind.primary,
           onTap: () => Navigator.of(context).maybePop(),
         ),
-      ]),
+      ],
     );
   }
 }

@@ -68,6 +68,9 @@ class _RemotePageState extends State<RemotePage> {
   bool _synced = false;
   late bool _hostsTab = widget.addHostPending;
 
+  // The phone shows a short fingerprint until it is asked for the whole.
+  bool _fingerprintOpen = false;
+
   RemoteController? get _r => widget.remote;
 
   @override
@@ -238,7 +241,8 @@ class _RemotePageState extends State<RemotePage> {
       title: 'This device',
       action: ActionButton(
         key: const ValueKey('remote-manage-key'),
-        label: 'Manage key…',
+        // The dots say a dialog follows; on a phone they read as cut-off text.
+        label: widget.phone ? 'Manage key' : 'Manage key…',
         glyph: glyphKeyRound,
         onTap: () => setState(() => _key = true),
       ),
@@ -248,7 +252,7 @@ class _RemotePageState extends State<RemotePage> {
             padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
             child: LabeledField(
               label: 'Name',
-              hint: 'Shown to devices you pair.',
+              hint: widget.phone ? null : 'Shown to devices you pair.',
               bottom: Space.md,
               child: TextBox(
                 controller: _name,
@@ -271,11 +275,29 @@ class _RemotePageState extends State<RemotePage> {
               onTap: () => unawaited(widget.services.copy(key?.id ?? '')),
             ),
           ),
-          SettingsKeyValueRow(
-            'Fingerprint',
-            key?.fingerprint ?? '',
-            valueKey: const ValueKey('remote-fingerprint'),
-          ),
+          if (widget.phone)
+            // Sixty-four characters fill the screen: the ends are enough to
+            // recognise it, the rest is one tap away.
+            SettingsKeyValueRow(
+              'Fingerprint',
+              _fingerprintOpen
+                  ? key?.fingerprint ?? ''
+                  : shortFingerprint(key?.fingerprint ?? ''),
+              valueKey: const ValueKey('remote-fingerprint'),
+              trailing: ActionButton(
+                key: const ValueKey('remote-fingerprint-toggle'),
+                label: _fingerprintOpen ? 'Hide' : 'Show',
+                kind: ActionKind.quiet,
+                onTap: () =>
+                    setState(() => _fingerprintOpen = !_fingerprintOpen),
+              ),
+            )
+          else
+            SettingsKeyValueRow(
+              'Fingerprint',
+              key?.fingerprint ?? '',
+              valueKey: const ValueKey('remote-fingerprint'),
+            ),
         ],
       ),
     );
@@ -1064,6 +1086,12 @@ class _SharingActions extends StatelessWidget {
 }
 
 /// A heading with an optional action at its end, over [child].
+/// The first and last characters of a fingerprint, `ef013d2a…b37053a1`.
+String shortFingerprint(String fingerprint) => fingerprint.length <= 20
+    ? fingerprint
+    : '${fingerprint.substring(0, 8)}…'
+          '${fingerprint.substring(fingerprint.length - 8)}';
+
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.child, this.action});
 

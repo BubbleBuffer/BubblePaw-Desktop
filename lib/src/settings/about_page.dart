@@ -144,8 +144,6 @@ class _AboutPageState extends State<AboutPage> {
           const SettingsHeading('Licences', top: Space.xl),
           SettingsRow(
             label: 'Open source licences',
-            description:
-                'Packages, crates, fonts and icons bundled with this app.',
             trailing: OutlineButton(
               key: const ValueKey('about-licences'),
               label: 'View',
