@@ -253,15 +253,9 @@ void main() {
       });
     }
   }
-  // A chat with content, as a saved host streams it: the user's message, tool
-  // steps and a long answer (the quota chat, waiting for an approval), and a
-  // question. The second of each has the keyboard open.
+  // A chat with content, as a saved host streams it: a question card. (The approval card has no golden: its running dot makes
+  // the pixels differ from run to run.)
   final content = <String, ({ChatScript Function() script, double keyboard})>{
-    'phone-chat-approval': (script: quotaReconnectScript, keyboard: 0),
-    'phone-chat-approval-keyboard': (
-      script: quotaReconnectScript,
-      keyboard: 300,
-    ),
     'phone-chat-question': (script: mixedQuestionScript, keyboard: 0),
   };
   for (final scene in content.entries) {

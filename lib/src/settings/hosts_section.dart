@@ -410,6 +410,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
     final connect = ActionButton(
       key: const ValueKey('add-host-connect'),
       label: 'Connect',
+      stretch: touch,
       kind: touch && scanner ? ActionKind.outline : ActionKind.primary,
       onTap: ready ? () => unawaited(_flow.connect(_link.text)) : () {},
     );
@@ -441,6 +442,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
           ActionButton(
             key: const ValueKey('add-host-scan'),
             label: 'Scan QR code',
+            stretch: touch,
             kind: ActionKind.primary,
             glyph: glyphScanLine,
             onTap: _flow.busy ? () {} : () => unawaited(_scan()),
@@ -578,6 +580,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ActionButton(
           key: const ValueKey('add-host-back'),
           label: 'Cancel',
+          stretch: context.touch,
           onTap: () => unawaited(_flow.cancel()),
         ),
       ],
@@ -615,6 +618,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ActionButton(
           key: const ValueKey('add-host-done'),
           label: 'Done',
+          stretch: context.touch,
           kind: ActionKind.primary,
           onTap: () => Navigator.of(context).maybePop(),
         ),

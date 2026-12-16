@@ -51,12 +51,16 @@ class ActionButton extends StatelessWidget {
     required this.onTap,
     this.kind = ActionKind.outline,
     this.glyph,
+    this.stretch = false,
   });
 
   final String label;
   final VoidCallback onTap;
   final ActionKind kind;
   final LucideGlyph? glyph;
+
+  /// The button is as wide as its parent allows, the label centred.
+  final bool stretch;
 
   @override
   Widget build(BuildContext context) {
@@ -87,29 +91,24 @@ class ActionButton extends StatelessWidget {
             minHeight:
                 (context.touch ? ControlSize.xxl : ControlSize.lg).height,
           ),
-          // A button stretched to its parent's width keeps its label in the
-          // middle; one that sizes to its label stays that wide.
-          child: LayoutBuilder(
-            builder: (context, box) => Row(
-              mainAxisSize: box.hasTightWidth
-                  ? MainAxisSize.max
-                  : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (glyph != null) ...[
-                  glyphIcon(glyph!, size: IconSize.sm, color: ink),
-                  const Gap(Space.xs),
-                ],
-                Text(
-                  label,
-                  style: ts(
-                    theme.typeScale.ui,
-                    kind == ActionKind.quiet ? theme.muted : ink,
-                    weight: Weight.strong,
-                  ),
-                ),
+          child: Row(
+            // A stretched button keeps its label in the middle.
+            mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (glyph != null) ...[
+                glyphIcon(glyph!, size: IconSize.sm, color: ink),
+                const Gap(Space.xs),
               ],
-            ),
+              Text(
+                label,
+                style: ts(
+                  theme.typeScale.ui,
+                  kind == ActionKind.quiet ? theme.muted : ink,
+                  weight: Weight.strong,
+                ),
+              ),
+            ],
           ),
         ),
       ),
