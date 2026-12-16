@@ -363,7 +363,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-agent"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -379,7 +379,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-ai"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -399,7 +399,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-context"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -420,7 +420,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-core"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -443,7 +443,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-mcp"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -462,7 +462,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-net"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -482,7 +482,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-process"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "libc",
  "tokio",
@@ -492,7 +492,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-remote"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "aes-gcm 0.11.1",
  "argon2",
@@ -516,7 +516,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-runner"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -560,7 +560,7 @@ dependencies = [
 [[package]]
 name = "bubblepaw-sdk"
 version = "0.2.1"
-source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?rev=c213c41d6ee4d409728c85f7b0d10d260e5d31b8#c213c41d6ee4d409728c85f7b0d10d260e5d31b8"
+source = "git+https://github.com/BubbleBuffer/BubblePaw-Core?tag=v0.17.0#b498f385c494300ae8003ededb258eefb14ee26c"
 dependencies = [
  "anyhow",
  "bubblepaw-core",
