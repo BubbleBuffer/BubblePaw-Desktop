@@ -12,17 +12,17 @@ dependencies:
   agent_kit:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: f8681d74f1c412497073702c942d8119c40a5848 # v0.23.0
+      ref: eb33bf94b5abc1225a479945bc1e7bc6d237e565 # v0.23.1
       path: packages/agent_kit
   agent_kit_core:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: f8681d74f1c412497073702c942d8119c40a5848 # v0.23.0
+      ref: eb33bf94b5abc1225a479945bc1e7bc6d237e565 # v0.23.1
       path: packages/agent_kit_core
   agent_kit_bubblepaw:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: f8681d74f1c412497073702c942d8119c40a5848 # v0.23.0
+      ref: eb33bf94b5abc1225a479945bc1e7bc6d237e565 # v0.23.1
       path: packages/agent_kit_bubblepaw
   # Same pin as the kit's own, so the primitives come from one place.
   bb_ui:
