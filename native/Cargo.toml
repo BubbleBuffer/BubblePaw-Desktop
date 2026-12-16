@@ -23,10 +23,11 @@ bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = 
 serde_json = "1"
 tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
 
-# Core's relay client trusts the system's certificates, and Android keeps none
-# where rustls-native-certs looks, so every wss:// connection failed there.
-# This turns on the bundled Mozilla roots for the phone build.
+# What Core's relay client needs for wss:// on the phone. Android keeps no
+# certificates where rustls-native-certs looks, so the bundled Mozilla roots are
+# on; and without the host part nothing else picks a crypto provider for rustls.
 [target.'cfg(target_os = "android")'.dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["rustls-tls-webpki-roots"] }
 
 [dev-dependencies]

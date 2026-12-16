@@ -578,6 +578,7 @@ dependencies = [
  "bubblepaw-remote",
  "bubblepaw-sdk",
  "flutter_rust_bridge",
+ "rustls",
  "serde_json",
  "tempfile",
  "tokio",
