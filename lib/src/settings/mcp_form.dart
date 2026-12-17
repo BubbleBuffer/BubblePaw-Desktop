@@ -15,6 +15,7 @@ import 'mcp_servers.dart';
 import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
+import 'text_box.dart';
 
 /// How the dialog ended.
 class McpFormResult {
@@ -363,10 +364,10 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Labeled(
+                    LabeledField(
                       label: 'Name',
                       error: errors.name,
-                      child: _TextBox(
+                      child: TextBox(
                         controller: _name,
                         fieldKey: const ValueKey('srv-name'),
                         placeholder: 'filesystem',
@@ -375,7 +376,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                         invalid: errors.name.isNotEmpty,
                       ),
                     ),
-                    _Labeled(
+                    LabeledField(
                       label: 'Type',
                       child: Align(
                         alignment: Alignment.centerLeft,
@@ -393,13 +394,13 @@ class _McpServerDialogState extends State<McpServerDialog> {
                       ..._commandFields(errors)
                     else
                       ..._urlFields(errors),
-                    _Labeled(
+                    LabeledField(
                       label: 'Request timeout',
                       hint: 'Seconds.',
                       error: errors.timeout.isNotEmpty
                           ? errors.timeout
                           : _refused['timeout'] ?? '',
-                      child: _TextBox(
+                      child: TextBox(
                         controller: _timeout,
                         fieldKey: const ValueKey('srv-timeout'),
                         placeholder: '$defaultCallTimeout',
@@ -478,12 +479,12 @@ class _McpServerDialogState extends State<McpServerDialog> {
 
   List<Widget> _commandFields(McpFormErrors errors) {
     return [
-      _Labeled(
+      LabeledField(
         label: 'Command',
         error: errors.command.isNotEmpty
             ? errors.command
             : _refused['command'] ?? '',
-        child: _TextBox(
+        child: TextBox(
           controller: _command,
           fieldKey: const ValueKey('srv-command'),
           placeholder: 'npx',
@@ -492,11 +493,11 @@ class _McpServerDialogState extends State<McpServerDialog> {
           invalid: errors.command.isNotEmpty || _refused['command'] != null,
         ),
       ),
-      _Labeled(
+      LabeledField(
         label: 'Arguments',
         hint: 'Separated by spaces.',
         error: _refused['args'] ?? '',
-        child: _TextBox(
+        child: TextBox(
           controller: _args,
           fieldKey: const ValueKey('srv-args'),
           placeholder: '-y @modelcontextprotocol/server-filesystem .',
@@ -505,11 +506,11 @@ class _McpServerDialogState extends State<McpServerDialog> {
           invalid: _refused['args'] != null,
         ),
       ),
-      _Labeled(
+      LabeledField(
         label: 'Working folder',
         hint: 'Optional.',
         error: _refused['cwd'] ?? '',
-        child: _TextBox(
+        child: TextBox(
           controller: _cwd,
           fieldKey: const ValueKey('srv-cwd'),
           placeholder: '/home/maya/projects/garden-api',
@@ -518,7 +519,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
           invalid: _refused['cwd'] != null,
         ),
       ),
-      _Labeled(
+      LabeledField(
         label: 'Environment variables',
         hint:
             'Values are hidden. Choose From env var to read the value from a '
@@ -560,10 +561,10 @@ class _McpServerDialogState extends State<McpServerDialog> {
   List<Widget> _urlFields(McpFormErrors errors) {
     final theme = context.bb;
     return [
-      _Labeled(
+      LabeledField(
         label: 'URL',
         error: errors.url.isNotEmpty ? errors.url : _refused['url'] ?? '',
-        child: _TextBox(
+        child: TextBox(
           controller: _url,
           fieldKey: const ValueKey('srv-url'),
           placeholder: 'https://mcp.example.com/github',
@@ -572,7 +573,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
           invalid: errors.url.isNotEmpty || _refused['url'] != null,
         ),
       ),
-      _Labeled(
+      LabeledField(
         label: 'Authentication',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,7 +608,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
         ),
       ),
       if (_form.auth == McpAuth.token)
-        _Labeled(
+        LabeledField(
           label: 'Token',
           hint: 'Sent in the Authorization header. Hidden.',
           error: _refused['token'] ?? '',
@@ -622,7 +623,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
             label: 'the token',
           ),
         ),
-      _Labeled(
+      LabeledField(
         label: 'Headers',
         hint:
             'Values are hidden. Choose From env var to read the value from a '
@@ -672,175 +673,6 @@ class _McpServerDialogState extends State<McpServerDialog> {
   }
 }
 
-/// A label, an optional hint, the field and its error line.
-class _Labeled extends StatelessWidget {
-  const _Labeled({
-    required this.label,
-    required this.child,
-    this.hint,
-    this.error = '',
-  });
-
-  final String label;
-  final String? hint;
-  final String error;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            label,
-            style: ts(
-              theme.typeScale.uiSmall,
-              theme.ink,
-              weight: Weight.strong,
-            ),
-          ),
-          if (hint != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.hair),
-              child: Text(
-                hint!,
-                style: ts(
-                  theme.typeScale.uiSmall,
-                  theme.muted,
-                  weight: Weight.regular,
-                ),
-              ),
-            ),
-          const Gap(Space.xs),
-          child,
-          if (error.isNotEmpty) _ErrorText(error),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorText extends StatelessWidget {
-  const _ErrorText(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.xs),
-      child: Text(text, style: ts(theme.typeScale.uiSmall, theme.dangerInk)),
-    );
-  }
-}
-
-/// One text input: a framed field that can hide its text and show an error.
-class _TextBox extends StatefulWidget {
-  const _TextBox({
-    required this.controller,
-    required this.label,
-    this.fieldKey,
-    this.placeholder = '',
-    this.mono = false,
-    this.obscure = false,
-    this.invalid = false,
-    this.readOnly = false,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final Key? fieldKey;
-  final String placeholder;
-  final bool mono;
-  final bool obscure;
-  final bool invalid;
-  final bool readOnly;
-
-  @override
-  State<_TextBox> createState() => _TextBoxState();
-}
-
-class _TextBoxState extends State<_TextBox> {
-  final _focus = FocusNode();
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    final style = ts(
-      theme.typeScale.ui,
-      theme.ink,
-      mono: widget.mono,
-      weight: widget.mono ? Weight.regular : null,
-    );
-    final field = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.readOnly ? null : _focus.requestFocus,
-      child: FieldFrame(
-        height: ControlSize.lg.height,
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
-        child: Semantics(
-          label: widget.label,
-          textField: true,
-          child: Stack(
-            alignment: Alignment.centerLeft,
-            children: [
-              ListenableBuilder(
-                listenable: widget.controller,
-                builder: (_, _) => widget.controller.text.isEmpty
-                    ? IgnorePointer(
-                        child: Text(
-                          widget.placeholder,
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
-                          style: style.copyWith(color: theme.faint),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              EditableText(
-                key: widget.fieldKey,
-                controller: widget.controller,
-                focusNode: _focus,
-                style: style,
-                cursorColor: theme.ink,
-                backgroundCursorColor: theme.faint,
-                selectionColor: theme.accent.withValues(alpha: Alpha.wash),
-                selectionControls: noteSelectionControls,
-                obscureText: widget.obscure,
-                readOnly: widget.readOnly,
-                maxLines: 1,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    final framed = widget.invalid
-        ? DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.md),
-              border: Border.all(color: theme.dangerInk),
-            ),
-            child: field,
-          )
-        : field;
-    return widget.readOnly
-        ? Opacity(opacity: Alpha.muted, child: framed)
-        : framed;
-  }
-}
-
 /// One environment variable, header or token: name, value and where the
 /// value comes from.
 class _EntryRow extends StatelessWidget {
@@ -877,7 +709,7 @@ class _EntryRow extends StatelessWidget {
     final compact = sizeClassOf(context).isCompact;
     final byValue = entry.source == EntrySource.value;
     final name = _stack(
-      _TextBox(
+      TextBox(
         controller: controllers.$1,
         fieldKey: ValueKey('$id-name'),
         placeholder: namePlaceholder,
@@ -888,7 +720,7 @@ class _EntryRow extends StatelessWidget {
       error.name,
     );
     final value = _stack(
-      _TextBox(
+      TextBox(
         controller: controllers.$2,
         fieldKey: ValueKey('$id-value'),
         placeholder: entry.stored
@@ -961,6 +793,6 @@ class _EntryRow extends StatelessWidget {
 
   Widget _stack(Widget field, String error) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [field, if (error.isNotEmpty) _ErrorText(error)],
+    children: [field, if (error.isNotEmpty) FieldError(error)],
   );
 }
