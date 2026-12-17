@@ -13,6 +13,7 @@ import '../remote/pairing_flow.dart';
 import '../remote/remote_access.dart';
 import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
+import 'remote_dialog_intents.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
 
@@ -285,15 +286,43 @@ class PairDialog extends StatelessWidget {
   /// "Relay" or "Cloudflare Tunnel", for the last step.
   final String reachLabel;
 
+  Future<void> _decline(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    await flow.decline();
+    await navigator.maybePop();
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: flow,
-    builder: (context, _) => switch (flow.step) {
-      PairingStep.profile => _profileStep(context),
-      PairingStep.code => _codeStep(context),
-      PairingStep.compare => _compareStep(context),
-      PairingStep.added => _addedStep(context),
-    },
+    builder: (context, _) => Actions(
+      actions: {
+        MakePairingCodeIntent: IntentAction<MakePairingCodeIntent>(
+          (_, _) => unawaited(flow.createCode()),
+          enabled: (_) => !flow.busy,
+        ),
+        CopyPairingLinkIntent: IntentAction<CopyPairingLinkIntent>(
+          (_, _) => unawaited(onCopy!(flow.offer!.qrPayload)),
+          enabled: (_) => onCopy != null && flow.offer != null,
+        ),
+        NewPairingCodeIntent: IntentAction<NewPairingCodeIntent>(
+          (_, _) => unawaited(flow.newCode()),
+        ),
+        PairingMismatchIntent: IntentAction<PairingMismatchIntent>(
+          (_, context) => unawaited(_decline(context)),
+        ),
+        PairingMatchIntent: IntentAction<PairingMatchIntent>(
+          (_, _) => unawaited(flow.approve()),
+          enabled: (_) => !flow.busy && flow.canApprove,
+        ),
+      },
+      child: switch (flow.step) {
+        PairingStep.profile => _profileStep(context),
+        PairingStep.code => _codeStep(context),
+        PairingStep.compare => _compareStep(context),
+        PairingStep.added => _addedStep(context),
+      },
+    ),
   );
 
   Widget _profileStep(BuildContext context) {
@@ -345,16 +374,17 @@ class PairDialog extends StatelessWidget {
         ],
       ],
       footer: dialogFooter([
-        ActionButton(
+        SecondaryButton(
           key: const ValueKey('pair-cancel'),
           label: 'Cancel',
-          onTap: () => Navigator.of(context).maybePop(),
+          size: actionSize(context),
+          intent: const DismissIntent(),
         ),
-        ActionButton(
+        PrimaryButton(
           key: const ValueKey('pair-continue'),
           label: 'Make a code',
-          kind: ActionKind.primary,
-          onTap: flow.busy ? () {} : () => unawaited(flow.createCode()),
+          size: actionSize(context),
+          intent: const MakePairingCodeIntent(),
         ),
       ]),
     );
@@ -464,11 +494,12 @@ class PairDialog extends StatelessWidget {
           const Gap(Space.md),
           Align(
             alignment: Alignment.centerLeft,
-            child: ActionButton(
+            child: SecondaryButton(
               key: const ValueKey('pair-copy-link'),
               label: 'Copy pairing link',
-              glyph: Ico.copy,
-              onTap: () => unawaited(onCopy!(offer.qrPayload)),
+              size: actionSize(context),
+              icon: Ico.copy,
+              intent: const CopyPairingLinkIntent(),
             ),
           ),
         ],
@@ -493,16 +524,18 @@ class PairDialog extends StatelessWidget {
                 ],
               ),
         [
-          ActionButton(
+          SecondaryButton(
             key: const ValueKey('pair-new-code'),
             label: 'New code',
-            glyph: Ico.refresh,
-            onTap: () => unawaited(flow.newCode()),
+            size: actionSize(context),
+            icon: Ico.refresh,
+            intent: const NewPairingCodeIntent(),
           ),
-          ActionButton(
+          SecondaryButton(
             key: const ValueKey('pair-cancel'),
             label: 'Cancel',
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const DismissIntent(),
           ),
         ],
       ),
@@ -564,25 +597,17 @@ class PairDialog extends StatelessWidget {
         ],
       ],
       footer: dialogFooter([
-        ActionButton(
+        SecondaryButton(
           key: const ValueKey('pair-mismatch'),
           label: "They don't match",
-          onTap: () async {
-            final navigator = Navigator.of(context);
-            await flow.decline();
-            await navigator.maybePop();
-          },
+          size: actionSize(context),
+          intent: const PairingMismatchIntent(),
         ),
-        Opacity(
-          opacity: flow.canApprove ? 1 : Alpha.muted,
-          child: ActionButton(
-            key: const ValueKey('pair-match'),
-            label: 'They match',
-            kind: ActionKind.primary,
-            onTap: flow.busy || !flow.canApprove
-                ? () {}
-                : () => unawaited(flow.approve()),
-          ),
+        PrimaryButton(
+          key: const ValueKey('pair-match'),
+          label: 'They match',
+          size: actionSize(context),
+          intent: const PairingMatchIntent(),
         ),
       ]),
     );
@@ -614,11 +639,11 @@ class PairDialog extends StatelessWidget {
         ),
       ],
       footer: dialogFooter([
-        ActionButton(
+        PrimaryButton(
           key: const ValueKey('pair-done'),
           label: 'Done',
-          kind: ActionKind.primary,
-          onTap: () => Navigator.of(context).maybePop(),
+          size: actionSize(context),
+          intent: const DismissIntent(),
         ),
       ]),
     );
