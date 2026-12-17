@@ -11,8 +11,8 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
-import 'action_widgets.dart' show ActionButton, ActionKind;
 import 'mcp_servers.dart';
+import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
@@ -286,6 +286,16 @@ class _McpServerDialogState extends State<McpServerDialog> {
           (_, _) => unawaited(_remove()),
           enabled: (_) => !_busy,
         ),
+        SaveMcpServerIntent: IntentAction<SaveMcpServerIntent>(
+          (_, _) => unawaited(_save()),
+          enabled: (_) => !_busy,
+        ),
+        AddMcpEnvEntryIntent: IntentAction<AddMcpEnvEntryIntent>(
+          (_, _) => setState(() => _form.env.add(McpEntry())),
+        ),
+        AddMcpHeaderEntryIntent: IntentAction<AddMcpHeaderEntryIntent>(
+          (_, _) => setState(() => _form.headers.add(McpEntry())),
+        ),
         SetEntrySourceIntent: IntentAction<SetEntrySourceIntent>(
           (i, _) => setState(() => _changeSource(i.entry, i.source)),
         ),
@@ -440,19 +450,20 @@ class _McpServerDialogState extends State<McpServerDialog> {
       icon: Ico.trash,
       intent: const RemoveMcpServerIntent(),
     );
-    final save = ActionButton(
+    final save = PrimaryButton(
       key: const ValueKey('srv-save'),
       label: _editing ? 'Done' : 'Add server',
-      kind: ActionKind.primary,
-      onTap: _busy ? () {} : _save,
+      size: actionSize(context),
+      intent: const SaveMcpServerIntent(),
     );
     if (_editing) {
       return Row(children: [remove, const Spacer(), save]);
     }
-    final cancel = ActionButton(
+    final cancel = SecondaryButton(
       key: const ValueKey('srv-cancel'),
       label: 'Cancel',
-      onTap: () => Navigator.of(context).maybePop(),
+      size: actionSize(context),
+      intent: const DismissIntent(),
     );
     return compact
         ? Column(
@@ -532,12 +543,12 @@ class _McpServerDialogState extends State<McpServerDialog> {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: ActionButton(
+              child: TextBtn(
+                'Add variable',
                 key: const ValueKey('env-add'),
-                label: 'Add variable',
-                kind: ActionKind.quiet,
-                glyph: Ico.plus,
-                onTap: () => setState(() => _form.env.add(McpEntry())),
+                intent: const AddMcpEnvEntryIntent(),
+                size: actionSize(context),
+                icon: Ico.plus,
               ),
             ),
           ],
@@ -637,12 +648,12 @@ class _McpServerDialogState extends State<McpServerDialog> {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: ActionButton(
+              child: TextBtn(
+                'Add header',
                 key: const ValueKey('hdr-add'),
-                label: 'Add header',
-                kind: ActionKind.quiet,
-                glyph: Ico.plus,
-                onTap: () => setState(() => _form.headers.add(McpEntry())),
+                intent: const AddMcpHeaderEntryIntent(),
+                size: actionSize(context),
+                icon: Ico.plus,
               ),
             ),
           ],

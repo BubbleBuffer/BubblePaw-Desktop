@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
-import 'action_widgets.dart' show ActionButton, ActionKind;
+import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'toolsets.dart';
@@ -343,6 +343,13 @@ class _ToolsPageState extends State<ToolsPage> {
           (intent, _) => unawaited(_deleteToolset(intent.toolset)),
           enabled: (intent) => _config.main != intent.toolset,
         ),
+        CloseToolsetEditorIntent: IntentAction<CloseToolsetEditorIntent>(
+          (_, _) => unawaited(_closeEditor()),
+        ),
+        NewToolsetIntent: IntentAction<NewToolsetIntent>(
+          (_, _) => unawaited(_newToolset()),
+          enabled: (_) => !_busy,
+        ),
       },
       child: _page(editing, compact, body),
     );
@@ -360,12 +367,12 @@ class _ToolsPageState extends State<ToolsPage> {
             padding: const EdgeInsets.only(bottom: Space.lg, top: Space.lg),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: ActionButton(
+              child: TextBtn(
+                'Tools',
                 key: const ValueKey('toolset-back'),
-                label: 'Tools',
-                kind: ActionKind.quiet,
-                glyph: Ico.chevronLeft,
-                onTap: _closeEditor,
+                intent: const CloseToolsetEditorIntent(),
+                size: actionSize(context),
+                icon: Ico.chevronLeft,
               ),
             ),
           ),
@@ -408,11 +415,12 @@ class _ToolsPageState extends State<ToolsPage> {
       children: [
         _HeadingWithAction(
           title: 'Toolsets',
-          action: ActionButton(
+          action: SecondaryButton(
             key: const ValueKey('new-toolset'),
             label: 'New toolset',
-            glyph: Ico.plus,
-            onTap: _busy ? () {} : _newToolset,
+            intent: const NewToolsetIntent(),
+            size: actionSize(context),
+            icon: Ico.plus,
           ),
         ),
         if (widget.onBack != null && !context.touch)
