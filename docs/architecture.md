@@ -59,7 +59,7 @@ they grow with the system text size (clamped to double in `BubblePawApp`).
 `BubblePawApp(density:)` sets bb-ui's `Density`: pointer on the desktop (the default), touch on the
 phone (`main_phone.dart` passes `Density.forPlatform(defaultTargetPlatform)`). Density sets control
 heights, icon sizes and the type ramp. Layout follows each pane's size class (`sizeClassOf(context)`
-under the kit's `SizeClassBuilder`), never the density.
+under the kit's `AdaptiveLayout`), never the density.
 
 ## State
 
@@ -251,7 +251,7 @@ cause (a locked store, a bad config).
   with the kit's `DiffView` and a Close button. The kit's workspace panes are not
   used.
 
-Layout follows the kit's size classes (`SizeClassBuilder`, measured on the widget's
+Layout follows the kit's size classes (`AdaptiveLayout`, measured on the widget's
 own width); the app adds no breakpoints. The theme follows the platform's light or
 dark setting, and the form factor is always desktop.
 

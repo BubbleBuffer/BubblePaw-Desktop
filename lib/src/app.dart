@@ -33,7 +33,6 @@ import 'screens/host_open_notice.dart';
 import 'screens/needs_setup_notice.dart';
 import 'screens/notice.dart';
 import 'screens/phone_home.dart';
-import 'screens/phone_insets.dart';
 import 'screens/saved_notice.dart';
 import 'screens/screen_intents.dart';
 import 'screens/tray_notice.dart';
@@ -287,7 +286,7 @@ class _AppShellState extends State<AppShell> {
     // Each bar takes the colour of the surface next to it.
     return ValueListenableBuilder<Color?>(
       valueListenable: _bars,
-      builder: (context, color, _) => PhoneInsets(
+      builder: (context, color, _) => SystemInsets(
         color: controller.settingsOpen || controller.backend == null
             ? theme.canvas
             : color ?? theme.rail,

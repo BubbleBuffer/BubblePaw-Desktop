@@ -2,12 +2,16 @@
 // 375x812 against fake host links, a scripted backend per host and a fake
 // device key.
 
+import 'package:agent_kit_core/fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
 import 'package:bubblepaw_desktop/src/remote/link_scanner.dart';
+import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
+    show RemoteBackend;
+import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -320,6 +324,64 @@ void main() {
       await _tap(tester, 'rail-settings');
       final back = find.byKey(const ValueKey('settings-back'));
       expect(tester.getTopLeft(back).dy, greaterThanOrEqualTo(48));
+    });
+  });
+
+  group('Phone, keyboard', () {
+    // A short screen with the keyboard up leaves the chat little room. The
+    // composer must stay above the keyboard and below the status bar, with the
+    // question card scrolling in what is left (the app no longer holds the
+    // keyboard back to keep 480 dp for the chat).
+    testWidgets('the composer stays in view on a 640 dp screen', (
+      tester,
+    ) async {
+      const size = Size(412, 640);
+      const keyboard = 300.0;
+      final controller = Played(hostLinks: FakeHostLinks(hosts: [_maya]))
+          .controller(
+            localHost: false,
+            phoneAccess: (_) => FakeRemoteAccess(),
+            remoteStarter: (links, id) async {
+              final fixture = RemoteFixture();
+              final backend = await playedScript(
+                scripts: [mixedQuestionScript()],
+                capabilities: stdioCapabilities,
+              );
+              return StartedBackend(
+                RemoteBackend(backend, fixture.rows, rawRequest: fixture.raw),
+                () async {},
+                now: backend.clock.now(),
+                attached: true,
+                remoteRows: fixture.rows,
+              );
+            },
+          );
+      addTearDown(controller.close);
+      await pumpApp(
+        tester,
+        controller,
+        size: size,
+        density: Density.touch,
+        bars: const FakeViewPadding(top: 48, bottom: 24),
+      );
+      for (var i = 0; i < 4; i++) {
+        await settle(tester);
+      }
+      final row = find.byWidgetPredicate((w) {
+        final key = w.key;
+        return key is ValueKey<String> &&
+            (key.value.startsWith('needs-row-') ||
+                key.value.startsWith('rail-row-'));
+      });
+      await tester.tap(row.first);
+      await settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.resetViewInsets);
+      await settle(tester);
+      final box = tester.getRect(find.byType(EditableText).last);
+      expect(box.height, greaterThan(0));
+      expect(box.top, greaterThanOrEqualTo(48));
+      expect(box.bottom, lessThanOrEqualTo(size.height - keyboard));
     });
   });
 
