@@ -220,3 +220,127 @@ class MakeDefaultModelIntent extends ValueIntent {
 class RemoveProviderKeyIntent extends Intent {
   const RemoveProviderKeyIntent();
 }
+
+// Buttons of the remote access, trust, about and general pages.
+
+/// "Try again" after the remote access settings failed to load.
+class RetryRemoteLoadIntent extends Intent {
+  const RetryRemoteLoadIntent();
+}
+
+/// "Manage key" opens the device key page.
+class ManageDeviceKeyIntent extends Intent {
+  const ManageDeviceKeyIntent();
+}
+
+/// "Copy" beside the device ID on the Remote access page.
+class CopyRemoteDeviceIdIntent extends ValueIntent {
+  const CopyRemoteDeviceIdIntent(this.id);
+  final String id;
+  @override
+  List<Object?> get props => [id];
+}
+
+/// Shows or hides the whole fingerprint on a phone.
+class ToggleFingerprintIntent extends Intent {
+  const ToggleFingerprintIntent();
+}
+
+/// "Cancel" while waiting for the Cloudflare sign-in in the browser.
+class CancelCloudflareSignInIntent extends Intent {
+  const CancelCloudflareSignInIntent();
+}
+
+/// "Sign out" of Cloudflare.
+class SignOutCloudflareIntent extends Intent {
+  const SignOutCloudflareIntent();
+}
+
+/// "Save token" in the Cloudflare API token form.
+class SaveCloudflareTokenIntent extends Intent {
+  const SaveCloudflareTokenIntent();
+}
+
+/// "Cancel" in the Cloudflare API token form.
+class CancelCloudflareTokenIntent extends Intent {
+  const CancelCloudflareTokenIntent();
+}
+
+/// "Sign in with Cloudflare".
+class SignInCloudflareIntent extends Intent {
+  const SignInCloudflareIntent();
+}
+
+/// "Use an API token".
+class UseCloudflareTokenIntent extends Intent {
+  const UseCloudflareTokenIntent();
+}
+
+/// "Start again" under a share that is not running.
+class StartSharingAgainIntent extends Intent {
+  const StartSharingAgainIntent();
+}
+
+/// "Copy" beside the public address.
+class CopyPublicAddressIntent extends ValueIntent {
+  const CopyPublicAddressIntent(this.address);
+  final String address;
+  @override
+  List<Object?> get props => [address];
+}
+
+/// "Download cloudflared".
+class InstallCloudflaredIntent extends Intent {
+  const InstallCloudflaredIntent();
+}
+
+/// "Update" the managed cloudflared.
+class UpdateCloudflaredIntent extends Intent {
+  const UpdateCloudflaredIntent();
+}
+
+/// "Choose file…" or "Choose another file…".
+class ChooseCloudflaredIntent extends Intent {
+  const ChooseCloudflaredIntent();
+}
+
+/// "Use managed copy" for cloudflared.
+class UseManagedCloudflaredIntent extends Intent {
+  const UseManagedCloudflaredIntent();
+}
+
+/// "Pair a device".
+class PairDeviceIntent extends Intent {
+  const PairDeviceIntent();
+}
+
+/// "Revoke" a paired device.
+class RevokeDeviceIntent extends ValueIntent {
+  const RevokeDeviceIntent(this.id);
+  final String id;
+  @override
+  List<Object?> get props => [id];
+}
+
+/// "Try again" after the trusted workspaces failed to load.
+class RetryTrustListIntent extends Intent {
+  const RetryTrustListIntent();
+}
+
+/// "Revoke" a trusted workspace.
+class RevokeTrustIntent extends ValueIntent {
+  const RevokeTrustIntent(this.path);
+  final String path;
+  @override
+  List<Object?> get props => [path];
+}
+
+/// "Review update" on the About page.
+class ReviewUpdateIntent extends Intent {
+  const ReviewUpdateIntent();
+}
+
+/// "Check for updates" on the About page.
+class CheckForUpdatesIntent extends Intent {
+  const CheckForUpdatesIntent();
+}

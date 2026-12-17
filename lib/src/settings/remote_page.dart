@@ -128,6 +128,94 @@ class _RemotePageState extends State<RemotePage> {
   String get _reachLabel =>
       _r?.mode == ShareMode.relay ? 'Relay' : 'Cloudflare Tunnel';
 
+  Map<Type, Action<Intent>> _actions(RemoteController r) => {
+    RetryRemoteLoadIntent: IntentAction<RetryRemoteLoadIntent>(
+      (_, _) => unawaited(r.load()),
+    ),
+    ManageDeviceKeyIntent: IntentAction<ManageDeviceKeyIntent>(
+      (_, _) => setState(() => _key = true),
+    ),
+    CopyRemoteDeviceIdIntent: IntentAction<CopyRemoteDeviceIdIntent>(
+      (intent, _) => unawaited(widget.services.copy(intent.id)),
+    ),
+    ToggleFingerprintIntent: IntentAction<ToggleFingerprintIntent>(
+      (_, _) => setState(() => _fingerprintOpen = !_fingerprintOpen),
+    ),
+    SetSharingIntent: IntentAction<SetSharingIntent>(
+      (intent, _) => unawaited(r.setEnabled(intent.on)),
+      enabled: (_) => !r.busy,
+    ),
+    SetShareAtStartIntent: IntentAction<SetShareAtStartIntent>(
+      (intent, _) => unawaited(r.setShareAtStart(intent.on)),
+      enabled: (_) => r.mode != ShareMode.quick,
+    ),
+    CancelCloudflareSignInIntent: IntentAction<CancelCloudflareSignInIntent>(
+      (_, _) => unawaited(r.cancelSignIn()),
+    ),
+    SignOutCloudflareIntent: IntentAction<SignOutCloudflareIntent>(
+      (_, _) => unawaited(r.signOut()),
+    ),
+    SaveCloudflareTokenIntent: IntentAction<SaveCloudflareTokenIntent>(
+      (_, _) => unawaited(_saveToken(r)),
+      enabled: (_) => _token.text.trim().isNotEmpty && !r.tokenBusy,
+    ),
+    CancelCloudflareTokenIntent: IntentAction<CancelCloudflareTokenIntent>((
+      _,
+      _,
+    ) {
+      _token.clear();
+      r.openToken(false);
+    }),
+    SignInCloudflareIntent: IntentAction<SignInCloudflareIntent>(
+      (_, _) => unawaited(r.signInWithBrowser(widget.services.open)),
+    ),
+    UseCloudflareTokenIntent: IntentAction<UseCloudflareTokenIntent>(
+      (_, _) => r.openToken(true),
+    ),
+    StartSharingAgainIntent: IntentAction<StartSharingAgainIntent>(
+      (_, _) => unawaited(r.startAgain()),
+    ),
+    CopyPublicAddressIntent: IntentAction<CopyPublicAddressIntent>(
+      (intent, _) => unawaited(widget.services.copy(intent.address)),
+    ),
+    InstallCloudflaredIntent: IntentAction<InstallCloudflaredIntent>(
+      (_, _) => unawaited(r.installCloudflared()),
+      enabled: (_) => !r.installing,
+    ),
+    UpdateCloudflaredIntent: IntentAction<UpdateCloudflaredIntent>(
+      (_, _) => unawaited(r.updateCloudflared()),
+      enabled: (_) {
+        final info = r.cloudflared;
+        return info != null && info.updateAvailable && !r.updating;
+      },
+    ),
+    ChooseCloudflaredIntent: IntentAction<ChooseCloudflaredIntent>(
+      (_, _) => unawaited(_choose(r)),
+      enabled: (_) => !r.choosing,
+    ),
+    UseManagedCloudflaredIntent: IntentAction<UseManagedCloudflaredIntent>(
+      (_, _) => unawaited(r.chooseCloudflared(null)),
+      enabled: (_) => !r.choosing,
+    ),
+    PairDeviceIntent: IntentAction<PairDeviceIntent>(
+      (_, context) => unawaited(
+        showPairDialog(
+          context,
+          remote: r,
+          reachLabel: _reachLabel,
+          onCopy: widget.services.copy,
+        ),
+      ),
+      enabled: (_) => r.wantOn,
+    ),
+    RevokeDeviceIntent: IntentAction<RevokeDeviceIntent>(
+      (intent, context) => unawaited(_revoke(r, intent.id, context)),
+    ),
+  };
+
+  Widget _withActions(RemoteController r, Widget child) =>
+      Actions(actions: _actions(r), child: child);
+
   @override
   Widget build(BuildContext context) {
     final r = _r;
@@ -150,19 +238,23 @@ class _RemotePageState extends State<RemotePage> {
       );
     }
     if (r.loadError != null) {
-      return _frame([
-        NoticeBox(
-          key: const ValueKey('remote-load-error'),
-          tone: NoticeTone.danger,
-          trailing: ActionButton(
-            key: const ValueKey('remote-retry'),
-            label: 'Try again',
-            glyph: Ico.refresh,
-            onTap: () => unawaited(r.load()),
+      return _withActions(
+        r,
+        _frame([
+          NoticeBox(
+            key: const ValueKey('remote-load-error'),
+            tone: NoticeTone.danger,
+            trailing: SecondaryButton(
+              key: const ValueKey('remote-retry'),
+              label: 'Try again',
+              intent: const RetryRemoteLoadIntent(),
+              size: actionSize(context),
+              icon: Ico.refresh,
+            ),
+            child: const Text('Could not load the remote access settings.'),
           ),
-          child: const Text('Could not load the remote access settings.'),
-        ),
-      ]);
+        ]),
+      );
     }
     if (!r.loaded) {
       return _frame([
@@ -183,40 +275,43 @@ class _RemotePageState extends State<RemotePage> {
         ),
       ]);
     }
-    return _frame([
-      if (r.error != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.lg),
-          child: NoticeBox(
-            key: const ValueKey('remote-error'),
-            tone: NoticeTone.danger,
-            child: Text(r.error!),
-          ),
-        ),
-      _deviceSection(r),
-      if (widget.hosts != null && !widget.phone)
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.xl),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SegmentedChoice<bool>(
-              idPrefix: 'remote-tab',
-              options: const [false, true],
-              value: _hostsTab,
-              labelOf: (hosts) =>
-                  hosts ? 'Hosts you can open' : 'Share this host',
-              onChanged: (hosts) => setState(() => _hostsTab = hosts),
+    return _withActions(
+      r,
+      _frame([
+        if (r.error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.lg),
+            child: NoticeBox(
+              key: const ValueKey('remote-error'),
+              tone: NoticeTone.danger,
+              child: Text(r.error!),
             ),
           ),
-        ),
-      if ((_hostsTab || widget.phone) && widget.hosts != null)
-        _hostsSection()
-      else ...[
-        _sharingSection(r),
-        _reachSection(r),
-        _pairedSection(r),
-      ],
-    ]);
+        _deviceSection(r),
+        if (widget.hosts != null && !widget.phone)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.xl),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentedChoice<bool>(
+                idPrefix: 'remote-tab',
+                options: const [false, true],
+                value: _hostsTab,
+                labelOf: (hosts) =>
+                    hosts ? 'Hosts you can open' : 'Share this host',
+                onChanged: (hosts) => setState(() => _hostsTab = hosts),
+              ),
+            ),
+          ),
+        if ((_hostsTab || widget.phone) && widget.hosts != null)
+          _hostsSection()
+        else ...[
+          _sharingSection(r),
+          _reachSection(r),
+          _pairedSection(r),
+        ],
+      ]),
+    );
   }
 
   Widget _hostsSection() => HostsSection(
@@ -238,12 +333,13 @@ class _RemotePageState extends State<RemotePage> {
     final key = r.key;
     return _Section(
       title: 'This device',
-      action: ActionButton(
+      action: SecondaryButton(
         key: const ValueKey('remote-manage-key'),
         // The dots say a dialog follows; on a phone they read as cut-off text.
         label: widget.phone ? 'Manage key' : 'Manage key…',
-        glyph: Ico.keyRound,
-        onTap: () => setState(() => _key = true),
+        intent: const ManageDeviceKeyIntent(),
+        size: actionSize(context),
+        icon: Ico.keyRound,
       ),
       child: GroupCard(
         children: [
@@ -266,12 +362,12 @@ class _RemotePageState extends State<RemotePage> {
             'Device ID',
             key?.id ?? '',
             valueKey: const ValueKey('remote-device-id'),
-            trailing: ActionButton(
+            trailing: TextBtn(
+              'Copy',
               key: const ValueKey('remote-copy-id'),
-              label: 'Copy',
-              kind: ActionKind.quiet,
-              glyph: Ico.copy,
-              onTap: () => unawaited(widget.services.copy(key?.id ?? '')),
+              intent: CopyRemoteDeviceIdIntent(key?.id ?? ''),
+              size: actionSize(context),
+              icon: Ico.copy,
             ),
           ),
           if (widget.phone)
@@ -283,12 +379,11 @@ class _RemotePageState extends State<RemotePage> {
                   ? key?.fingerprint ?? ''
                   : shortFingerprint(key?.fingerprint ?? ''),
               valueKey: const ValueKey('remote-fingerprint'),
-              trailing: ActionButton(
+              trailing: TextBtn(
+                _fingerprintOpen ? 'Hide' : 'Show',
                 key: const ValueKey('remote-fingerprint-toggle'),
-                label: _fingerprintOpen ? 'Hide' : 'Show',
-                kind: ActionKind.quiet,
-                onTap: () =>
-                    setState(() => _fingerprintOpen = !_fingerprintOpen),
+                intent: const ToggleFingerprintIntent(),
+                size: actionSize(context),
               ),
             )
           else
@@ -305,34 +400,34 @@ class _RemotePageState extends State<RemotePage> {
   // Share this host.
   Widget _sharingSection(RemoteController r) {
     final on = r.wantOn;
-    return _SharingActions(
-      remote: r,
-      child: _Section(
-        title: 'Sharing',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SwitchRow(
-              id: 'share',
-              label: 'Share this host',
-              description: on
-                  ? 'Paired devices can open chats on this computer while '
-                        'BubblePaw is running.'
-                  : 'Nobody can reach this computer. Paired devices stay paired.',
+    return _Section(
+      title: 'Sharing',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsRow(
+            label: 'Share this host',
+            description: on
+                ? 'Paired devices can open chats on this computer while '
+                      'BubblePaw is running.'
+                : 'Nobody can reach this computer. Paired devices stay paired.',
+            trailing: Toggle(
+              key: const ValueKey('toggle-share'),
               value: on,
-              enabled: !r.busy,
               intent: SetSharingIntent.new,
+              label: on ? 'On' : 'Off',
+              semanticLabel: 'Share this host',
             ),
-            if (r.sharedElsewhere) ...[
-              const Gap(Space.sm),
-              NoticeBox(
-                key: const ValueKey('remote-other'),
-                tone: NoticeTone.info,
-                child: Text(_otherText(r.other!)),
-              ),
-            ],
+          ),
+          if (r.sharedElsewhere) ...[
+            const Gap(Space.sm),
+            NoticeBox(
+              key: const ValueKey('remote-other'),
+              tone: NoticeTone.info,
+              child: Text(_otherText(r.other!)),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -351,100 +446,96 @@ class _RemotePageState extends State<RemotePage> {
     final theme = context.bb;
     final mode = r.mode;
     final quick = mode == ShareMode.quick;
-    return _SharingActions(
-      remote: r,
-      child: _Section(
-        title: 'How devices reach this computer',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ChoiceCard(
-              key: const ValueKey('reach-quick'),
-              title: 'Cloudflare Tunnel, temporary address',
-              description:
-                  'No account. The address changes each time the host starts, '
-                  'so paired devices need a new code after a restart.',
-              selected: quick,
-              onTap: () => unawaited(r.setMode(ShareMode.quick)),
-            ),
-            ChoiceCard(
-              key: const ValueKey('reach-domain'),
-              title: 'Cloudflare Tunnel, your domain',
-              description:
-                  'A stable address such as bubblepaw-desk.example.com. Needs a '
-                  'Cloudflare account with a domain.',
-              selected: mode == ShareMode.domain,
-              onTap: () => unawaited(r.setMode(ShareMode.domain)),
-            ),
-            if (mode == ShareMode.domain) _domainPanel(r),
-            ChoiceCard(
-              key: const ValueKey('reach-relay'),
-              title: 'Relay server',
-              description: 'Devices meet through a relay server you run.',
-              selected: mode == ShareMode.relay,
-              onTap: () => unawaited(r.setMode(ShareMode.relay)),
-            ),
-            if (mode == ShareMode.relay)
-              _SubPanel(
-                child: LabeledField(
+    return _Section(
+      title: 'How devices reach this computer',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChoiceCard(
+            key: const ValueKey('reach-quick'),
+            title: 'Cloudflare Tunnel, temporary address',
+            description:
+                'No account. The address changes each time the host starts, '
+                'so paired devices need a new code after a restart.',
+            selected: quick,
+            onTap: () => unawaited(r.setMode(ShareMode.quick)),
+          ),
+          ChoiceCard(
+            key: const ValueKey('reach-domain'),
+            title: 'Cloudflare Tunnel, your domain',
+            description:
+                'A stable address such as bubblepaw-desk.example.com. Needs a '
+                'Cloudflare account with a domain.',
+            selected: mode == ShareMode.domain,
+            onTap: () => unawaited(r.setMode(ShareMode.domain)),
+          ),
+          if (mode == ShareMode.domain) _domainPanel(r),
+          ChoiceCard(
+            key: const ValueKey('reach-relay'),
+            title: 'Relay server',
+            description: 'Devices meet through a relay server you run.',
+            selected: mode == ShareMode.relay,
+            onTap: () => unawaited(r.setMode(ShareMode.relay)),
+          ),
+          if (mode == ShareMode.relay)
+            _SubPanel(
+              child: LabeledField(
+                label: 'Relay address',
+                bottom: 0,
+                child: TextBox(
+                  controller: _relay,
+                  fieldKey: const ValueKey('remote-relay'),
                   label: 'Relay address',
-                  bottom: 0,
-                  child: TextBox(
-                    controller: _relay,
-                    fieldKey: const ValueKey('remote-relay'),
-                    label: 'Relay address',
-                    mono: true,
-                    onSubmitted: (v) => unawaited(r.setRelay(v)),
-                    onBlur: (v) => unawaited(r.setRelay(v)),
-                  ),
+                  mono: true,
+                  onSubmitted: (v) => unawaited(r.setRelay(v)),
+                  onBlur: (v) => unawaited(r.setRelay(v)),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.only(top: Space.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon20(
-                    Ico.shieldCheck,
-                    size: IconSize.sm,
-                    color: theme.muted,
-                  ),
-                  const Gap(Space.sm),
-                  Expanded(
-                    child: Text(
-                      mode == ShareMode.relay
-                          ? 'Traffic is end-to-end encrypted between paired '
-                                'devices. The relay sees only encrypted data.'
-                          : 'Traffic is end-to-end encrypted between paired '
-                                'devices. Cloudflare sees only encrypted data.',
-                      key: const ValueKey('remote-consequence'),
-                      style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        weight: Weight.regular,
-                      ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon20(Ico.shieldCheck, size: IconSize.sm, color: theme.muted),
+                const Gap(Space.sm),
+                Expanded(
+                  child: Text(
+                    mode == ShareMode.relay
+                        ? 'Traffic is end-to-end encrypted between paired '
+                              'devices. The relay sees only encrypted data.'
+                        : 'Traffic is end-to-end encrypted between paired '
+                              'devices. Cloudflare sees only encrypted data.',
+                    key: const ValueKey('remote-consequence'),
+                    style: ts(
+                      theme.typeScale.uiSmall,
+                      theme.muted,
+                      weight: Weight.regular,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const Gap(Space.md),
-            SwitchRow(
-              id: 'share-at-start',
-              label: 'Share automatically when the host starts',
-              description: quick
-                  ? 'Needs a relay server or your own domain. A temporary '
-                        'address changes on every start.'
-                  : 'The host starts sharing as soon as it runs, for example at '
-                        'login.',
+          ),
+          const Gap(Space.md),
+          SettingsRow(
+            label: 'Share automatically when the host starts',
+            description: quick
+                ? 'Needs a relay server or your own domain. A temporary '
+                      'address changes on every start.'
+                : 'The host starts sharing as soon as it runs, for example at '
+                      'login.',
+            trailing: Toggle(
+              key: const ValueKey('toggle-share-at-start'),
               value: !quick && r.shareAtStart(),
-              enabled: !quick,
               intent: SetShareAtStartIntent.new,
+              label: !quick && r.shareAtStart() ? 'On' : 'Off',
+              semanticLabel: 'Share automatically when the host starts',
             ),
-            const Gap(Space.md),
-            _status(r),
-          ],
-        ),
+          ),
+          const Gap(Space.md),
+          _status(r),
+        ],
       ),
     );
   }
@@ -470,11 +561,11 @@ class _RemotePageState extends State<RemotePage> {
                 ),
               ),
             ),
-            ActionButton(
+            TextBtn(
+              'Cancel',
               key: const ValueKey('cf-cancel'),
-              label: 'Cancel',
-              kind: ActionKind.quiet,
-              onTap: () => unawaited(r.cancelSignIn()),
+              intent: const CancelCloudflareSignInIntent(),
+              size: actionSize(context),
             ),
           ],
         ),
@@ -498,11 +589,12 @@ class _RemotePageState extends State<RemotePage> {
                   ),
                 ),
                 if (r.canSignOut)
-                  ActionButton(
+                  SecondaryButton(
                     key: const ValueKey('cf-sign-out'),
                     label: 'Sign out',
-                    glyph: Ico.logOut,
-                    onTap: () => unawaited(r.signOut()),
+                    intent: const SignOutCloudflareIntent(),
+                    size: actionSize(context),
+                    icon: Ico.logOut,
                   ),
               ],
             ),
@@ -547,7 +639,6 @@ class _RemotePageState extends State<RemotePage> {
       );
     }
     if (r.tokenOpen) {
-      final ready = _token.text.trim().isNotEmpty && !r.tokenBusy;
       return _SubPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -565,28 +656,18 @@ class _RemotePageState extends State<RemotePage> {
             ),
             Row(
               children: [
-                Opacity(
-                  opacity: ready ? 1 : Alpha.muted,
-                  child: ActionButton(
-                    key: const ValueKey('cf-token-save'),
-                    label: 'Save token',
-                    kind: ActionKind.primary,
-                    onTap: ready
-                        ? () async {
-                            await r.saveToken(_token.text);
-                            if (!r.tokenOpen) _token.clear();
-                          }
-                        : () {},
-                  ),
+                PrimaryButton(
+                  key: const ValueKey('cf-token-save'),
+                  label: 'Save token',
+                  intent: const SaveCloudflareTokenIntent(),
+                  size: actionSize(context),
                 ),
                 const Gap(Space.sm),
-                ActionButton(
+                SecondaryButton(
                   key: const ValueKey('cf-token-cancel'),
                   label: 'Cancel',
-                  onTap: () {
-                    _token.clear();
-                    r.openToken(false);
-                  },
+                  intent: const CancelCloudflareTokenIntent(),
+                  size: actionSize(context),
                 ),
               ],
             ),
@@ -613,19 +694,19 @@ class _RemotePageState extends State<RemotePage> {
             spacing: Space.sm,
             runSpacing: Space.sm,
             children: [
-              ActionButton(
+              PrimaryButton(
                 key: const ValueKey('cf-sign-in'),
                 label: 'Sign in with Cloudflare',
-                kind: ActionKind.primary,
-                glyph: Ico.cloud,
-                onTap: () =>
-                    unawaited(r.signInWithBrowser(widget.services.open)),
+                intent: const SignInCloudflareIntent(),
+                size: actionSize(context),
+                icon: Ico.cloud,
               ),
-              ActionButton(
+              SecondaryButton(
                 key: const ValueKey('cf-use-token'),
                 label: 'Use an API token',
-                glyph: Ico.keyRound,
-                onTap: () => r.openToken(true),
+                intent: const UseCloudflareTokenIntent(),
+                size: actionSize(context),
+                icon: Ico.keyRound,
               ),
             ],
           ),
@@ -654,11 +735,11 @@ class _RemotePageState extends State<RemotePage> {
     final theme = context.bb;
     final relay = r.mode == ShareMode.relay;
     final state = r.share;
-    final (String label, PillTone tone) = switch (state.status) {
-      ShareStatus.online => ('Connected', PillTone.good),
-      ShareStatus.connecting => ('Starting', PillTone.attention),
-      ShareStatus.offline => ('Stopped', PillTone.bad),
-      ShareStatus.off => ('Stopped', PillTone.bad),
+    final (String label, StatusKind kind) = switch (state.status) {
+      ShareStatus.online => ('Connected', StatusKind.positive),
+      ShareStatus.connecting => ('Starting', StatusKind.attention),
+      ShareStatus.offline => ('Stopped', StatusKind.danger),
+      ShareStatus.off => ('Stopped', StatusKind.danger),
     };
     final why = !r.wantOn && state.status == ShareStatus.off
         ? 'Sharing is off.'
@@ -708,10 +789,10 @@ class _RemotePageState extends State<RemotePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    StatePill(
+                    StatusPill(
                       label,
                       key: const ValueKey('remote-pill'),
-                      tone: tone,
+                      kind: kind,
                     ),
                     if (why.isNotEmpty)
                       Padding(
@@ -731,11 +812,12 @@ class _RemotePageState extends State<RemotePage> {
               ),
               if (canRetry) ...[
                 const Gap(Space.sm),
-                ActionButton(
+                SecondaryButton(
                   key: const ValueKey('remote-start-again'),
                   label: 'Start again',
-                  glyph: Ico.refresh,
-                  onTap: () => unawaited(r.startAgain()),
+                  intent: const StartSharingAgainIntent(),
+                  size: actionSize(context),
+                  icon: Ico.refresh,
                 ),
               ],
             ],
@@ -746,12 +828,12 @@ class _RemotePageState extends State<RemotePage> {
             'Public address',
             address,
             valueKey: const ValueKey('remote-address'),
-            trailing: ActionButton(
+            trailing: TextBtn(
+              'Copy',
               key: const ValueKey('remote-copy-address'),
-              label: 'Copy',
-              kind: ActionKind.quiet,
-              glyph: Ico.copy,
-              onTap: () => unawaited(widget.services.copy(address)),
+              intent: CopyPublicAddressIntent(address),
+              size: actionSize(context),
+              icon: Ico.copy,
             ),
           )
         else if (state.status == ShareStatus.connecting)
@@ -803,17 +885,12 @@ class _RemotePageState extends State<RemotePage> {
               weight: Weight.regular,
             ),
           ),
-          download: Opacity(
-            opacity: r.installing ? Alpha.muted : 1,
-            child: ActionButton(
-              key: const ValueKey('cloudflared-download'),
-              label: 'Download cloudflared',
-              kind: ActionKind.primary,
-              glyph: Ico.download,
-              onTap: r.installing
-                  ? () {}
-                  : () => unawaited(r.installCloudflared()),
-            ),
+          download: PrimaryButton(
+            key: const ValueKey('cloudflared-download'),
+            label: 'Download cloudflared',
+            intent: const InstallCloudflaredIntent(),
+            size: actionSize(context),
+            icon: Ico.download,
           ),
         ),
       ];
@@ -832,19 +909,15 @@ class _RemotePageState extends State<RemotePage> {
         valueKey: const ValueKey('cloudflared-state'),
         mono: false,
         trailing: managed
-            ? Opacity(
-                opacity: r.updating || !info.updateAvailable ? Alpha.muted : 1,
-                child: ActionButton(
-                  key: const ValueKey('cloudflared-update'),
-                  label: r.updating
-                      ? 'Updating…'
-                      : info.updateAvailable
-                      ? 'Update'
-                      : 'Up to date',
-                  onTap: info.updateAvailable && !r.updating
-                      ? () => unawaited(r.updateCloudflared())
-                      : () {},
-                ),
+            ? SecondaryButton(
+                key: const ValueKey('cloudflared-update'),
+                label: r.updating
+                    ? 'Updating…'
+                    : info.updateAvailable
+                    ? 'Update'
+                    : 'Up to date',
+                intent: const UpdateCloudflaredIntent(),
+                size: actionSize(context),
               )
             : null,
       ),
@@ -873,25 +946,19 @@ class _RemotePageState extends State<RemotePage> {
       // Choosing is offered where there is no cloudflared yet, and to change
       // a choice already made.
       if (canChoose && (chosen || download != null))
-        Opacity(
-          opacity: r.choosing ? Alpha.muted : 1,
-          child: ActionButton(
-            key: const ValueKey('cloudflared-choose'),
-            label: chosen ? 'Choose another file…' : 'Choose file…',
-            glyph: Ico.folderOpen,
-            onTap: r.choosing ? () {} : () => unawaited(_choose(r)),
-          ),
+        SecondaryButton(
+          key: const ValueKey('cloudflared-choose'),
+          label: chosen ? 'Choose another file…' : 'Choose file…',
+          intent: const ChooseCloudflaredIntent(),
+          size: actionSize(context),
+          icon: Ico.folderOpen,
         ),
       if (canChoose && chosen)
-        Opacity(
-          opacity: r.choosing ? Alpha.muted : 1,
-          child: ActionButton(
-            key: const ValueKey('cloudflared-use-managed'),
-            label: 'Use managed copy',
-            onTap: r.choosing
-                ? () {}
-                : () => unawaited(r.chooseCloudflared(null)),
-          ),
+        SecondaryButton(
+          key: const ValueKey('cloudflared-use-managed'),
+          label: 'Use managed copy',
+          intent: const UseManagedCloudflaredIntent(),
+          size: actionSize(context),
         ),
     ];
     return Padding(
@@ -954,27 +1021,21 @@ class _RemotePageState extends State<RemotePage> {
     final now = r.now();
     return _Section(
       title: 'Paired devices',
-      action: Opacity(
-        opacity: r.wantOn ? 1 : Alpha.muted,
-        child: ActionButton(
-          key: const ValueKey('remote-pair'),
-          label: 'Pair a device',
-          kind: r.share.status == ShareStatus.online
-              ? ActionKind.primary
-              : ActionKind.outline,
-          glyph: Ico.plus,
-          onTap: r.wantOn
-              ? () => unawaited(
-                  showPairDialog(
-                    context,
-                    remote: r,
-                    reachLabel: _reachLabel,
-                    onCopy: widget.services.copy,
-                  ),
-                )
-              : () {},
-        ),
-      ),
+      action: r.share.status == ShareStatus.online
+          ? PrimaryButton(
+              key: const ValueKey('remote-pair'),
+              label: 'Pair a device',
+              intent: const PairDeviceIntent(),
+              size: actionSize(context),
+              icon: Ico.plus,
+            )
+          : SecondaryButton(
+              key: const ValueKey('remote-pair'),
+              label: 'Pair a device',
+              intent: const PairDeviceIntent(),
+              size: actionSize(context),
+              icon: Ico.plus,
+            ),
       child: devices.isEmpty
           ? Text(
               'No paired devices. Pair a device to open this computer from a '
@@ -1033,11 +1094,11 @@ class _RemotePageState extends State<RemotePage> {
                         const Gap(Space.sm),
                         _Tag(profileName(d.profile)),
                         const Gap(Space.xxs),
-                        ActionButton(
+                        TextBtn(
+                          'Revoke',
                           key: ValueKey('revoke-${d.id}'),
-                          label: 'Revoke',
-                          kind: ActionKind.quiet,
-                          onTap: () => unawaited(_revoke(r, d)),
+                          intent: RevokeDeviceIntent(d.id),
+                          size: actionSize(context),
                         ),
                       ],
                     ),
@@ -1047,7 +1108,18 @@ class _RemotePageState extends State<RemotePage> {
     );
   }
 
-  Future<void> _revoke(RemoteController r, DeviceEntry device) async {
+  Future<void> _saveToken(RemoteController r) async {
+    await r.saveToken(_token.text);
+    if (!r.tokenOpen) _token.clear();
+  }
+
+  Future<void> _revoke(
+    RemoteController r,
+    String id,
+    BuildContext context,
+  ) async {
+    final device = r.devices.where((d) => d.id == id).firstOrNull;
+    if (device == null) return;
     final sure = await confirmRevoke(context, device);
     if (sure) await r.revoke(device.id);
   }
@@ -1059,29 +1131,6 @@ Ico _kindGlyph(String kind) {
   if (k.contains('tablet')) return Ico.tablet;
   if (k.contains('laptop')) return Ico.laptop;
   return Ico.monitor;
-}
-
-/// Answers the two sharing switches with the remote controller.
-class _SharingActions extends StatelessWidget {
-  const _SharingActions({required this.remote, required this.child});
-
-  final RemoteController remote;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Actions(
-    actions: {
-      SetSharingIntent: IntentAction<SetSharingIntent>(
-        (intent, _) => unawaited(remote.setEnabled(intent.on)),
-        enabled: (_) => !remote.busy,
-      ),
-      SetShareAtStartIntent: IntentAction<SetShareAtStartIntent>(
-        (intent, _) => unawaited(remote.setShareAtStart(intent.on)),
-        enabled: (_) => remote.mode != ShareMode.quick,
-      ),
-    },
-    child: child,
-  );
 }
 
 /// A heading with an optional action at its end, over [child].

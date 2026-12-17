@@ -2,12 +2,15 @@
 // (`workspace_trust.list` and `.revoke`). The list follows the host's
 // `workspace_trust` state event through the controller.
 
+import 'dart:async';
+
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/workspace_trust.dart';
 import 'action_widgets.dart';
+import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
 class TrustPage extends StatelessWidget {
@@ -20,20 +23,34 @@ class TrustPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = trust;
-    return SettingsPage(
-      title: 'Workspace trust',
-      onBack: onBack,
-      backKey: const ValueKey('settings-page-back'),
-      children: [
-        const SettingsHeading('Trusted workspaces'),
-        if (controller == null)
-          const _Status('Host not running', key: ValueKey('trust-no-host'))
-        else
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => _List(controller),
+    return Actions(
+      actions: {
+        if (controller != null) ...{
+          RetryTrustListIntent: IntentAction<RetryTrustListIntent>(
+            (_, _) => unawaited(controller.refresh()),
           ),
-      ],
+          RevokeTrustIntent: IntentAction<RevokeTrustIntent>((intent, _) {
+            if (!controller.busy(intent.path)) {
+              unawaited(controller.revoke(intent.path));
+            }
+          }, enabled: (intent) => !controller.busy(intent.path)),
+        },
+      },
+      child: SettingsPage(
+        title: 'Workspace trust',
+        onBack: onBack,
+        backKey: const ValueKey('settings-page-back'),
+        children: [
+          const SettingsHeading('Trusted workspaces'),
+          if (controller == null)
+            const _Status('Host not running', key: ValueKey('trust-no-host'))
+          else
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => _List(controller),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -69,10 +86,11 @@ class _List extends StatelessWidget {
           NoticeBox(
             key: const ValueKey('trust-list-error'),
             tone: NoticeTone.danger,
-            trailing: ActionButton(
+            trailing: SecondaryButton(
               key: const ValueKey('trust-retry'),
               label: 'Try again',
-              onTap: controller.refresh,
+              intent: const RetryTrustListIntent(),
+              size: actionSize(context),
             ),
             child: Text(controller.listError!),
           )
@@ -113,17 +131,11 @@ class _List extends StatelessWidget {
                     ),
                   ),
                   const Gap(Space.lg),
-                  Opacity(
-                    opacity: controller.busy(row.path) ? Alpha.muted : 1,
-                    child: ActionButton(
-                      key: ValueKey('trust-revoke-${row.path}'),
-                      label: 'Revoke',
-                      onTap: () {
-                        if (!controller.busy(row.path)) {
-                          controller.revoke(row.path);
-                        }
-                      },
-                    ),
+                  SecondaryButton(
+                    key: ValueKey('trust-revoke-${row.path}'),
+                    label: 'Revoke',
+                    intent: RevokeTrustIntent(row.path),
+                    size: actionSize(context),
                   ),
                 ],
               ),
