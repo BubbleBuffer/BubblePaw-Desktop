@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/platform/releases.dart';
+import 'package:bb_ui/bb_ui.dart' show Toggle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -93,17 +94,10 @@ void main() {
       await _tap(tester, 'server-open-filesystem');
       expect(find.text('read_text_file'), findsOneWidget);
       expect(find.text('edit_file'), findsOneWidget);
-      final off = tester.widget<Semantics>(
-        find
-            .ancestor(
-              of: find.byKey(
-                const ValueKey('toggle-tool-filesystem-edit_file'),
-              ),
-              matching: find.byType(Semantics),
-            )
-            .first,
+      final off = tester.widget<Toggle>(
+        find.byKey(const ValueKey('toggle-tool-filesystem-edit_file')),
       );
-      expect(off.properties.toggled, isFalse);
+      expect(off.value, isFalse);
     });
 
     testWidgets('an open server with a problem says why it lists no tools', (
