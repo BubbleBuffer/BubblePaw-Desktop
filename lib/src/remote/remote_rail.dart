@@ -9,11 +9,8 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
-import '../feedback/glyphs.dart' show glyphCheck, glyphChevronDown;
 import '../search/chat_search.dart' show ChatSearchController;
 import '../search/search_widgets.dart';
-import '../settings/remote_glyphs.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
 import 'project_groups.dart';
 import 'remote_intents.dart';
 import 'remote_chats.dart' show RemoteWait;
@@ -181,7 +178,7 @@ class RemoteRail extends StatelessWidget {
               const Gap(Space.xxs),
               _RailIconButton(
                 key: const ValueKey('remote-rail-hide'),
-                glyph: glyphPanelLeftClose,
+                glyph: Ico.panelLeftClose,
                 label: 'Hide the rail',
                 onTap: scope == null
                     ? null
@@ -354,14 +351,14 @@ class _PickerChip extends StatelessWidget {
         child: Hover(
           key: const ValueKey('project-picker'),
           onTap: onTap,
-          borderRadius: theme.radii.ctl,
+          borderRadius: Radii.ctl,
           hoverBackground: theme.railHover,
           pressedBackground: theme.railSelected,
           lift: 0,
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(color: theme.railLine),
-              borderRadius: theme.radii.ctl,
+              borderRadius: Radii.ctl,
               color: open ? theme.railSelected : null,
             ),
             child: Padding(
@@ -383,8 +380,8 @@ class _PickerChip extends StatelessWidget {
                     ),
                   ),
                   const Gap(Space.xxs),
-                  glyphIcon(
-                    glyphChevronDown,
+                  Icon20(
+                    Ico.chevronDown,
                     size: IconSize.xs,
                     color: theme.railMuted,
                   ),
@@ -502,7 +499,7 @@ class _PickerItem extends StatelessWidget {
                 ),
               ),
               if (checked)
-                glyphIcon(glyphCheck, size: IconSize.sm, color: theme.railInk),
+                Icon20(Ico.check, size: IconSize.sm, color: theme.railInk),
             ],
           ),
         ),
@@ -555,7 +552,7 @@ class _GroupHead extends StatelessWidget {
               child: Hover(
                 key: ValueKey('project-toggle-${group.key}'),
                 onTap: onToggle,
-                borderRadius: theme.radii.ctl,
+                borderRadius: Radii.ctl,
                 hoverBackground: theme.railHover,
                 pressedBackground: theme.railSelected,
                 lift: 0,
@@ -575,8 +572,8 @@ class _GroupHead extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          glyphIcon(
-                            open ? glyphChevronDown : glyphChevronRight,
+                          Icon20(
+                            open ? Ico.chevronDown : Ico.chevronRight,
                             size: IconSize.xs,
                             color: theme.railMuted,
                           ),
@@ -619,7 +616,7 @@ class _GroupHead extends StatelessWidget {
           ),
           _RailIconButton(
             key: ValueKey('project-new-chat-${group.key}'),
-            glyph: glyphPlus,
+            glyph: Ico.plus,
             label: 'New chat in ${group.name}',
             onTap: onNewChat,
           ),
@@ -637,7 +634,7 @@ class _RailIconButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final LucideGlyph glyph;
+  final Ico glyph;
   final String label;
   final VoidCallback? onTap;
 
@@ -651,14 +648,14 @@ class _RailIconButton extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railHover,
         pressedBackground: theme.railSelected,
         lift: 0,
         child: SizedBox.square(
           dimension: _hit(context, ControlSize.md),
           child: Center(
-            child: glyphIcon(glyph, size: IconSize.sm, color: theme.railInk),
+            child: Icon20(glyph, size: IconSize.sm, color: theme.railInk),
           ),
         ),
       ),
@@ -683,7 +680,7 @@ class _HostButton extends StatelessWidget {
       child: Hover(
         key: const ValueKey('rail-workspace'),
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railHover,
         pressedBackground: theme.railSelected,
         lift: 0,
@@ -692,7 +689,7 @@ class _HostButton extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: RailSizes.hostRow),
           child: Row(
             children: [
-              glyphIcon(glyphMonitor, size: IconSize.sm, color: theme.railInk),
+              Icon20(Ico.monitor, size: IconSize.sm, color: theme.railInk),
               const Gap(Space.sm),
               Expanded(
                 child: Column(
@@ -735,8 +732,8 @@ class _HostButton extends StatelessWidget {
                 ),
               ),
               const Gap(Space.sm),
-              glyphIcon(
-                glyphChevronDown,
+              Icon20(
+                Ico.chevronDown,
                 size: IconSize.xs,
                 color: theme.railMuted,
               ),
@@ -764,7 +761,7 @@ class _SettingsLink extends StatelessWidget {
       child: Hover(
         key: const ValueKey('rail-settings'),
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railHover,
         pressedBackground: theme.railSelected,
         lift: 0,
@@ -773,11 +770,7 @@ class _SettingsLink extends StatelessWidget {
           constraints: BoxConstraints(minHeight: _hit(context, ControlSize.sm)),
           child: Row(
             children: [
-              glyphIcon(
-                glyphSettings,
-                size: IconSize.sm,
-                color: theme.railMuted,
-              ),
+              Icon20(Ico.settings, size: IconSize.sm, color: theme.railMuted),
               const Gap(Space.md),
               Text(
                 'Settings',

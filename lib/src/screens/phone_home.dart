@@ -8,9 +8,6 @@ import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../feedback/glyphs.dart' show glyphChevronDown;
-import '../settings/remote_glyphs.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
 import 'screen_intents.dart';
 import 'workspace_menu.dart';
 
@@ -78,7 +75,7 @@ class PhoneHome extends StatelessWidget {
                         onTap: menu == null
                             ? null
                             : () => showHostSheet(context, hosts: menu),
-                        borderRadius: theme.radii.ctl,
+                        borderRadius: Radii.ctl,
                         lift: 0,
                         padding: const EdgeInsets.symmetric(
                           horizontal: Space.sm,
@@ -89,8 +86,8 @@ class PhoneHome extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              glyphIcon(
-                                glyphMonitor,
+                              Icon20(
+                                Ico.monitor,
                                 size: IconSize.md,
                                 color: theme.muted,
                               ),
@@ -107,8 +104,8 @@ class PhoneHome extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              glyphIcon(
-                                glyphChevronDown,
+                              Icon20(
+                                Ico.chevronDown,
                                 size: IconSize.sm,
                                 color: theme.muted,
                               ),
@@ -126,13 +123,13 @@ class PhoneHome extends StatelessWidget {
                     child: Hover(
                       key: const ValueKey('phone-settings'),
                       onTap: onSettings,
-                      borderRadius: theme.radii.ctl,
+                      borderRadius: Radii.ctl,
                       lift: 0,
                       child: SizedBox.square(
                         dimension: ControlSize.xxl.height,
                         child: Center(
-                          child: glyphIcon(
-                            glyphSettings,
+                          child: Icon20(
+                            Ico.settings,
                             size: IconSize.lg,
                             color: theme.muted,
                           ),

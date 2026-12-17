@@ -96,28 +96,34 @@ class GeneralPage extends StatelessWidget {
           ),
           if (!phone) ...[
             const SettingsHeading('Startup', top: Space.xl),
-            SwitchRow(
-              id: 'open-at-login',
+            SettingsRow(
               label: 'Open at login',
               description:
                   'BubblePaw starts with this computer. Remote access only '
                   'works while it is running.',
-              value: prefs.openAtLogin,
-              intent: SetOpenAtLoginIntent.new,
+              trailing: Toggle(
+                key: const ValueKey('toggle-open-at-login'),
+                value: prefs.openAtLogin,
+                intent: SetOpenAtLoginIntent.new,
+                label: prefs.openAtLogin ? 'On' : 'Off',
+                semanticLabel: 'Open at login',
+              ),
             ),
-            SwitchRow(
-              id: 'start-in-tray',
+            SettingsRow(
               label: 'Start in the tray',
               description: prefs.openAtLogin
                   ? 'At login, BubblePaw starts hidden in the tray instead of '
                         'opening the window.'
                   : 'Needs Open at login.',
-              value: prefs.effectiveStartInTray,
-              enabled: startInTrayOn,
-              intent: SetStartInTrayIntent.new,
+              trailing: Toggle(
+                key: const ValueKey('toggle-start-in-tray'),
+                value: prefs.effectiveStartInTray,
+                intent: SetStartInTrayIntent.new,
+                label: prefs.effectiveStartInTray ? 'On' : 'Off',
+                semanticLabel: 'Start in the tray',
+              ),
             ),
-            SwitchRow(
-              id: 'keep-in-tray',
+            SettingsRow(
               label: 'Keep running in the tray when the window is closed',
               description: !tray
                   ? 'This system shows no tray icon, so closing the window quits.'
@@ -125,9 +131,14 @@ class GeneralPage extends StatelessWidget {
                   ? 'Closing the window hides it to the tray. Quit from the tray '
                         'menu.'
                   : 'Closing the window quits BubblePaw.',
-              value: prefs.keepInTray && tray,
-              enabled: tray,
-              intent: SetKeepInTrayIntent.new,
+              trailing: Toggle(
+                key: const ValueKey('toggle-keep-in-tray'),
+                value: prefs.keepInTray && tray,
+                intent: SetKeepInTrayIntent.new,
+                label: prefs.keepInTray && tray ? 'On' : 'Off',
+                semanticLabel:
+                    'Keep running in the tray when the window is closed',
+              ),
             ),
             const SettingsHeading('Storage', top: Space.xl),
             _DataDirectoryRow(controller: controller),

@@ -6,8 +6,6 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/workspace_trust.dart';
-import '../settings/action_widgets.dart';
-import '../settings/remote_glyphs.dart' show glyphShieldCheck;
 import '../settings/settings_widgets.dart';
 import 'screen_intents.dart';
 
@@ -28,76 +26,84 @@ class TrustNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: DecoratedBox(
-        key: const ValueKey('trust-notice'),
-        decoration: BoxDecoration(
-          color: theme.surface,
-          borderRadius: BorderRadius.circular(Radii.lg),
-          border: Border.all(color: theme.thread),
+    return Actions(
+      actions: {
+        TrustWorkspaceIntent: IntentAction<TrustWorkspaceIntent>(
+          (_, _) => onTrust(),
+          enabled: (_) => !busy,
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Space.lg,
-            Space.sm,
-            Space.sm,
-            Space.sm,
+      },
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: DecoratedBox(
+          key: const ValueKey('trust-notice'),
+          decoration: BoxDecoration(
+            color: theme.surface,
+            borderRadius: BorderRadius.circular(Radii.lg),
+            border: Border.all(color: theme.thread),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              glyphIcon(glyphShieldCheck, color: theme.muted),
-              const Gap(Space.md),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Trust ${workspace.name}?',
-                      key: const ValueKey('trust-notice-name'),
-                      style: ts(
-                        theme.typeScale.ui,
-                        theme.ink,
-                        weight: Weight.strong,
-                      ),
-                    ),
-                    Text(
-                      workspace.path,
-                      style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        mono: true,
-                        weight: Weight.regular,
-                      ),
-                    ),
-                    if (error != null)
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.sm,
+              Space.sm,
+              Space.sm,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon20(Ico.shieldCheck, size: IconSize.md, color: theme.muted),
+                const Gap(Space.md),
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        error!,
-                        key: const ValueKey('trust-notice-error'),
-                        style: ts(theme.typeScale.uiSmall, theme.dangerInk),
+                        'Trust ${workspace.name}?',
+                        key: const ValueKey('trust-notice-name'),
+                        style: ts(
+                          theme.typeScale.ui,
+                          theme.ink,
+                          weight: Weight.strong,
+                        ),
                       ),
-                  ],
+                      Text(
+                        workspace.path,
+                        style: ts(
+                          theme.typeScale.uiSmall,
+                          theme.muted,
+                          mono: true,
+                          weight: Weight.regular,
+                        ),
+                      ),
+                      if (error != null)
+                        Text(
+                          error!,
+                          key: const ValueKey('trust-notice-error'),
+                          style: ts(theme.typeScale.uiSmall, theme.dangerInk),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const Gap(Space.md),
-              Opacity(
-                opacity: busy ? Alpha.muted : 1,
-                child: ActionButton(
-                  key: const ValueKey('trust-notice-trust'),
-                  label: 'Trust',
-                  kind: ActionKind.primary,
-                  onTap: busy ? () {} : onTrust,
+                const Gap(Space.md),
+                Opacity(
+                  opacity: busy ? Alpha.muted : 1,
+                  child: PrimaryButton(
+                    key: const ValueKey('trust-notice-trust'),
+                    label: 'Trust',
+                    size: actionSize(context),
+                    intent: const TrustWorkspaceIntent(),
+                  ),
                 ),
-              ),
-              TextBtn(
-                'Not now',
-                key: const ValueKey('trust-notice-dismiss'),
-                intent: const DismissTrustPromptIntent(),
-              ),
-            ],
+                TextBtn(
+                  'Not now',
+                  key: const ValueKey('trust-notice-dismiss'),
+                  intent: const DismissTrustPromptIntent(),
+                ),
+              ],
+            ),
           ),
         ),
       ),

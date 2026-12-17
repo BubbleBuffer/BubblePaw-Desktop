@@ -11,8 +11,9 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
-import 'action_widgets.dart';
+import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart' show DialogFrame, dialogFooter;
+import 'settings_widgets.dart' show actionSize;
 import 'settings_intents.dart';
 import 'text_box.dart';
 
@@ -27,7 +28,7 @@ Future<ProviderKeyChange?> showProviderKeyDialog(
   String? keyEnv,
 }) => showModalPanel<ProviderKeyChange>(
   context,
-  (_) => SizeClassBuilder(
+  (_) => AdaptiveLayout(
     builder: (_, _) => ProviderKeyDialog(
       settings: settings,
       provider: provider,
@@ -149,6 +150,13 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
     final env = widget.keyEnv;
     return Actions(
       actions: {
+        CancelProviderKeyIntent: IntentAction<CancelProviderKeyIntent>(
+          (_, _) => _cancel(),
+        ),
+        SaveProviderKeyIntent: IntentAction<SaveProviderKeyIntent>(
+          (_, _) => _save(),
+          enabled: (_) => ready,
+        ),
         RemoveProviderKeyIntent: IntentAction<RemoveProviderKeyIntent>(
           (_, _) => _remove(),
           enabled: (_) => !_busy,
@@ -202,19 +210,17 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
         ],
         footer: dialogFooter(
           [
-            ActionButton(
+            SecondaryButton(
               key: const ValueKey('key-cancel'),
               label: 'Cancel',
-              onTap: _cancel,
+              size: actionSize(context),
+              intent: const CancelProviderKeyIntent(),
             ),
-            Opacity(
-              opacity: ready ? 1 : Alpha.muted,
-              child: ActionButton(
-                key: const ValueKey('key-save'),
-                label: _busy ? 'Saving…' : 'Save key',
-                kind: ActionKind.primary,
-                onTap: ready ? _save : () {},
-              ),
+            PrimaryButton(
+              key: const ValueKey('key-save'),
+              label: _busy ? 'Saving…' : 'Save key',
+              size: actionSize(context),
+              intent: const SaveProviderKeyIntent(),
             ),
           ],
           leading: _stored

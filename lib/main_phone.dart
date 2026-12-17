@@ -22,7 +22,7 @@ import 'src/remote/link_scanner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Draw behind the status and gesture bars; PhoneInsets pads for them.
+  // Draw behind the status and gesture bars; SystemInsets pads for them.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   registerFontLicences();
   registerCrateLicences(asset: phoneCratesAsset);

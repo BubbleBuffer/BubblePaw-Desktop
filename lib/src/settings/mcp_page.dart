@@ -10,32 +10,14 @@ import 'dart:async';
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import '../platform/releases.dart';
-import 'action_widgets.dart';
 import 'mcp_form.dart';
 import 'mcp_servers.dart';
+import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-
-const LucideGlyph _glyphChevronRight = (
-  LucideIcons.chevronRight300,
-  LucideIcons.chevronRight,
-  LucideIcons.chevronRight500,
-);
-const LucideGlyph _glyphChevronDown = (
-  LucideIcons.chevronDown300,
-  LucideIcons.chevronDown,
-  LucideIcons.chevronDown500,
-);
-const LucideGlyph _glyphPlus = (
-  LucideIcons.plus300,
-  LucideIcons.plus,
-  LucideIcons.plus500,
-);
 
 class McpPage extends StatefulWidget {
   const McpPage({
@@ -283,11 +265,12 @@ class _McpPageState extends State<McpPage> {
         children: [
           _HeadingWithAction(
             title: 'Servers',
-            action: ActionButton(
+            action: SecondaryButton(
               key: const ValueKey('add-server'),
               label: 'Add server',
-              glyph: _glyphPlus,
-              onTap: () => _form(),
+              intent: const AddMcpServerIntent(),
+              size: actionSize(context),
+              icon: Ico.plus,
             ),
           ),
           if (servers.isEmpty)
@@ -306,14 +289,9 @@ class _McpPageState extends State<McpPage> {
               status: server,
               line: _configs[server.name]?.line ?? '',
               open: _open.contains(server.name),
-              busy: _busy.contains(server.name),
               onOpen: () => setState(() {
                 if (!_open.remove(server.name)) _open.add(server.name);
               }),
-              onEdit: () => _form(server: server),
-              onSignIn: () => _signIn(server),
-              onSignOut: () => _signOut(server, cancel: false),
-              onCancel: () => _signOut(server, cancel: true),
             ),
         ],
       );
@@ -341,6 +319,25 @@ class _McpPageState extends State<McpPage> {
           if (server != null && tool != null) {
             unawaited(_toggleTool(server, tool, i.on));
           }
+        }, enabled: (i) => !_busy.contains(i.server)),
+        AddMcpServerIntent: IntentAction<AddMcpServerIntent>(
+          (_, _) => unawaited(_form()),
+        ),
+        EditMcpServerIntent: IntentAction<EditMcpServerIntent>((i, _) {
+          final server = serverNamed(i.server);
+          if (server != null) unawaited(_form(server: server));
+        }),
+        SignInMcpServerIntent: IntentAction<SignInMcpServerIntent>((i, _) {
+          final server = serverNamed(i.server);
+          if (server != null) unawaited(_signIn(server));
+        }, enabled: (i) => !_busy.contains(i.server)),
+        CancelMcpSignInIntent: IntentAction<CancelMcpSignInIntent>((i, _) {
+          final server = serverNamed(i.server);
+          if (server != null) unawaited(_signOut(server, cancel: true));
+        }, enabled: (i) => !_busy.contains(i.server)),
+        SignOutMcpServerIntent: IntentAction<SignOutMcpServerIntent>((i, _) {
+          final server = serverNamed(i.server);
+          if (server != null) unawaited(_signOut(server, cancel: false));
         }, enabled: (i) => !_busy.contains(i.server)),
       },
       child: SettingsPage(
@@ -418,12 +415,7 @@ class _ServerCard extends StatelessWidget {
     required this.status,
     required this.line,
     required this.open,
-    required this.busy,
     required this.onOpen,
-    required this.onEdit,
-    required this.onSignIn,
-    required this.onSignOut,
-    required this.onCancel,
   });
 
   final McpServerStatus status;
@@ -431,12 +423,7 @@ class _ServerCard extends StatelessWidget {
   /// The command or address the row shows.
   final String line;
   final bool open;
-  final bool busy;
   final VoidCallback onOpen;
-  final VoidCallback onEdit;
-  final VoidCallback onSignIn;
-  final VoidCallback onSignOut;
-  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -445,37 +432,37 @@ class _ServerCard extends StatelessWidget {
     final waiting =
         phase == McpPhase.needsSignIn && status.auth == McpAuthState.waiting;
     final name = status.name;
-    final (String pillText, PillTone tone) = switch (phase) {
-      McpPhase.running => ('Running', PillTone.good),
-      McpPhase.error => ('Error', PillTone.bad),
-      McpPhase.needsSignIn => ('Sign-in needed', PillTone.attention),
-      McpPhase.expired => ('Sign-in expired', PillTone.attention),
-      McpPhase.stopped => ('Stopped', PillTone.plain),
+    final (String pillText, StatusKind kind) = switch (phase) {
+      McpPhase.running => ('Running', StatusKind.positive),
+      McpPhase.error => ('Error', StatusKind.danger),
+      McpPhase.needsSignIn => ('Sign-in needed', StatusKind.attention),
+      McpPhase.expired => ('Sign-in expired', StatusKind.attention),
+      McpPhase.stopped => ('Stopped', StatusKind.neutral),
     };
     final signIn =
         (phase == McpPhase.needsSignIn && !waiting) || phase == McpPhase.expired
-        ? ActionButton(
+        ? PrimaryButton(
             key: ValueKey('sign-in-$name'),
             label: phase == McpPhase.expired ? 'Sign in again' : 'Sign in',
-            kind: ActionKind.primary,
-            onTap: busy ? () {} : onSignIn,
+            intent: SignInMcpServerIntent(name),
+            size: actionSize(context),
           )
         : null;
     final actions = <Widget>[
-      StatePill(pillText, tone: tone),
+      StatusPill(pillText, kind: kind),
       ?signIn,
-      ActionButton(
+      TextBtn(
+        'Edit',
         key: ValueKey('server-edit-$name'),
-        label: 'Edit',
-        kind: ActionKind.quiet,
-        onTap: onEdit,
+        intent: EditMcpServerIntent(name),
+        size: actionSize(context),
       ),
-      _Switch(
-        id: 'server-$name',
-        label: 'Server $name',
+      Toggle(
+        key: ValueKey('toggle-server-$name'),
         value: status.enabled,
-        enabled: !busy,
         intent: (on) => SetServerEnabledIntent(name, on),
+        label: status.enabled ? 'On' : 'Off',
+        semanticLabel: 'Server $name',
       ),
     ];
     final compact = sizeClassOf(context).isCompact;
@@ -494,8 +481,8 @@ class _ServerCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: Space.xxs, right: Space.sm),
-              child: glyphIcon(
-                open ? _glyphChevronDown : _glyphChevronRight,
+              child: Icon20(
+                open ? Ico.chevronDown : Ico.chevronRight,
                 size: IconSize.sm,
                 color: theme.muted,
               ),
@@ -580,10 +567,11 @@ class _ServerCard extends StatelessWidget {
           tone: _BandTone.quiet,
           glyph: null,
           leading: const Spinner(size: IconSize.sm),
-          trailing: ActionButton(
+          trailing: SecondaryButton(
             key: ValueKey('cancel-sign-in-$name'),
             label: 'Cancel',
-            onTap: busy ? () {} : onCancel,
+            intent: CancelMcpSignInIntent(name),
+            size: actionSize(context),
           ),
           child: const Text('Waiting for sign-in in your browser'),
         ),
@@ -595,11 +583,12 @@ class _ServerCard extends StatelessWidget {
           rows.add(
             _Band(
               tone: _BandTone.quiet,
-              glyph: glyphCheckCircle,
-              trailing: ActionButton(
+              glyph: Ico.circleCheck,
+              trailing: SecondaryButton(
                 key: ValueKey('sign-out-$name'),
                 label: 'Sign out',
-                onTap: busy ? () {} : onSignOut,
+                intent: SignOutMcpServerIntent(name),
+                size: actionSize(context),
               ),
               child: const Text('Signed in'),
             ),
@@ -609,7 +598,7 @@ class _ServerCard extends StatelessWidget {
           rows.add(const _Note('The server has not listed any tools.'));
         }
         for (final tool in status.tools) {
-          rows.add(_ToolRow(server: name, tool: tool, enabled: !busy));
+          rows.add(_ToolRow(server: name, tool: tool));
         }
       } else {
         rows.add(
@@ -660,14 +649,14 @@ class _Band extends StatelessWidget {
   const _Band({
     required this.tone,
     required this.child,
-    this.glyph = glyphAlert,
+    this.glyph = Ico.circleAlert,
     this.leading,
     this.trailing,
   });
 
   final _BandTone tone;
   final Widget child;
-  final LucideGlyph? glyph;
+  final Ico? glyph;
   final Widget? leading;
   final Widget? trailing;
 
@@ -687,7 +676,7 @@ class _Band extends StatelessWidget {
           children: [
             if (leading != null) ...[leading!, const Gap(Space.sm)],
             if (glyph != null && leading == null) ...[
-              glyphIcon(glyph!, size: IconSize.sm, color: ink),
+              Icon20(glyph!, size: IconSize.sm, color: ink),
               const Gap(Space.sm),
             ],
             Expanded(
@@ -733,15 +722,10 @@ class _Note extends StatelessWidget {
 }
 
 class _ToolRow extends StatelessWidget {
-  const _ToolRow({
-    required this.server,
-    required this.tool,
-    required this.enabled,
-  });
+  const _ToolRow({required this.server, required this.tool});
 
   final String server;
   final McpTool tool;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -766,64 +750,12 @@ class _ToolRow extends StatelessWidget {
                 ),
               ),
             ),
-            _Switch(
-              id: 'tool-$server-${tool.name}',
-              label: 'Tool ${tool.name}',
+            Toggle(
+              key: ValueKey('toggle-tool-$server-${tool.name}'),
               value: tool.enabled,
-              enabled: enabled,
               intent: (on) => SetMcpToolEnabledIntent(server, tool.name, on),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A switch with its On or Off word.
-class _Switch extends StatelessWidget {
-  const _Switch({
-    required this.id,
-    required this.label,
-    required this.value,
-    required this.intent,
-    this.enabled = true,
-  });
-
-  final String id;
-  final String label;
-  final bool value;
-
-  /// Dimmed while false; the page's Action for [intent] is disabled then too.
-  final bool enabled;
-  final Intent Function(bool value) intent;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Semantics(
-      label: label,
-      toggled: value,
-      enabled: enabled,
-      child: Opacity(
-        opacity: enabled ? 1 : Alpha.muted,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Toggle(key: ValueKey('toggle-$id'), value: value, intent: intent),
-            SizedBox(
-              width: SettingsSizes.switchState,
-              child: Padding(
-                padding: const EdgeInsets.only(left: Space.sm),
-                child: Text(
-                  value ? 'On' : 'Off',
-                  style: ts(
-                    theme.typeScale.uiSmall,
-                    theme.muted,
-                    weight: Weight.strong,
-                  ),
-                ),
-              ),
+              label: tool.enabled ? 'On' : 'Off',
+              semanticLabel: 'Tool ${tool.name}',
             ),
           ],
         ),

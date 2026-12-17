@@ -9,12 +9,14 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app_tokens.dart';
 import '../platform/releases.dart';
 import '../preferences.dart';
 import '../settings/action_widgets.dart';
 import '../settings/settings_widgets.dart';
 import '../updates/update_controller.dart';
 import '../versions.dart';
+import 'screen_intents.dart';
 
 class UpdateDialog extends StatelessWidget {
   const UpdateDialog({
@@ -25,6 +27,28 @@ class UpdateDialog extends StatelessWidget {
 
   final UpdateController updates;
   final PlatformServices services;
+
+  Map<Type, Action<Intent>> _actions() => {
+    SkipUpdateIntent: IntentAction<SkipUpdateIntent>(
+      (_, _) => unawaited(updates.skip()),
+    ),
+    LaterUpdateIntent: IntentAction<LaterUpdateIntent>(
+      (_, _) => updates.later(),
+    ),
+    DownloadUpdateIntent: IntentAction<DownloadUpdateIntent>(
+      (_, _) => unawaited(updates.download()),
+    ),
+    CancelUpdateDownloadIntent: IntentAction<CancelUpdateDownloadIntent>(
+      (_, _) => updates.cancel(),
+    ),
+    InstallUpdateIntent: IntentAction<InstallUpdateIntent>(
+      (_, _) => unawaited(updates.installAndRestart()),
+    ),
+    CopyUpdatePathIntent: IntentAction<CopyUpdatePathIntent>(
+      (intent, _) =>
+          unawaited(Clipboard.setData(ClipboardData(text: intent.path))),
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -38,96 +62,99 @@ class UpdateDialog extends StatelessWidget {
       UpdateFailed() => _failed(context, phase),
       _ => _available(context),
     };
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (phase is UpdateDownloading) return;
-          updates.later();
+    return Actions(
+      actions: _actions(),
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () {
+            if (phase is UpdateDownloading) return;
+            updates.later();
+          },
         },
-      },
-      child: Focus(
-        autofocus: true,
-        child: Stack(
-          children: [
-            Positioned.fill(child: ColoredBox(color: theme.colors.overlay)),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(Space.lg),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: Widths.sheet),
-                  child: Semantics(
-                    scopesRoute: true,
-                    namesRoute: true,
-                    explicitChildNodes: true,
-                    label: spec.title,
-                    child: DecoratedBox(
-                      key: const ValueKey('update-dialog'),
-                      decoration: BoxDecoration(
-                        color: theme.surface,
-                        borderRadius: BorderRadius.circular(Radii.sheet),
-                        border: Border.all(color: theme.thread),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.xl),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Image.asset(
-                                  'assets/icon/png/icon-128.png',
-                                  width: Sizes.tile,
-                                  height: Sizes.tile,
-                                  excludeFromSemantics: true,
-                                  errorBuilder: (_, _, _) =>
-                                      const SizedBox.square(
-                                        dimension: Sizes.tile,
-                                      ),
-                                ),
-                                const Gap(Space.md),
-                                Expanded(
-                                  child: Semantics(
-                                    header: true,
-                                    child: Text(
-                                      spec.title,
-                                      key: const ValueKey('update-title'),
-                                      style: ts(
-                                        theme.typeScale.h2,
-                                        theme.ink,
-                                        weight: Weight.strong,
+        child: Focus(
+          autofocus: true,
+          child: Stack(
+            children: [
+              Positioned.fill(child: ColoredBox(color: theme.colors.overlay)),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.lg),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: Widths.sheet),
+                    child: Semantics(
+                      scopesRoute: true,
+                      namesRoute: true,
+                      explicitChildNodes: true,
+                      label: spec.title,
+                      child: DecoratedBox(
+                        key: const ValueKey('update-dialog'),
+                        decoration: BoxDecoration(
+                          color: theme.surface,
+                          borderRadius: BorderRadius.circular(Radii.sheet),
+                          border: Border.all(color: theme.thread),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(Space.xl),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/icon/png/icon-128.png',
+                                    width: Sizes.tile,
+                                    height: Sizes.tile,
+                                    excludeFromSemantics: true,
+                                    errorBuilder: (_, _, _) =>
+                                        const SizedBox.square(
+                                          dimension: Sizes.tile,
+                                        ),
+                                  ),
+                                  const Gap(Space.md),
+                                  Expanded(
+                                    child: Semantics(
+                                      header: true,
+                                      child: Text(
+                                        spec.title,
+                                        key: const ValueKey('update-title'),
+                                        style: ts(
+                                          theme.typeScale.h2,
+                                          theme.ink,
+                                          weight: Weight.strong,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const Gap(Space.lg),
-                            ...spec.body,
-                            const Gap(Space.xl),
-                            Row(
-                              children: [
-                                if (spec.leading != null) spec.leading!,
-                                const Spacer(),
-                                for (
-                                  var i = 0;
-                                  i < spec.actions.length;
-                                  i++
-                                ) ...[
-                                  if (i > 0) const Gap(Space.sm),
-                                  spec.actions[i],
                                 ],
-                              ],
-                            ),
-                          ],
+                              ),
+                              const Gap(Space.lg),
+                              ...spec.body,
+                              const Gap(Space.xl),
+                              Row(
+                                children: [
+                                  if (spec.leading != null) spec.leading!,
+                                  const Spacer(),
+                                  for (
+                                    var i = 0;
+                                    i < spec.actions.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0) const Gap(Space.sm),
+                                    spec.actions[i],
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -165,24 +192,25 @@ class UpdateDialog extends StatelessWidget {
           ),
         ],
       ],
-      leading: ActionButton(
+      leading: TextBtn(
+        'Skip this version',
         key: const ValueKey('update-skip'),
-        label: 'Skip this version',
-        kind: ActionKind.quiet,
-        onTap: () => unawaited(updates.skip()),
+        size: actionSize(context),
+        intent: const SkipUpdateIntent(),
       ),
       actions: [
-        ActionButton(
+        SecondaryButton(
           key: const ValueKey('update-later'),
           label: 'Later',
-          onTap: updates.later,
+          size: actionSize(context),
+          intent: const LaterUpdateIntent(),
         ),
-        ActionButton(
+        PrimaryButton(
           key: const ValueKey('update-download'),
           label: updates.canInstall ? 'Download and install' : 'Download',
-          kind: ActionKind.primary,
-          glyph: glyphDownload,
-          onTap: () => unawaited(updates.download()),
+          size: actionSize(context),
+          icon: Ico.download,
+          intent: const DownloadUpdateIntent(),
         ),
       ],
     );
@@ -194,7 +222,13 @@ class UpdateDialog extends StatelessWidget {
     return _Spec(
       title: 'Downloading BubblePaw ${phase.manifest.version}',
       body: [
-        ProgressLine(value: phase.fraction, label: 'Download progress'),
+        ProgressBar(
+          value: phase.fraction,
+          semanticLabel: 'Download progress',
+          height: SettingsSizes.progressBar,
+          trackColor: theme.surface2,
+          borderRadius: BorderRadius.circular(Radii.sm),
+        ),
         const Gap(Space.xs),
         Row(
           children: [
@@ -225,10 +259,11 @@ class UpdateDialog extends StatelessWidget {
         ),
       ],
       actions: [
-        ActionButton(
+        SecondaryButton(
           key: const ValueKey('update-cancel'),
           label: 'Cancel',
-          onTap: updates.cancel,
+          size: actionSize(context),
+          intent: const CancelUpdateDownloadIntent(),
         ),
       ],
     );
@@ -236,10 +271,11 @@ class UpdateDialog extends StatelessWidget {
 
   _Spec _ready(BuildContext context, UpdateReady phase) {
     final theme = context.bb;
-    final later = ActionButton(
+    final later = SecondaryButton(
       key: const ValueKey('update-later'),
       label: 'Later',
-      onTap: updates.later,
+      size: actionSize(context),
+      intent: const LaterUpdateIntent(),
     );
     if (!updates.canInstall) {
       return _Spec(
@@ -271,18 +307,17 @@ class UpdateDialog extends StatelessWidget {
           ),
         ],
         actions: [
-          ActionButton(
+          SecondaryButton(
             key: const ValueKey('update-close'),
             label: 'Close',
-            onTap: updates.later,
+            size: actionSize(context),
+            intent: const LaterUpdateIntent(),
           ),
-          ActionButton(
+          PrimaryButton(
             key: const ValueKey('update-copy-path'),
             label: 'Copy path',
-            kind: ActionKind.primary,
-            onTap: () => unawaited(
-              Clipboard.setData(ClipboardData(text: phase.file.path)),
-            ),
+            size: actionSize(context),
+            intent: CopyUpdatePathIntent(phase.file.path),
           ),
         ],
       );
@@ -315,12 +350,12 @@ class UpdateDialog extends StatelessWidget {
       ],
       actions: [
         later,
-        ActionButton(
+        PrimaryButton(
           key: const ValueKey('update-install'),
           label: error == null ? 'Install and restart' : 'Try again',
-          kind: ActionKind.primary,
-          glyph: glyphRefresh,
-          onTap: () => unawaited(updates.installAndRestart()),
+          size: actionSize(context),
+          icon: Ico.refresh,
+          intent: const InstallUpdateIntent(),
         ),
       ],
     );
@@ -331,17 +366,18 @@ class UpdateDialog extends StatelessWidget {
     final error = phase.error;
     final version = phase.manifest.version;
     final actions = [
-      ActionButton(
+      SecondaryButton(
         key: const ValueKey('update-later'),
         label: 'Later',
-        onTap: updates.later,
+        size: actionSize(context),
+        intent: const LaterUpdateIntent(),
       ),
-      ActionButton(
+      PrimaryButton(
         key: const ValueKey('update-retry'),
         label: 'Retry',
-        kind: ActionKind.primary,
-        glyph: glyphRefresh,
-        onTap: () => unawaited(updates.download()),
+        size: actionSize(context),
+        icon: Ico.refresh,
+        intent: const DownloadUpdateIntent(),
       ),
     ];
     if (phase.checksum) {

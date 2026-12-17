@@ -13,10 +13,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
+import '../settings/settings_widgets.dart';
 import 'feedback_controller.dart';
+import 'feedback_intents.dart';
 import 'feedback_widgets.dart';
-import 'glyphs.dart';
 import 'redact.dart';
 
 /// The window as a PNG, taken before the sheet opens.
@@ -179,6 +179,23 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     }
   }
 
+  Map<Type, Action<Intent>> _actions() => {
+    CancelFeedbackIntent: IntentAction<CancelFeedbackIntent>(
+      (_, context) => Navigator.of(context).maybePop(),
+    ),
+    SaveFeedbackIntent: IntentAction<SaveFeedbackIntent>(
+      (_, _) => unawaited(_save()),
+      enabled: (_) => _canSave,
+    ),
+    RemoveFeedbackScreenshotIntent:
+        IntentAction<RemoveFeedbackScreenshotIntent>(
+          (_, _) => setState(() => _shot = false),
+        ),
+    AddFeedbackScreenshotIntent: IntentAction<AddFeedbackScreenshotIntent>(
+      (_, _) => setState(() => _shot = true),
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
@@ -189,254 +206,261 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     final diagLines = _diagnostics.split('\n').length;
     final diagCount = redactedCount(_diagnostics);
     final chatCount = redactedCount(chatText);
-    return Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
-      namesRoute: true,
-      label: 'Send feedback',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.xl,
-              Space.lg,
-              Space.xl,
-              Space.md,
-            ),
-            child: Row(
-              children: [
-                glyphIcon(
-                  glyphMessageSquareText,
-                  size: IconSize.xl,
-                  color: theme.ink,
-                ),
-                const Gap(Space.md),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Send feedback',
-                    style: ts(
-                      theme.typeScale.h2,
-                      theme.ink,
-                      weight: Weight.strong,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: theme.seam)),
-            ),
-            child: const SizedBox(width: double.infinity),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
+    return Actions(
+      actions: _actions(),
+      child: Semantics(
+        scopesRoute: true,
+        explicitChildNodes: true,
+        namesRoute: true,
+        label: 'Send feedback',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
               padding: const EdgeInsets.fromLTRB(
                 Space.xl,
                 Space.lg,
-                Space.xl,
-                Space.xxs,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'What happened?',
-                    style: ts(
-                      theme.typeScale.ui,
-                      theme.ink,
-                      weight: Weight.strong,
-                    ),
-                  ),
-                  const Gap(Space.hair),
-                  Text(
-                    'Include what you expected instead.',
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.regular,
-                    ),
-                  ),
-                  const Gap(Space.sm),
-                  FieldFrame(
-                    padding: const EdgeInsets.all(Space.md),
-                    child: Semantics(
-                      label: 'What happened?',
-                      textField: true,
-                      multiline: true,
-                      child: EditableText(
-                        key: const ValueKey('feedback-text'),
-                        controller: _text,
-                        focusNode: _focus,
-                        autofocus: true,
-                        style: ts(theme.typeScale.body, theme.ink),
-                        cursorColor: theme.ink,
-                        backgroundCursorColor: theme.faint,
-                        selectionColor: theme.accent.withValues(
-                          alpha: Alpha.wash,
-                        ),
-                        selectionControls: noteSelectionControls,
-                        keyboardType: TextInputType.multiline,
-                        minLines: 5,
-                        maxLines: 9,
-                      ),
-                    ),
-                  ),
-                  const Gap(Space.lg),
-                  _screenshot(theme, shot),
-                  const Gap(Space.lg),
-                  DisclosureRow(
-                    key: const ValueKey('feedback-diag-toggle'),
-                    title: 'Diagnostics',
-                    summary: '$diagLines lines, $diagCount values redacted',
-                    expanded: _diagOpen,
-                    onTap: () => setState(() => _diagOpen = !_diagOpen),
-                  ),
-                  if (_diagOpen) ...[
-                    const Gap(Space.sm),
-                    FbCodeBlock(
-                      key: const ValueKey('feedback-diag-text'),
-                      text: _diagnostics,
-                      label: 'Diagnostics text that will be saved',
-                    ),
-                    const Gap(Space.sm),
-                    Text(
-                      'This is the exact text saved in report.md. Tokens, keys '
-                      'and passwords are replaced with [redacted], and your '
-                      'home folder shows as ~.',
-                      style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        weight: Weight.regular,
-                      ),
-                    ),
-                  ],
-                  if (_chatId != null) ...[
-                    const Gap(Space.lg),
-                    _ChatCheck(
-                      key: const ValueKey('feedback-chat-check'),
-                      value: _attachChat,
-                      busy: _chatLoading,
-                      onTap: _chatLoading ? null : _toggleChat,
-                    ),
-                    if (_chatError != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.xxs),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            _chatError!,
-                            key: const ValueKey('feedback-chat-error'),
-                            style: ts(theme.typeScale.uiSmall, theme.dangerInk),
-                          ),
-                        ),
-                      ),
-                    if (chat != null) ...[
-                      const Gap(Space.sm),
-                      DisclosureRow(
-                        key: const ValueKey('feedback-chat-toggle'),
-                        title: 'Chat messages',
-                        summary:
-                            '${chat.lines.length.clamp(0, 20)} messages, '
-                            '$chatCount ${chatCount == 1 ? 'value' : 'values'} redacted',
-                        expanded: _chatOpen,
-                        onTap: () => setState(() => _chatOpen = !_chatOpen),
-                      ),
-                      if (_chatOpen) ...[
-                        const Gap(Space.sm),
-                        FbCodeBlock(
-                          key: const ValueKey('feedback-chat-text'),
-                          text: chatText,
-                          label: 'Chat text that will be saved',
-                        ),
-                        const Gap(Space.sm),
-                        Text(
-                          'This is the exact text saved in chat.md. Tokens, '
-                          'keys and passwords are replaced with [redacted], '
-                          'and your home folder shows as ~.',
-                          style: ts(
-                            theme.typeScale.uiSmall,
-                            theme.muted,
-                            weight: Weight.regular,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ],
-                  const Gap(Space.lg),
-                  Text(
-                    'Saved on this computer in the feedback folder'
-                    '${chat != null ? ', with chat.md' : ''}. Nothing is sent.',
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.regular,
-                    ),
-                  ),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Space.sm),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          _error!,
-                          key: const ValueKey('feedback-error'),
-                          style: ts(theme.typeScale.ui, theme.dangerInk),
-                        ),
-                      ),
-                    ),
-                  const Gap(Space.md),
-                ],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: theme.seam)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.xl,
-                Space.md,
                 Space.xl,
                 Space.md,
               ),
               child: Row(
                 children: [
-                  Expanded(
+                  Icon20(
+                    Ico.messageSquareText,
+                    size: IconSize.xl,
+                    color: theme.ink,
+                  ),
+                  const Gap(Space.md),
+                  Semantics(
+                    header: true,
                     child: Text(
-                      _text.text.trim().isEmpty
-                          ? 'Describe what happened to save.'
-                          : '',
-                      key: const ValueKey('feedback-need'),
+                      'Send feedback',
+                      style: ts(
+                        theme.typeScale.h2,
+                        theme.ink,
+                        weight: Weight.strong,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: theme.seam)),
+              ),
+              child: const SizedBox(width: double.infinity),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.xl,
+                  Space.lg,
+                  Space.xl,
+                  Space.xxs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'What happened?',
+                      style: ts(
+                        theme.typeScale.ui,
+                        theme.ink,
+                        weight: Weight.strong,
+                      ),
+                    ),
+                    const Gap(Space.hair),
+                    Text(
+                      'Include what you expected instead.',
                       style: ts(
                         theme.typeScale.uiSmall,
                         theme.muted,
                         weight: Weight.regular,
                       ),
                     ),
-                  ),
-                  FbButton(
-                    key: const ValueKey('feedback-cancel'),
-                    label: 'Cancel',
-                    onTap: () => Navigator.of(context).maybePop(),
-                  ),
-                  const Gap(Space.sm),
-                  FbButton(
-                    key: const ValueKey('feedback-save'),
-                    label: _saving ? 'Saving…' : 'Save',
-                    glyph: glyphSave,
-                    kind: FbButtonKind.primary,
-                    onTap: _canSave ? _save : null,
-                  ),
-                ],
+                    const Gap(Space.sm),
+                    FieldFrame(
+                      padding: const EdgeInsets.all(Space.md),
+                      child: Semantics(
+                        label: 'What happened?',
+                        textField: true,
+                        multiline: true,
+                        child: EditableText(
+                          key: const ValueKey('feedback-text'),
+                          controller: _text,
+                          focusNode: _focus,
+                          autofocus: true,
+                          style: ts(theme.typeScale.body, theme.ink),
+                          cursorColor: theme.ink,
+                          backgroundCursorColor: theme.faint,
+                          selectionColor: theme.accent.withValues(
+                            alpha: Alpha.wash,
+                          ),
+                          selectionControls: noteSelectionControls,
+                          keyboardType: TextInputType.multiline,
+                          minLines: 5,
+                          maxLines: 9,
+                        ),
+                      ),
+                    ),
+                    const Gap(Space.lg),
+                    _screenshot(theme, shot),
+                    const Gap(Space.lg),
+                    DisclosureRow(
+                      key: const ValueKey('feedback-diag-toggle'),
+                      title: 'Diagnostics',
+                      summary: '$diagLines lines, $diagCount values redacted',
+                      expanded: _diagOpen,
+                      onTap: () => setState(() => _diagOpen = !_diagOpen),
+                    ),
+                    if (_diagOpen) ...[
+                      const Gap(Space.sm),
+                      FbCodeBlock(
+                        key: const ValueKey('feedback-diag-text'),
+                        text: _diagnostics,
+                        label: 'Diagnostics text that will be saved',
+                      ),
+                      const Gap(Space.sm),
+                      Text(
+                        'This is the exact text saved in report.md. Tokens, keys '
+                        'and passwords are replaced with [redacted], and your '
+                        'home folder shows as ~.',
+                        style: ts(
+                          theme.typeScale.uiSmall,
+                          theme.muted,
+                          weight: Weight.regular,
+                        ),
+                      ),
+                    ],
+                    if (_chatId != null) ...[
+                      const Gap(Space.lg),
+                      _ChatCheck(
+                        key: const ValueKey('feedback-chat-check'),
+                        value: _attachChat,
+                        busy: _chatLoading,
+                        onTap: _chatLoading ? null : _toggleChat,
+                      ),
+                      if (_chatError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.xxs),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              _chatError!,
+                              key: const ValueKey('feedback-chat-error'),
+                              style: ts(
+                                theme.typeScale.uiSmall,
+                                theme.dangerInk,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (chat != null) ...[
+                        const Gap(Space.sm),
+                        DisclosureRow(
+                          key: const ValueKey('feedback-chat-toggle'),
+                          title: 'Chat messages',
+                          summary:
+                              '${chat.lines.length.clamp(0, 20)} messages, '
+                              '$chatCount ${chatCount == 1 ? 'value' : 'values'} redacted',
+                          expanded: _chatOpen,
+                          onTap: () => setState(() => _chatOpen = !_chatOpen),
+                        ),
+                        if (_chatOpen) ...[
+                          const Gap(Space.sm),
+                          FbCodeBlock(
+                            key: const ValueKey('feedback-chat-text'),
+                            text: chatText,
+                            label: 'Chat text that will be saved',
+                          ),
+                          const Gap(Space.sm),
+                          Text(
+                            'This is the exact text saved in chat.md. Tokens, '
+                            'keys and passwords are replaced with [redacted], '
+                            'and your home folder shows as ~.',
+                            style: ts(
+                              theme.typeScale.uiSmall,
+                              theme.muted,
+                              weight: Weight.regular,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ],
+                    const Gap(Space.lg),
+                    Text(
+                      'Saved on this computer in the feedback folder'
+                      '${chat != null ? ', with chat.md' : ''}. Nothing is sent.',
+                      style: ts(
+                        theme.typeScale.uiSmall,
+                        theme.muted,
+                        weight: Weight.regular,
+                      ),
+                    ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.sm),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _error!,
+                            key: const ValueKey('feedback-error'),
+                            style: ts(theme.typeScale.ui, theme.dangerInk),
+                          ),
+                        ),
+                      ),
+                    const Gap(Space.md),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: theme.seam)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.xl,
+                  Space.md,
+                  Space.xl,
+                  Space.md,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _text.text.trim().isEmpty
+                            ? 'Describe what happened to save.'
+                            : '',
+                        key: const ValueKey('feedback-need'),
+                        style: ts(
+                          theme.typeScale.uiSmall,
+                          theme.muted,
+                          weight: Weight.regular,
+                        ),
+                      ),
+                    ),
+                    SecondaryButton(
+                      key: const ValueKey('feedback-cancel'),
+                      label: 'Cancel',
+                      size: actionSize(context),
+                      intent: const CancelFeedbackIntent(),
+                    ),
+                    const Gap(Space.sm),
+                    PrimaryButton(
+                      key: const ValueKey('feedback-save'),
+                      label: _saving ? 'Saving…' : 'Save',
+                      size: actionSize(context),
+                      icon: Ico.save,
+                      intent: const SaveFeedbackIntent(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -541,11 +565,14 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                 ],
               ),
             ),
-            FbIconButton(
+            IconBtn(
+              Ico.close,
               key: const ValueKey('feedback-shot-remove'),
-              glyph: glyphClose,
-              label: 'Remove screenshot',
-              onTap: () => setState(() => _shot = false),
+              size: actionSize(context),
+              glyph: IconSize.md,
+              semanticLabel: 'Remove screenshot',
+              tooltip: 'Remove screenshot',
+              intent: const RemoveFeedbackScreenshotIntent(),
             ),
           ])
         else
@@ -562,12 +589,12 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                   ),
                 ),
               ),
-              FbButton(
+              TextBtn(
+                'Add screenshot',
                 key: const ValueKey('feedback-shot-add'),
-                label: 'Add screenshot',
-                glyph: glyphImage,
-                kind: FbButtonKind.quiet,
-                onTap: () => setState(() => _shot = true),
+                size: actionSize(context),
+                icon: Ico.image,
+                intent: const AddFeedbackScreenshotIntent(),
               ),
             ],
             padding: const EdgeInsets.fromLTRB(
@@ -632,8 +659,8 @@ class _ChatCheck extends StatelessWidget {
                   height: FeedbackSizes.checkBox,
                   child: value
                       ? Center(
-                          child: glyphIcon(
-                            glyphCheck,
+                          child: Icon20(
+                            Ico.check,
                             size: IconSize.xs,
                             color: theme.canvas,
                           ),

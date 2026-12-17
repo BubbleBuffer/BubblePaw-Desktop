@@ -5,51 +5,14 @@
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_tokens.dart';
 import 'settings_intents.dart';
 
-// Lucide glyphs that bb_ui's Ico enum lacks. The kit names its own the same
-// way; they move to Ico when bb_ui gains them.
-const LucideGlyph glyphSliders = (
-  LucideIcons.slidersHorizontal300,
-  LucideIcons.slidersHorizontal,
-  LucideIcons.slidersHorizontal500,
-);
-const LucideGlyph glyphCpu = (
-  LucideIcons.cpu300,
-  LucideIcons.cpu,
-  LucideIcons.cpu500,
-);
-const LucideGlyph glyphLayers = (
-  LucideIcons.layers300,
-  LucideIcons.layers,
-  LucideIcons.layers500,
-);
-const LucideGlyph glyphInfo = (
-  LucideIcons.info300,
-  LucideIcons.info,
-  LucideIcons.info500,
-);
-const LucideGlyph glyphChevronUp = (
-  LucideIcons.chevronUp300,
-  LucideIcons.chevronUp,
-  LucideIcons.chevronUp500,
-);
-
-/// [glyph] at [size] in [color], hidden from semantics.
-Widget glyphIcon(
-  LucideGlyph glyph, {
-  IconSize size = IconSize.md,
-  required Color color,
-}) => ExcludeSemantics(
-  child: LucideIcon(
-    lucideWeight(glyph, size.px, Stroke.regular),
-    size: size.px,
-    color: color,
-  ),
-);
+/// The height of a button: 36 by pointer, 48 by touch (the kit's buttons
+/// take their size from the caller).
+ControlSize actionSize(BuildContext context) =>
+    context.touch ? ControlSize.xxl : ControlSize.lg;
 
 /// One settings page: a title (a top bar with a back button at compact
 /// width) over [children], scrolling, no wider than 640.
@@ -160,67 +123,6 @@ class _CompactBar extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A switch with its state spelled out beside it. A disabled one is dimmed;
-/// it does not respond when the page's Action for [intent] is disabled too.
-class SwitchRow extends StatelessWidget {
-  const SwitchRow({
-    super.key,
-    required this.id,
-    required this.label,
-    required this.value,
-    required this.intent,
-    this.description,
-    this.enabled = true,
-  });
-
-  /// Names the switch for tests: the toggle's key is `toggle-<id>`.
-  final String id;
-  final String label;
-  final String? description;
-  final bool value;
-  final bool enabled;
-
-  /// The Intent for the new state.
-  final Intent Function(bool value) intent;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return SettingsRow(
-      label: label,
-      description: description,
-      trailing: Semantics(
-        label: label,
-        toggled: value,
-        enabled: enabled,
-        child: Opacity(
-          opacity: enabled ? 1 : Alpha.muted,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Toggle(key: ValueKey('toggle-$id'), value: value, intent: intent),
-              SizedBox(
-                width: SettingsSizes.switchState,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: Space.sm),
-                  child: Text(
-                    value ? 'On' : 'Off',
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.strong,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -418,52 +320,6 @@ class _RadioMark extends StatelessWidget {
   }
 }
 
-enum PillTone { good, attention, bad, plain }
-
-/// A status in a few words, with a dot. The words carry the meaning; the
-/// colour only adds to them.
-class StatePill extends StatelessWidget {
-  const StatePill(this.label, {super.key, this.tone = PillTone.plain});
-
-  final String label;
-  final PillTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    final (Color fill, Color ink) = switch (tone) {
-      PillTone.good => (theme.constructive, theme.constructiveInk),
-      PillTone.attention => (theme.attention, theme.attentionInk),
-      PillTone.bad => (theme.danger, theme.dangerInk),
-      PillTone.plain => (theme.surface2, theme.muted),
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(color: fill, borderRadius: Radii.pill),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.sm,
-          vertical: Space.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: SettingsSizes.pillDot,
-              height: SettingsSizes.pillDot,
-              decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-            ),
-            const Gap(Space.xs),
-            Text(
-              label,
-              style: ts(theme.typeScale.uiSmall, ink, weight: Weight.strong),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// A bordered group of rows on the surface, for the versions table and the
 /// provider cards.
 class GroupCard extends StatelessWidget {
@@ -515,23 +371,3 @@ class GroupCard extends StatelessWidget {
 }
 
 // Glyphs for the Tools and Skills pages.
-const LucideGlyph glyphWrench = (
-  LucideIcons.wrench300,
-  LucideIcons.wrench,
-  LucideIcons.wrench500,
-);
-const LucideGlyph glyphBookOpen = (
-  LucideIcons.bookOpen300,
-  LucideIcons.bookOpen,
-  LucideIcons.bookOpen500,
-);
-const LucideGlyph glyphPlug = (
-  LucideIcons.plug300,
-  LucideIcons.plug,
-  LucideIcons.plug500,
-);
-const LucideGlyph glyphMinus = (
-  LucideIcons.minus300,
-  LucideIcons.minus,
-  LucideIcons.minus500,
-);

@@ -14,8 +14,8 @@ import '../remote/hosts_controller.dart';
 import '../remote/link_scanner.dart';
 import '../remote/remote_controller.dart' show lastSeenText;
 import 'action_widgets.dart';
+import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart';
-import 'remote_glyphs.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
 
@@ -104,11 +104,11 @@ class _HostsSectionState extends State<HostsSection> {
     if (sure) await widget.hosts.forget(host.id);
   }
 
-  Widget _remove(SavedHostEntry h) => ActionButton(
+  Widget _remove(BuildContext context, SavedHostEntry h) => TextBtn(
+    'Remove',
     key: ValueKey('host-remove-${h.id}'),
-    label: 'Remove',
-    kind: ActionKind.quiet,
-    onTap: () => unawaited(_confirmRemove(h)),
+    size: actionSize(context),
+    intent: RemoveHostIntent(h.id),
   );
 
   @override
@@ -116,152 +116,182 @@ class _HostsSectionState extends State<HostsSection> {
     final theme = context.bb;
     final hosts = widget.hosts;
     final now = (widget.now ?? DateTime.now)();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  'Hosts you can open',
-                  style: ts(
-                    theme.typeScale.h2,
-                    theme.ink,
-                    weight: Weight.strong,
+    return Actions(
+      actions: {
+        OpenAddHostDialogIntent: IntentAction<OpenAddHostDialogIntent>(
+          (_, _) => unawaited(_add()),
+        ),
+        ReloadHostsIntent: IntentAction<ReloadHostsIntent>(
+          (_, _) => unawaited(hosts.load()),
+        ),
+        RemoveHostIntent: IntentAction<RemoveHostIntent>((i, _) {
+          for (final host in hosts.hosts) {
+            if (host.id == i.id) {
+              unawaited(_confirmRemove(host));
+              break;
+            }
+          }
+        }),
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Hosts you can open',
+                    style: ts(
+                      theme.typeScale.h2,
+                      theme.ink,
+                      weight: Weight.strong,
+                    ),
                   ),
                 ),
               ),
-            ),
-            ActionButton(
-              key: const ValueKey('hosts-add'),
-              label: 'Add a host',
-              glyph: glyphPlus,
-              onTap: () => unawaited(_add()),
-            ),
-          ],
-        ),
-        const Gap(Space.md),
-        if (hosts.error != null)
-          NoticeBox(
-            key: const ValueKey('hosts-error'),
-            tone: NoticeTone.danger,
-            trailing: ActionButton(
-              key: const ValueKey('hosts-retry'),
-              label: 'Try again',
-              glyph: glyphRefresh,
-              onTap: () => unawaited(hosts.load()),
-            ),
-            child: Text(hosts.error!),
-          )
-        else if (!hosts.loaded)
-          Text(
-            'Loading hosts…',
-            key: const ValueKey('hosts-loading'),
-            style: ts(theme.typeScale.ui, theme.muted, weight: Weight.regular),
-          )
-        else if (hosts.hosts.isEmpty)
-          Text(
-            context.touch ? 'No hosts yet.' : 'No hosts yet. Add a host to open its chats from this device.',
-            key: const ValueKey('hosts-empty'),
-            style: ts(theme.typeScale.ui, theme.muted, weight: Weight.regular),
-          )
-        else
-          for (final h in hosts.hosts)
-            Padding(
-              key: ValueKey('host-${h.id}'),
-              padding: const EdgeInsets.symmetric(vertical: Space.sm),
-              child: Row(
-                children: [
-                  glyphIcon(
-                    glyphMonitor,
-                    size: IconSize.md,
-                    color: theme.muted,
-                  ),
-                  const Gap(Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(h.label, style: ts(theme.typeScale.ui, theme.ink)),
-                        Text.rich(
-                          TextSpan(
-                            style: ts(
-                              theme.typeScale.uiSmall,
-                              theme.muted,
-                              weight: Weight.regular,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: h.id,
-                                style: ts(
-                                  theme.typeScale.uiSmall,
-                                  theme.muted,
-                                  mono: true,
-                                  weight: Weight.regular,
-                                ),
-                              ),
-                              TextSpan(
-                                text:
-                                    // One line each at phone width.
-                                    '${context.touch ? '\n' : ' · '}'
-                                    '${[viaName(h.via), if (h.lastConnected != null) lastSeenText(now, h.lastConnected).replaceFirst('Last seen', 'Opened')].join(' · ')}',
-                              ),
-                            ],
+              SecondaryButton(
+                key: const ValueKey('hosts-add'),
+                label: 'Add a host',
+                size: actionSize(context),
+                icon: Ico.plus,
+                intent: const OpenAddHostDialogIntent(),
+              ),
+            ],
+          ),
+          const Gap(Space.md),
+          if (hosts.error != null)
+            NoticeBox(
+              key: const ValueKey('hosts-error'),
+              tone: NoticeTone.danger,
+              trailing: SecondaryButton(
+                key: const ValueKey('hosts-retry'),
+                label: 'Try again',
+                size: actionSize(context),
+                icon: Ico.refresh,
+                intent: const ReloadHostsIntent(),
+              ),
+              child: Text(hosts.error!),
+            )
+          else if (!hosts.loaded)
+            Text(
+              'Loading hosts…',
+              key: const ValueKey('hosts-loading'),
+              style: ts(
+                theme.typeScale.ui,
+                theme.muted,
+                weight: Weight.regular,
+              ),
+            )
+          else if (hosts.hosts.isEmpty)
+            Text(
+              context.touch ? 'No hosts yet.' : 'No hosts yet. Add a host to open its chats from this device.',
+              key: const ValueKey('hosts-empty'),
+              style: ts(
+                theme.typeScale.ui,
+                theme.muted,
+                weight: Weight.regular,
+              ),
+            )
+          else
+            for (final h in hosts.hosts)
+              Padding(
+                key: ValueKey('host-${h.id}'),
+                padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                child: Row(
+                  children: [
+                    Icon20(Ico.monitor, size: IconSize.md, color: theme.muted),
+                    const Gap(Space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            h.label,
+                            style: ts(theme.typeScale.ui, theme.ink),
                           ),
-                          key: ValueKey('host-id-line-${h.id}'),
-                        ),
-                      ],
+                          Text.rich(
+                            TextSpan(
+                              style: ts(
+                                theme.typeScale.uiSmall,
+                                theme.muted,
+                                weight: Weight.regular,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: h.id,
+                                  style: ts(
+                                    theme.typeScale.uiSmall,
+                                    theme.muted,
+                                    mono: true,
+                                    weight: Weight.regular,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text:
+                                      // One line each at phone width.
+                                      '${context.touch ? '\n' : ' · '}'
+                                      '${[viaName(h.via), if (h.lastConnected != null) lastSeenText(now, h.lastConnected).replaceFirst('Last seen', 'Opened')].join(' · ')}',
+                                ),
+                              ],
+                            ),
+                            key: ValueKey('host-id-line-${h.id}'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const Gap(Space.sm),
-                  if (context.touch)
-                    // Side by side they leave the ID no room.
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [_presence(hosts.presenceOf(h.id)), _remove(h)],
-                    )
-                  else ...[
-                    _presence(hosts.presenceOf(h.id)),
-                    const Gap(Space.xxs),
-                    _remove(h),
+                    const Gap(Space.sm),
+                    if (context.touch)
+                      // Side by side they leave the ID no room.
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          _presence(hosts.presenceOf(h.id)),
+                          _remove(context, h),
+                        ],
+                      )
+                    else ...[
+                      _presence(hosts.presenceOf(h.id)),
+                      const Gap(Space.xxs),
+                      _remove(context, h),
+                    ],
                   ],
-                ],
+                ),
+              ),
+          // The confirmation of Remove says the same.
+          if (!context.touch) ...[
+            const Gap(Space.md),
+            Text(
+              'Removing a host deletes its pairing from this device. The host '
+              'keeps your device in its list until it is revoked there.',
+              style: ts(
+                theme.typeScale.uiSmall,
+                theme.muted,
+                weight: Weight.regular,
               ),
             ),
-        // The confirmation of Remove says the same.
-        if (!context.touch) ...[
-          const Gap(Space.md),
-          Text(
-            'Removing a host deletes its pairing from this device. The host '
-            'keeps your device in its list until it is revoked there.',
-            style: ts(
-              theme.typeScale.uiSmall,
-              theme.muted,
-              weight: Weight.regular,
-            ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
   Widget _presence(HostPresenceKind? kind) => switch (kind) {
-    HostPresenceKind.online => const StatePill(
+    HostPresenceKind.online => const StatusPill(
       'Online',
       key: ValueKey('host-presence'),
-      tone: PillTone.good,
+      kind: StatusKind.positive,
     ),
-    HostPresenceKind.offline => const StatePill(
+    HostPresenceKind.offline => const StatusPill(
       'Offline',
       key: ValueKey('host-presence'),
     ),
-    HostPresenceKind.unknown => const StatePill(
+    HostPresenceKind.unknown => const StatusPill(
       'Not checked',
       key: ValueKey('host-presence'),
     ),
-    null => const StatePill('Checking', key: ValueKey('host-presence')),
+    null => const StatusPill('Checking', key: ValueKey('host-presence')),
   };
 }
 
@@ -287,7 +317,7 @@ Future<void> showAddHostDialog(
     } else {
       await showModalPanel<void>(
         context,
-        (_) => SizeClassBuilder(builder: (_, _) => AddHostDialog(flow: flow)),
+        (_) => AdaptiveLayout(builder: (_, _) => AddHostDialog(flow: flow)),
         width: Panels.addHost.width,
         height: Panels.addHost.height,
         shrink: true,
@@ -338,11 +368,29 @@ class _AddHostDialogState extends State<AddHostDialog> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _flow,
-    builder: (context, _) => switch (_flow.step) {
-      AddHostStep.enter => _enter(context),
-      AddHostStep.compare => _compare(context),
-      AddHostStep.added => _added(context),
-    },
+    builder: (context, _) => Actions(
+      actions: {
+        ScanHostCodeIntent: IntentAction<ScanHostCodeIntent>(
+          (_, _) => unawaited(_scan()),
+          enabled: (_) => !_flow.busy,
+        ),
+        ConnectHostIntent: IntentAction<ConnectHostIntent>(
+          (_, _) => unawaited(_flow.connect(_link.text)),
+          enabled: (_) => _link.text.trim().isNotEmpty && !_flow.busy,
+        ),
+        CancelAddHostIntent: IntentAction<CancelAddHostIntent>(
+          (_, _) => unawaited(_flow.cancel()),
+        ),
+        CloseAddHostIntent: IntentAction<CloseAddHostIntent>(
+          (_, context) => Navigator.of(context).maybePop(),
+        ),
+      },
+      child: switch (_flow.step) {
+        AddHostStep.enter => _enter(context),
+        AddHostStep.compare => _compare(context),
+        AddHostStep.added => _added(context),
+      },
+    ),
   );
 
   /// The dialog on a computer; on a phone a full screen with the actions
@@ -406,17 +454,24 @@ class _AddHostDialogState extends State<AddHostDialog> {
     final theme = context.bb;
     final touch = context.touch;
     final scanner = linkScanner != null;
-    final ready = _link.text.trim().isNotEmpty && !_flow.busy;
-    final connect = ActionButton(
-      key: const ValueKey('add-host-connect'),
-      label: 'Connect',
-      stretch: touch,
-      kind: touch && scanner ? ActionKind.outline : ActionKind.primary,
-      onTap: ready ? () => unawaited(_flow.connect(_link.text)) : () {},
-    );
+    final connect = touch && scanner
+        ? SecondaryButton(
+            key: const ValueKey('add-host-connect'),
+            label: 'Connect',
+            size: actionSize(context),
+            expand: true,
+            intent: const ConnectHostIntent(),
+          )
+        : PrimaryButton(
+            key: const ValueKey('add-host-connect'),
+            label: 'Connect',
+            size: actionSize(context),
+            expand: touch,
+            intent: const ConnectHostIntent(),
+          );
     final busy = Row(
       children: [
-        glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+        Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
         const Gap(Space.xs),
         // The buttons leave little room on a phone.
         Flexible(
@@ -439,13 +494,13 @@ class _AddHostDialogState extends State<AddHostDialog> {
       step: 'Step 1 of 2',
       body: [
         if (scanner) ...[
-          ActionButton(
+          PrimaryButton(
             key: const ValueKey('add-host-scan'),
             label: 'Scan QR code',
-            stretch: touch,
-            kind: ActionKind.primary,
-            glyph: glyphScanLine,
-            onTap: _flow.busy ? () {} : () => unawaited(_scan()),
+            size: actionSize(context),
+            expand: touch,
+            icon: Ico.scanLine,
+            intent: const ScanHostCodeIntent(),
           ),
           if (touch)
             const Gap(Space.xl)
@@ -519,10 +574,11 @@ class _AddHostDialogState extends State<AddHostDialog> {
       actions: [
         // The screen of a phone has its back button.
         if (!touch)
-          ActionButton(
+          SecondaryButton(
             key: const ValueKey('add-host-cancel'),
             label: 'Cancel',
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const CloseAddHostIntent(),
           ),
         if (!touch) connect,
       ],
@@ -563,7 +619,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ),
         Row(
           children: [
-            glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+            Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
             const Gap(Space.sm),
             Text(
               'Waiting for the host to confirm.',
@@ -577,11 +633,12 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ),
       ],
       actions: [
-        ActionButton(
+        SecondaryButton(
           key: const ValueKey('add-host-back'),
           label: 'Cancel',
-          stretch: context.touch,
-          onTap: () => unawaited(_flow.cancel()),
+          size: actionSize(context),
+          expand: context.touch,
+          intent: const CancelAddHostIntent(),
         ),
       ],
     );
@@ -615,12 +672,12 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ),
       ],
       actions: [
-        ActionButton(
+        PrimaryButton(
           key: const ValueKey('add-host-done'),
           label: 'Done',
-          stretch: context.touch,
-          kind: ActionKind.primary,
-          onTap: () => Navigator.of(context).maybePop(),
+          size: actionSize(context),
+          expand: context.touch,
+          intent: const CloseAddHostIntent(),
         ),
       ],
     );

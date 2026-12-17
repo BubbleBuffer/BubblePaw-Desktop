@@ -7,8 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../config.dart';
-import '../settings/remote_glyphs.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
+import 'workspace_menu_intents.dart';
 
 /// One host in the switcher: this computer (id null) or a saved host.
 class HostChoice {
@@ -115,38 +114,54 @@ class WorkspaceMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.bb;
     final menu = hosts;
-    return Align(
-      alignment: Alignment.topLeft,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Space.sm,
-          Space.xxxl,
-          Space.sm,
-          Space.sm,
+    return Actions(
+      actions: {
+        PickWorkspaceIntent: IntentAction<PickWorkspaceIntent>(
+          (i, _) => onPick(i.path),
         ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: MenuSizes.workspaceMenu.min,
-            maxWidth: MenuSizes.workspaceMenu.max,
+        OpenFolderIntent: IntentAction<OpenFolderIntent>(
+          (_, _) => onOpenFolder(),
+        ),
+        if (menu != null)
+          PickHostIntent: IntentAction<PickHostIntent>(
+            (i, _) => menu.onPick(i.id),
           ),
-          child: Semantics(
-            container: true,
-            label: menu == null ? 'Workspaces' : 'Hosts and workspaces',
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.surface,
-                border: Border.all(color: theme.seam),
-                borderRadius: BorderRadius.circular(Radii.lg),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.xxs),
-                child: menu == null
-                    ? _body(theme, const [])
-                    : ListenableBuilder(
-                        listenable: menu.listenable,
-                        builder: (context, _) =>
-                            _body(theme, menu.choices(), menu: menu),
-                      ),
+        if (menu != null)
+          AddHostIntent: IntentAction<AddHostIntent>((_, _) => menu.onAdd()),
+      },
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.sm,
+            Space.xxxl,
+            Space.sm,
+            Space.sm,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: MenuSizes.workspaceMenu.min,
+              maxWidth: MenuSizes.workspaceMenu.max,
+            ),
+            child: Semantics(
+              container: true,
+              label: menu == null ? 'Workspaces' : 'Hosts and workspaces',
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.surface,
+                  border: Border.all(color: theme.seam),
+                  borderRadius: BorderRadius.circular(Radii.lg),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.xxs),
+                  child: menu == null
+                      ? _body(theme, const [])
+                      : ListenableBuilder(
+                          listenable: menu.listenable,
+                          builder: (context, _) =>
+                              _body(theme, menu.choices(), menu: menu),
+                        ),
+                ),
               ),
             ),
           ),
@@ -170,36 +185,38 @@ class WorkspaceMenu extends StatelessWidget {
       children: [
         if (menu != null) ...[
           for (var i = 0; i < choices.length; i++)
-            _Row(
+            MenuItem(
               key: ValueKey('host-menu-item-${choices[i].id ?? 'local'}'),
-              title: choices[i].name,
+              label: choices[i].name,
               detail: choices[i].state,
-              dot: choices[i].dot,
+              leading: _statusDot(theme, choices[i].dot),
               selected: choices[i].selected,
-              onTap: () => menu.onPick(choices[i].id),
+              trailing: choices[i].selected ? _openTag(theme) : null,
+              intent: PickHostIntent(choices[i].id),
             ),
-          _Row(
+          MenuItem(
             key: const ValueKey('host-menu-add'),
-            title: 'Add a host',
-            glyph: glyphPlus,
-            onTap: menu.onAdd,
+            label: 'Add a host',
+            icon: Ico.plus,
+            intent: const AddHostIntent(),
           ),
           if (!remoteOpen) _divider(theme),
         ],
         if (!remoteOpen) ...[
           for (var i = 0; i < workspaces.length; i++)
-            _Row(
+            MenuItem(
               key: ValueKey('workspace-menu-item-$i'),
-              title: workspaceFolderName(workspaces[i]),
+              label: workspaceFolderName(workspaces[i]),
               detail: workspaces[i],
               selected: workspaces[i] == current,
-              onTap: () => onPick(workspaces[i]),
+              trailing: workspaces[i] == current ? _openTag(theme) : null,
+              intent: PickWorkspaceIntent(workspaces[i]),
             ),
           if (workspaces.isNotEmpty) _divider(theme),
-          _Row(
+          MenuItem(
             key: const ValueKey('workspace-menu-open-folder'),
-            title: 'Open folder…',
-            onTap: onOpenFolder,
+            label: 'Open folder…',
+            intent: const OpenFolderIntent(),
           ),
         ],
       ],
@@ -207,139 +224,18 @@ class WorkspaceMenu extends StatelessWidget {
   }
 }
 
-class _Row extends StatefulWidget {
-  const _Row({
-    super.key,
-    required this.title,
-    required this.onTap,
-    this.detail,
-    this.selected = false,
-    this.dot,
-    this.glyph,
-    this.tall = false,
-  });
+Widget _statusDot(BbTheme theme, bool lit) => DecoratedBox(
+  decoration: BoxDecoration(
+    color: lit ? theme.constructiveInk : theme.faint,
+    shape: BoxShape.circle,
+  ),
+  child: const SizedBox.square(dimension: Sizes.dot),
+);
 
-  /// A touch-sized row (the phone's sheet).
-  final bool tall;
-
-  /// A status dot before the title: lit or not; null for none.
-  final bool? dot;
-  final LucideGlyph? glyph;
-  final String title;
-  final String? detail;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  State<_Row> createState() => _RowState();
-}
-
-class _RowState extends State<_Row> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Semantics(
-      button: true,
-      selected: widget.selected,
-      label: widget.detail == null
-          ? widget.title
-          : '${widget.title}, ${widget.detail}',
-      excludeSemantics: true,
-      onTap: widget.onTap,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: ColoredBox(
-            color: _hover
-                ? theme.railHover
-                : theme.railHover.withValues(alpha: 0),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.tall ? Space.lg : Space.md,
-                vertical: widget.tall ? Space.md : Space.xs,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: widget.tall ? ControlSize.sm.height : 0,
-                ),
-                child: Row(
-                  children: [
-                    if (widget.glyph != null) ...[
-                      glyphIcon(
-                        widget.glyph!,
-                        size: IconSize.sm,
-                        color: theme.muted,
-                      ),
-                      const Gap(Space.sm),
-                    ],
-                    if (widget.dot != null) ...[
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: widget.dot!
-                              ? theme.constructiveInk
-                              : theme.faint,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox.square(dimension: Sizes.dot),
-                      ),
-                      const Gap(Space.md),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ts(
-                              theme.typeScale.ui,
-                              theme.ink,
-                              weight: widget.selected
-                                  ? Weight.strong
-                                  : Weight.regular,
-                            ),
-                          ),
-                          if (widget.detail != null)
-                            Text(
-                              widget.detail!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: ts(
-                                theme.typeScale.uiSmall,
-                                theme.faint,
-                                weight: Weight.regular,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (widget.selected)
-                      Text(
-                        'Open',
-                        style: ts(
-                          theme.typeScale.uiSmall,
-                          theme.muted,
-                          weight: Weight.regular,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+Widget _openTag(BbTheme theme) => Text(
+  'Open',
+  style: ts(theme.typeScale.uiSmall, theme.muted, weight: Weight.regular),
+);
 
 /// The phone's host switcher: a sheet from the bottom with the saved hosts
 /// and "Add a host". Picking a host or adding one closes it first.
@@ -377,83 +273,87 @@ class HostSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    final radius = BorderRadius.vertical(
-      top: Radius.circular(theme.radii.sheet),
-    );
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        scopesRoute: true,
-        namesRoute: true,
-        label: 'Hosts',
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.surface,
-            borderRadius: radius,
-            border: Border(top: BorderSide(color: theme.seam)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom + Space.sm,
+    final radius = BorderRadius.vertical(top: Radius.circular(Radii.sheet));
+    return Actions(
+      actions: {
+        PickHostIntent: IntentAction<PickHostIntent>(
+          (i, _) => hosts.onPick(i.id),
+        ),
+        AddHostIntent: IntentAction<AddHostIntent>((_, _) => hosts.onAdd()),
+      },
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          scopesRoute: true,
+          namesRoute: true,
+          label: 'Hosts',
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.surface,
+              borderRadius: radius,
+              border: Border(top: BorderSide(color: theme.seam)),
             ),
-            child: ListenableBuilder(
-              listenable: hosts.listenable,
-              builder: (context, _) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.lg,
-                      Space.sm,
-                      Space.sm,
-                      Space.xxs,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              'Hosts',
-                              style: ts(
-                                theme.typeScale.h2,
-                                theme.ink,
-                                weight: Weight.strong,
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + Space.sm,
+              ),
+              child: ListenableBuilder(
+                listenable: hosts.listenable,
+                builder: (context, _) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.lg,
+                        Space.sm,
+                        Space.sm,
+                        Space.xxs,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                'Hosts',
+                                style: ts(
+                                  theme.typeScale.h2,
+                                  theme.ink,
+                                  weight: Weight.strong,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        IconBtn(
-                          Ico.close,
-                          key: const ValueKey('host-sheet-close'),
-                          size: ControlSize.xl,
-                          semanticLabel: 'Close',
-                          intent: const DismissIntent(),
-                        ),
-                      ],
+                          IconBtn(
+                            Ico.close,
+                            key: const ValueKey('host-sheet-close'),
+                            size: ControlSize.xl,
+                            semanticLabel: 'Close',
+                            intent: const DismissIntent(),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  for (final choice in hosts.choices())
-                    _Row(
-                      key: ValueKey('host-menu-item-${choice.id ?? 'local'}'),
-                      title: choice.name,
-                      detail: choice.state,
-                      dot: choice.dot,
-                      selected: choice.selected,
-                      tall: true,
-                      onTap: () => hosts.onPick(choice.id),
+                    for (final choice in hosts.choices())
+                      SheetItem(
+                        key: ValueKey('host-menu-item-${choice.id ?? 'local'}'),
+                        label: choice.name,
+                        detail: choice.state,
+                        leading: _statusDot(theme, choice.dot),
+                        selected: choice.selected,
+                        intent: PickHostIntent(choice.id),
+                      ),
+                    SheetItem(
+                      key: const ValueKey('host-menu-add'),
+                      label: 'Add a host',
+                      icon: Ico.plus,
+                      intent: const AddHostIntent(),
                     ),
-                  _Row(
-                    key: const ValueKey('host-menu-add'),
-                    title: 'Add a host',
-                    glyph: glyphPlus,
-                    tall: true,
-                    onTap: hosts.onAdd,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -123,10 +123,16 @@ class _AboutPageState extends State<AboutPage> {
     ViewFeedbackIntent: IntentAction<ViewFeedbackIntent>(
       (_, _) => widget.onViewFeedback(),
     ),
+    ReviewUpdateIntent: IntentAction<ReviewUpdateIntent>(
+      (_, _) => _updates.review(),
+    ),
+    CheckForUpdatesIntent: IntentAction<CheckForUpdatesIntent>(
+      (_, _) => unawaited(_updates.check()),
+      enabled: (_) => _updates.phase is! UpdateChecking,
+    ),
   };
 
   Widget _phonePage(BuildContext context) {
-    final theme = context.bb;
     return Actions(
       actions: _actions(),
       child: SettingsPage(
@@ -147,11 +153,7 @@ class _AboutPageState extends State<AboutPage> {
             trailing: OutlineButton(
               key: const ValueKey('about-licences'),
               label: 'View',
-              icon: Icon20(
-                Ico.chevronRight,
-                size: IconSize.sm,
-                color: theme.ink,
-              ),
+              icon: Ico.chevronRight,
               intent: const OpenLicencesIntent(),
             ),
           ),
@@ -163,7 +165,6 @@ class _AboutPageState extends State<AboutPage> {
   @override
   Widget build(BuildContext context) {
     if (widget.phone) return _phonePage(context);
-    final theme = context.bb;
     final prefs = _host.prefs;
     final phase = _updates.phase;
     final checking = phase is UpdateChecking;
@@ -189,14 +190,18 @@ class _AboutPageState extends State<AboutPage> {
         backKey: const ValueKey('settings-page-back'),
         children: [
           const SettingsHeading('Updates'),
-          SwitchRow(
-            id: 'auto-update',
+          SettingsRow(
             label: 'Check for updates automatically',
             description:
                 'Looks at GitHub releases when BubblePaw starts, at most once '
                 'a day.',
-            value: prefs.checkUpdates,
-            intent: SetAutomaticUpdatesIntent.new,
+            trailing: Toggle(
+              key: const ValueKey('toggle-auto-update'),
+              value: prefs.checkUpdates,
+              intent: SetAutomaticUpdatesIntent.new,
+              label: prefs.checkUpdates ? 'On' : 'Off',
+              semanticLabel: 'Check for updates automatically',
+            ),
           ),
           SettingsRow(
             label: 'BubblePaw $buildVersion',
@@ -207,17 +212,18 @@ class _AboutPageState extends State<AboutPage> {
               alignment: WrapAlignment.end,
               children: [
                 if (available)
-                  ActionButton(
+                  PrimaryButton(
                     key: const ValueKey('update-review'),
                     label: 'Review update',
-                    kind: ActionKind.primary,
-                    onTap: _updates.review,
+                    intent: const ReviewUpdateIntent(),
+                    size: actionSize(context),
                   ),
-                ActionButton(
+                SecondaryButton(
                   key: const ValueKey('update-check'),
                   label: 'Check for updates',
-                  glyph: glyphRefresh,
-                  onTap: checking ? () {} : () => unawaited(_updates.check()),
+                  intent: const CheckForUpdatesIntent(),
+                  size: actionSize(context),
+                  icon: Ico.refresh,
                 ),
               ],
             ),
@@ -312,11 +318,7 @@ class _AboutPageState extends State<AboutPage> {
             trailing: OutlineButton(
               key: const ValueKey('about-licences'),
               label: 'View',
-              icon: Icon20(
-                Ico.chevronRight,
-                size: IconSize.sm,
-                color: theme.ink,
-              ),
+              icon: Ico.chevronRight,
               intent: const OpenLicencesIntent(),
             ),
           ),

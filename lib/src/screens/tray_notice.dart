@@ -5,7 +5,6 @@ import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../settings/settings_widgets.dart';
 import 'screen_intents.dart';
 
 class TrayNotice extends StatelessWidget {
@@ -34,7 +33,7 @@ class TrayNotice extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              glyphIcon(glyphInfo, color: theme.muted),
+              Icon20(Ico.info, size: IconSize.md, color: theme.muted),
               const Gap(Space.md),
               Flexible(
                 child: Text(

@@ -627,9 +627,9 @@ class _ProviderCard extends StatelessWidget {
     final usable = keySet || !needsKey;
     final fromEnvironment = status?.source == ProviderKeySource.environment;
     final blocked = controls?.blocked;
-    final pill = StatePill(
+    final pill = StatusPill(
       keySet ? 'Key set' : 'No key',
-      tone: keySet ? PillTone.good : PillTone.attention,
+      kind: keySet ? StatusKind.positive : StatusKind.attention,
     );
     final button = controls == null
         ? null
@@ -950,7 +950,7 @@ class _ModelRowState extends State<_ModelRow> {
     final make = widget.onMakeDefault;
     final shown = compact || _hover || _focus || widget.making;
     final Widget? trailing = widget.isDefault
-        ? const StatePill('Default', tone: PillTone.good)
+        ? const StatusPill('Default', kind: StatusKind.positive)
         : make == null
         ? null
         : Opacity(

@@ -11,7 +11,6 @@ import 'package:flutter/widgets.dart';
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import '../feedback/feedback_controller.dart';
-import '../feedback/glyphs.dart';
 import '../host_controller.dart';
 import '../rust/api/hosts.dart' show HostPresenceKind;
 import '../platform/releases.dart';
@@ -23,7 +22,6 @@ import 'licences_page.dart';
 import 'mcp_page.dart';
 import 'mcp_servers.dart' show McpPhase, mcpPhase;
 import 'models_page.dart';
-import 'remote_glyphs.dart';
 import 'remote_page.dart';
 import 'settings_section.dart';
 import 'settings_widgets.dart';
@@ -200,16 +198,16 @@ class _SettingsShellState extends State<SettingsShell> {
     SettingsSection.about => 'BubblePaw $appVersion',
   };
 
-  LucideGlyph _glyph(SettingsSection section) => switch (section) {
-    SettingsSection.general => glyphSliders,
-    SettingsSection.models => glyphLayers,
-    SettingsSection.tools => glyphWrench,
-    SettingsSection.mcp => glyphPlug,
-    SettingsSection.skills => glyphBookOpen,
-    SettingsSection.trust => glyphShieldCheck,
-    SettingsSection.remote => glyphGlobe,
-    SettingsSection.feedback => glyphMessageSquareText,
-    SettingsSection.about => glyphInfo,
+  Ico _glyph(SettingsSection section) => switch (section) {
+    SettingsSection.general => Ico.slidersHorizontal,
+    SettingsSection.models => Ico.layers,
+    SettingsSection.tools => Ico.wrench,
+    SettingsSection.mcp => Ico.plug,
+    SettingsSection.skills => Ico.bookOpen,
+    SettingsSection.trust => Ico.shieldCheck,
+    SettingsSection.remote => Ico.globe,
+    SettingsSection.feedback => Ico.messageSquareText,
+    SettingsSection.about => Ico.info,
   };
 
   Widget _page(SettingsSection section, {VoidCallback? onBack}) {
@@ -299,7 +297,7 @@ class _SettingsShellState extends State<SettingsShell> {
     final theme = context.bb;
     return ColoredBox(
       color: theme.canvas,
-      child: SizeClassBuilder(
+      child: AdaptiveLayout(
         builder: (context, size) {
           if (size.isCompact) {
             final section = _section;
@@ -359,7 +357,7 @@ class _Nav extends StatelessWidget {
 
   final List<SettingsSection> sections;
   final SettingsSection selected;
-  final LucideGlyph Function(SettingsSection) glyphOf;
+  final Ico Function(SettingsSection) glyphOf;
   final ValueChanged<SettingsSection> onSelect;
   final VoidCallback? onClose;
 
@@ -454,7 +452,7 @@ class _NavItem extends StatelessWidget {
   });
 
   final String title;
-  final LucideGlyph glyph;
+  final Ico glyph;
   final bool selected;
   final VoidCallback onTap;
 
@@ -477,7 +475,11 @@ class _NavItem extends StatelessWidget {
         ),
         child: Row(
           children: [
-            glyphIcon(glyph, color: selected ? theme.ink : theme.muted),
+            Icon20(
+              glyph,
+              size: IconSize.md,
+              color: selected ? theme.ink : theme.muted,
+            ),
             const Gap(Space.md),
             Expanded(
               child: Text(
@@ -518,7 +520,7 @@ class _ListRow extends StatelessWidget {
 
   /// Null or empty draws the row without a summary line.
   final String? summary;
-  final LucideGlyph glyph;
+  final Ico glyph;
   final VoidCallback onTap;
 
   @override
@@ -539,7 +541,7 @@ class _ListRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: SettingsSizes.listRow),
           child: Row(
             children: [
-              glyphIcon(glyph, size: IconSize.lg, color: theme.muted),
+              Icon20(glyph, size: IconSize.lg, color: theme.muted),
               const Gap(Space.lg),
               Expanded(
                 child: Column(

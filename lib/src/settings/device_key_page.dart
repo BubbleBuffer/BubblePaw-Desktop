@@ -14,8 +14,8 @@ import '../platform/releases.dart';
 import '../remote/remote_access.dart';
 import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
+import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart';
-import 'remote_glyphs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
@@ -41,16 +41,52 @@ class DeviceKeyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.bb;
     final key = remote.key;
     final compact = sizeClassOf(context).isCompact;
     return Actions(
       actions: {
+        DeviceKeyBackIntent: IntentAction<DeviceKeyBackIntent>(
+          (_, _) => onBack(),
+        ),
+        CopyDeviceIdIntent: IntentAction<CopyDeviceIdIntent>(
+          (_, _) => unawaited(services.copy(key?.id ?? '')),
+        ),
+        OpenKeyExportIntent: IntentAction<OpenKeyExportIntent>(
+          (_, _) => unawaited(
+            showModalPanel<void>(
+              context,
+              (_) => AdaptiveLayout(
+                builder: (_, _) =>
+                    _ExportDialog(remote: remote, services: services),
+              ),
+              width: Panels.keyExport.width,
+              height: Panels.keyExport.height,
+              shrink: true,
+            ),
+          ),
+        ),
+        OpenKeyImportIntent: IntentAction<OpenKeyImportIntent>(
+          (_, _) => unawaited(
+            showModalPanel<void>(
+              context,
+              (_) => AdaptiveLayout(
+                builder: (_, _) => _ImportDialog(
+                  remote: remote,
+                  services: services,
+                  hostCount: hostCount,
+                ),
+              ),
+              width: Panels.keyImport.width,
+              height: Panels.keyImport.height,
+              shrink: true,
+            ),
+          ),
+        ),
         AskRegenerateKeyIntent: IntentAction<AskRegenerateKeyIntent>(
           (_, _) => unawaited(
             showModalPanel<void>(
               context,
-              (_) => SizeClassBuilder(
+              (_) => AdaptiveLayout(
                 builder: (_, _) =>
                     _RegenerateDialog(remote: remote, hostCount: hostCount),
               ),
@@ -71,12 +107,12 @@ class DeviceKeyPage extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: Space.lg),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: ActionButton(
+                child: TextBtn(
+                  'Remote access',
                   key: const ValueKey('key-back'),
-                  label: 'Remote access',
-                  kind: ActionKind.quiet,
-                  glyph: glyphChevronLeft,
-                  onTap: onBack,
+                  size: actionSize(context),
+                  icon: Ico.chevronLeft,
+                  intent: const DeviceKeyBackIntent(),
                 ),
               ),
             ),
@@ -87,12 +123,12 @@ class DeviceKeyPage extends StatelessWidget {
                 'Device ID',
                 key?.id ?? '',
                 valueKey: const ValueKey('key-id'),
-                trailing: ActionButton(
+                trailing: TextBtn(
+                  'Copy',
                   key: const ValueKey('key-copy'),
-                  label: 'Copy',
-                  kind: ActionKind.quiet,
-                  glyph: glyphCopy,
-                  onTap: () => unawaited(services.copy(key?.id ?? '')),
+                  size: actionSize(context),
+                  icon: Ico.copy,
+                  intent: const CopyDeviceIdIntent(),
                 ),
               ),
               SettingsKeyValueRow(
@@ -109,47 +145,24 @@ class DeviceKeyPage extends StatelessWidget {
             description:
                 'Saves a .bpkey file locked with a passphrase you choose. The '
                 'same key works in other BubbleBuffer apps.',
-            trailing: ActionButton(
+            trailing: SecondaryButton(
               key: const ValueKey('key-export'),
               label: 'Export…',
-              glyph: glyphDownload,
-              onTap: () => unawaited(
-                showModalPanel<void>(
-                  context,
-                  (_) => SizeClassBuilder(
-                    builder: (_, _) =>
-                        _ExportDialog(remote: remote, services: services),
-                  ),
-                  width: Panels.keyExport.width,
-                  height: Panels.keyExport.height,
-                  shrink: true,
-                ),
-              ),
+              size: actionSize(context),
+              icon: Ico.download,
+              intent: const OpenKeyExportIntent(),
             ),
           ),
           SettingsRow(
             label: 'Import key file',
             description:
                 "Replaces this device's key. Existing pairings stop working.",
-            trailing: ActionButton(
+            trailing: SecondaryButton(
               key: const ValueKey('key-import'),
               label: 'Import…',
-              glyph: glyphFolderOpen,
-              onTap: () => unawaited(
-                showModalPanel<void>(
-                  context,
-                  (_) => SizeClassBuilder(
-                    builder: (_, _) => _ImportDialog(
-                      remote: remote,
-                      services: services,
-                      hostCount: hostCount,
-                    ),
-                  ),
-                  width: Panels.keyImport.width,
-                  height: Panels.keyImport.height,
-                  shrink: true,
-                ),
-              ),
+              size: actionSize(context),
+              icon: Ico.folderOpen,
+              intent: const OpenKeyImportIntent(),
             ),
           ),
           const SettingsHeading('Regenerate', top: Space.md),
@@ -165,11 +178,7 @@ class DeviceKeyPage extends StatelessWidget {
               key: const ValueKey('key-regenerate'),
               label: 'Regenerate device key…',
               danger: true,
-              icon: glyphIcon(
-                glyphTrash,
-                size: IconSize.sm,
-                color: theme.dangerInk,
-              ),
+              icon: Ico.trash,
               intent: const AskRegenerateKeyIntent(),
             ),
           ),
@@ -294,70 +303,76 @@ class _ExportDialogState extends State<_ExportDialog> {
           ),
         ],
         footer: dialogFooter([
-          ActionButton(
+          PrimaryButton(
             key: const ValueKey('export-done'),
             label: 'Done',
-            kind: ActionKind.primary,
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const DismissIntent(),
           ),
         ]),
       );
     }
-    return DialogFrame(
-      title: 'Export key file',
-      body: [
-        Text(
-          "The file holds this device's key. Anyone with the file and "
-          'passphrase can act as this device.',
-          style: ts(theme.typeScale.ui, theme.ink),
+    return Actions(
+      actions: {
+        SaveKeyFileIntent: IntentAction<SaveKeyFileIntent>(
+          (_, _) => unawaited(_save()),
+          enabled: (_) => _ready && !_busy,
         ),
-        const Gap(Space.md),
-        LabeledField(
-          label: 'Passphrase',
-          hint: 'At least 8 characters.',
-          error: _short ? 'Use at least 8 characters.' : '',
-          child: TextBox(
-            controller: _first,
-            fieldKey: const ValueKey('export-pass1'),
-            label: 'Passphrase',
-            obscure: true,
-            invalid: _short,
-          ),
-        ),
-        LabeledField(
-          label: 'Repeat the passphrase',
-          error: _differs ? 'The passphrases differ.' : '',
-          child: TextBox(
-            controller: _second,
-            fieldKey: const ValueKey('export-pass2'),
-            label: 'Repeat the passphrase',
-            obscure: true,
-            invalid: _differs,
-          ),
-        ),
-        if (_error != null)
+      },
+      child: DialogFrame(
+        title: 'Export key file',
+        body: [
           Text(
-            _error!,
-            key: const ValueKey('export-error'),
-            style: ts(theme.typeScale.ui, theme.dangerInk),
+            "The file holds this device's key. Anyone with the file and "
+            'passphrase can act as this device.',
+            style: ts(theme.typeScale.ui, theme.ink),
           ),
-      ],
-      footer: dialogFooter([
-        ActionButton(
-          label: 'Cancel',
-          onTap: () => Navigator.of(context).maybePop(),
-        ),
-        Opacity(
-          opacity: _ready ? 1 : Alpha.muted,
-          child: ActionButton(
+          const Gap(Space.md),
+          LabeledField(
+            label: 'Passphrase',
+            hint: 'At least 8 characters.',
+            error: _short ? 'Use at least 8 characters.' : '',
+            child: TextBox(
+              controller: _first,
+              fieldKey: const ValueKey('export-pass1'),
+              label: 'Passphrase',
+              obscure: true,
+              invalid: _short,
+            ),
+          ),
+          LabeledField(
+            label: 'Repeat the passphrase',
+            error: _differs ? 'The passphrases differ.' : '',
+            child: TextBox(
+              controller: _second,
+              fieldKey: const ValueKey('export-pass2'),
+              label: 'Repeat the passphrase',
+              obscure: true,
+              invalid: _differs,
+            ),
+          ),
+          if (_error != null)
+            Text(
+              _error!,
+              key: const ValueKey('export-error'),
+              style: ts(theme.typeScale.ui, theme.dangerInk),
+            ),
+        ],
+        footer: dialogFooter([
+          SecondaryButton(
+            label: 'Cancel',
+            size: actionSize(context),
+            intent: const DismissIntent(),
+          ),
+          PrimaryButton(
             key: const ValueKey('export-save'),
             label: 'Save key file',
-            kind: ActionKind.primary,
-            glyph: glyphDownload,
-            onTap: _ready && !_busy ? () => unawaited(_save()) : () {},
+            size: actionSize(context),
+            icon: Ico.download,
+            intent: const SaveKeyFileIntent(),
           ),
-        ),
-      ]),
+        ]),
+      ),
     );
   }
 }
@@ -443,11 +458,11 @@ class _ImportDialogState extends State<_ImportDialog> {
           ),
         ],
         footer: dialogFooter([
-          ActionButton(
+          PrimaryButton(
             key: const ValueKey('import-close'),
             label: 'Done',
-            kind: ActionKind.primary,
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const DismissIntent(),
           ),
         ]),
       );
@@ -456,6 +471,9 @@ class _ImportDialogState extends State<_ImportDialog> {
     final ready = _file != null && _pass.text.isNotEmpty;
     return Actions(
       actions: {
+        ChooseKeyFileIntent: IntentAction<ChooseKeyFileIntent>(
+          (_, _) => unawaited(_choose()),
+        ),
         ImportKeyIntent: IntentAction<ImportKeyIntent>(
           (_, _) => unawaited(_import()),
           enabled: (_) => ready && !_busy,
@@ -492,11 +510,12 @@ class _ImportDialogState extends State<_ImportDialog> {
                   ),
                 ),
                 const Gap(Space.sm),
-                ActionButton(
+                SecondaryButton(
                   key: const ValueKey('import-choose'),
                   label: 'Choose file…',
-                  glyph: glyphFolderOpen,
-                  onTap: () => unawaited(_choose()),
+                  size: actionSize(context),
+                  icon: Ico.folderOpen,
+                  intent: const ChooseKeyFileIntent(),
                 ),
               ],
             ),
@@ -514,9 +533,10 @@ class _ImportDialogState extends State<_ImportDialog> {
           ),
         ],
         footer: dialogFooter([
-          ActionButton(
+          SecondaryButton(
             label: 'Cancel',
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const DismissIntent(),
           ),
           Opacity(
             opacity: ready ? 1 : Alpha.muted,
@@ -582,11 +602,11 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
           ),
         ],
         footer: dialogFooter([
-          ActionButton(
+          PrimaryButton(
             key: const ValueKey('regen-close'),
             label: 'Done',
-            kind: ActionKind.primary,
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const DismissIntent(),
           ),
         ]),
       );
@@ -623,19 +643,16 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
           ],
         ],
         footer: dialogFooter([
-          ActionButton(
+          SecondaryButton(
             label: 'Cancel',
-            onTap: () => Navigator.of(context).maybePop(),
+            size: actionSize(context),
+            intent: const DismissIntent(),
           ),
           OutlineButton(
             key: const ValueKey('regen-confirm'),
             label: 'Regenerate and clear pairings',
             danger: true,
-            icon: glyphIcon(
-              glyphTrash,
-              size: IconSize.sm,
-              color: theme.dangerInk,
-            ),
+            icon: Ico.trash,
             intent: const RegenerateKeyIntent(),
           ),
         ]),

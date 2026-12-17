@@ -21,14 +21,12 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 `agent_kit`, `agent_kit_core` and `agent_kit_bubblepaw` come from
-`BubbleBuffer/agent-kit` at a commit hash (currently v0.23.0, `f8681d7`). The ref is the commit hash
+`BubbleBuffer/agent-kit` at a commit hash (currently v0.24.0, `3df010f`). The ref is the commit hash
 because the kit's packages depend on each other by path inside that repository,
 and pub resolves those to the hash; a tag in the app would conflict with it.
-v0.15.2 added `BubblePawBackend.connectionLost` (idle exit detection); v0.15.3
-added "Rewind from here" and hides the empty ledger.
 `flutter_rust_bridge` is pinned to `2.13.0`, the version of the generated bindings, and
 `bubblepaw_desktop_native` is a path dependency on `native/`, built by `rust_builder/`
-(Cargokit). `bb_ui` is pinned to the kit's own pin, bb-ui `v0.15.2` (a tag, as the kit declares it); the two must stay
+(Cargokit). `bb_ui` is pinned to the kit's own pin, bb-ui `v0.19.1` (a tag, as the kit declares it); the two must stay
 equal or pub cannot resolve. `bb_ui_testing` and the `bb_lints` plugin in `analysis_options.yaml` use the same tag. The kit's fonts are bundled in
 `assets/fonts` (the kit says hosts do that), with their OFL licences.
 
@@ -61,7 +59,7 @@ they grow with the system text size (clamped to double in `BubblePawApp`).
 `BubblePawApp(density:)` sets bb-ui's `Density`: pointer on the desktop (the default), touch on the
 phone (`main_phone.dart` passes `Density.forPlatform(defaultTargetPlatform)`). Density sets control
 heights, icon sizes and the type ramp. Layout follows each pane's size class (`sizeClassOf(context)`
-under the kit's `SizeClassBuilder`), never the density.
+under the kit's `AdaptiveLayout`), never the density.
 
 ## State
 
@@ -253,7 +251,7 @@ cause (a locked store, a bad config).
   with the kit's `DiffView` and a Close button. The kit's workspace panes are not
   used.
 
-Layout follows the kit's size classes (`SizeClassBuilder`, measured on the widget's
+Layout follows the kit's size classes (`AdaptiveLayout`, measured on the widget's
 own width); the app adds no breakpoints. The theme follows the platform's light or
 dark setting, and the form factor is always desktop.
 

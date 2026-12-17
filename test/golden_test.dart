@@ -1233,8 +1233,13 @@ void main() {
         // The label is hidden in the compact layout; the meter's semantics
         // name it in every size.
         final semantics = tester.ensureSemantics();
+        final meter = find.bySemanticsLabel(RegExp('Open the context view'));
+        // A narrow header drops the bar when the title and status leave no
+        // room for it; the workspace button is there instead.
         await tester.tap(
-          find.bySemanticsLabel(RegExp('Open the context view')),
+          meter.evaluate().isNotEmpty
+              ? meter
+              : find.byKey(const ValueKey('header-workspace')),
         );
         await settle(tester);
         semantics.dispose();

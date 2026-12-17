@@ -52,16 +52,25 @@ class LabeledField extends StatelessWidget {
             ),
           const Gap(Space.xs),
           child,
-          if (error.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.xs),
-              child: Text(
-                error,
-                style: ts(theme.typeScale.uiSmall, theme.dangerInk),
-              ),
-            ),
+          if (error.isNotEmpty) FieldError(error),
         ],
       ),
+    );
+  }
+}
+
+/// The red line under a field.
+class FieldError extends StatelessWidget {
+  const FieldError(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.bb;
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xs),
+      child: Text(text, style: ts(theme.typeScale.uiSmall, theme.dangerInk)),
     );
   }
 }
@@ -138,7 +147,8 @@ class _TextBoxState extends State<TextBox> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.readOnly ? null : _focus.requestFocus,
       child: FieldFrame(
-        height: ControlSize.lg.height,
+        // A finger needs 48 dp; a pointer takes the compact height.
+        height: (context.touch ? ControlSize.xxl : ControlSize.lg).height,
         padding: const EdgeInsets.symmetric(horizontal: Space.md),
         child: Semantics(
           label: widget.label,

@@ -2,11 +2,11 @@
 // paired devices and the device key. The page runs against a fake
 // RemoteAccess, so each test reads what the page asked of it.
 
+import 'package:bb_ui/bb_ui.dart' show StatusKind, StatusPill;
 import 'package:bubblepaw_desktop/src/platform/key_files.dart';
 import 'package:bubblepaw_desktop/src/platform/releases.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_access.dart';
-import 'package:bubblepaw_desktop/src/settings/settings_widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,11 +94,11 @@ void main() {
     ) async {
       final access = FakeRemoteAccess();
       await _openRemote(tester, access);
-      final pill = tester.widget<StatePill>(
+      final pill = tester.widget<StatusPill>(
         find.byKey(const ValueKey('remote-pill')),
       );
       expect(pill.label, 'Stopped');
-      expect(pill.tone, PillTone.bad);
+      expect(pill.kind, StatusKind.danger);
       expect(find.text('Sharing is off.'), findsOneWidget);
 
       await _tap(tester, 'toggle-share');

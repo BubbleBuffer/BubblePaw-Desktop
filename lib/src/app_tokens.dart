@@ -19,22 +19,6 @@ abstract final class Panels {
   static const keyRegenerate = (width: 460.0, height: 520.0);
 }
 
-/// The phone's system bars.
-abstract final class PhoneChrome {
-  /// The bars are transparent: the screen's own colour shows through.
-  static const clear = Color(0x00000000);
-
-  /// The keyboard may not squeeze the chat below this height. The kit's cards
-  /// scroll since 0.23.1, but with less room than this a question card has no
-  /// space left for its options and the composer is cut off (see the
-  /// phone-chat-question-keyboard-short golden). On a short screen the
-  /// keyboard overlaps the rest instead.
-  static const double minPane = 480;
-
-  /// A colour brighter than this wants dark icons on it.
-  static const double lightLuminance = 0.5;
-}
-
 /// Sizes particular to the settings pages.
 abstract final class SettingsSizes {
   /// A row of the compact settings list, at least this tall (touch size).

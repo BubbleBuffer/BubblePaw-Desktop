@@ -12,23 +12,23 @@ dependencies:
   agent_kit:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: eb33bf94b5abc1225a479945bc1e7bc6d237e565 # v0.23.1
+      ref: 3df010f9c4fc25e042c637cbebf8f95bce66f206 # v0.24.0
       path: packages/agent_kit
   agent_kit_core:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: eb33bf94b5abc1225a479945bc1e7bc6d237e565 # v0.23.1
+      ref: 3df010f9c4fc25e042c637cbebf8f95bce66f206 # v0.24.0
       path: packages/agent_kit_core
   agent_kit_bubblepaw:
     git:
       url: https://github.com/BubbleBuffer/agent-kit
-      ref: eb33bf94b5abc1225a479945bc1e7bc6d237e565 # v0.23.1
+      ref: 3df010f9c4fc25e042c637cbebf8f95bce66f206 # v0.24.0
       path: packages/agent_kit_bubblepaw
   # Same pin as the kit's own, so the primitives come from one place.
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.15.2
+      ref: v0.19.1
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
@@ -45,8 +45,6 @@ dependencies:
   tray_manager: 0.8.0
   window_manager: 0.5.2
   launch_at_startup: 0.5.1
-  # The same pin as bb_ui's, for the Lucide glyphs its Ico enum lacks.
-  lucide_icons_flutter: 3.1.25
   # The QR code of the pairing link, drawn from its modules.
   qr: ^3.0.2
   # The phone build: its data directory and the QR scan of a pairing link.
@@ -62,7 +60,7 @@ dev_dependencies:
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.15.2
+      ref: v0.19.1
       path: packages/bb_ui_testing
   flutter_lints: ^6.0.0
 
