@@ -1,6 +1,6 @@
 // Small parts the feedback sheet, the Feedback page and the saved
-// confirmation share: buttons, an icon button, a disclosure row and a block
-// of monospace text with its redactions marked.
+// confirmation share: a disclosure row and a block of monospace text with its
+// redactions marked.
 
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
@@ -8,120 +8,6 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import 'redact.dart';
-
-enum FbButtonKind { primary, normal, quiet, danger }
-
-/// A labelled button, 36 px high, with an optional glyph before the label.
-/// A null [onTap] dims it and makes it inert.
-class FbButton extends StatelessWidget {
-  const FbButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-    this.glyph,
-    this.kind = FbButtonKind.normal,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final Ico? glyph;
-  final FbButtonKind kind;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    final enabled = onTap != null;
-    final primary = kind == FbButtonKind.primary;
-    final Color ink = !enabled
-        ? theme.faint
-        : primary
-        ? theme.onAccent
-        : kind == FbButtonKind.danger
-        ? theme.dangerInk
-        : theme.ink;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: label,
-      excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.md),
-        background: primary
-            ? (enabled ? theme.accent : theme.surface2)
-            : kind == FbButtonKind.quiet
-            ? null
-            : theme.canvas,
-        hoverBackground: primary && enabled ? theme.accentHover : null,
-        border: kind == FbButtonKind.quiet || (primary && enabled)
-            ? null
-            : Border.all(
-                color: kind == FbButtonKind.danger && enabled
-                    ? theme.danger
-                    : theme.thread,
-              ),
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: ControlSize.lg.height),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (glyph != null) ...[
-                Icon20(glyph!, size: IconSize.sm, color: ink),
-                const Gap(Space.sm),
-              ],
-              Text(
-                label,
-                style: ts(theme.typeScale.ui, ink, weight: Weight.strong),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A square icon button with a tooltip-style label for assistive tools.
-class FbIconButton extends StatelessWidget {
-  const FbIconButton({
-    super.key,
-    required this.glyph,
-    required this.label,
-    required this.onTap,
-    this.danger = false,
-  });
-
-  final Ico glyph;
-  final String label;
-  final VoidCallback? onTap;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.md),
-        child: SizedBox.square(
-          dimension: ControlSize.lg.height,
-          child: Center(
-            child: Icon20(
-              glyph,
-              size: IconSize.md,
-              color: danger ? theme.dangerInk : theme.muted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// A row that opens and closes a block: chevron, [title], and [summary] at
 /// the right.

@@ -129,67 +129,6 @@ class _CompactBar extends StatelessWidget {
   }
 }
 
-/// A switch with its state spelled out beside it. A disabled one is dimmed;
-/// it does not respond when the page's Action for [intent] is disabled too.
-class SwitchRow extends StatelessWidget {
-  const SwitchRow({
-    super.key,
-    required this.id,
-    required this.label,
-    required this.value,
-    required this.intent,
-    this.description,
-    this.enabled = true,
-  });
-
-  /// Names the switch for tests: the toggle's key is `toggle-<id>`.
-  final String id;
-  final String label;
-  final String? description;
-  final bool value;
-  final bool enabled;
-
-  /// The Intent for the new state.
-  final Intent Function(bool value) intent;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return SettingsRow(
-      label: label,
-      description: description,
-      trailing: Semantics(
-        label: label,
-        toggled: value,
-        enabled: enabled,
-        child: Opacity(
-          opacity: enabled ? 1 : Alpha.muted,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Toggle(key: ValueKey('toggle-$id'), value: value, intent: intent),
-              SizedBox(
-                width: SettingsSizes.switchState,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: Space.sm),
-                  child: Text(
-                    value ? 'On' : 'Off',
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.strong,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A few exclusive options in one row. The chosen one sits on the surface.
 class SegmentedChoice<T> extends StatelessWidget {
   const SegmentedChoice({
@@ -377,52 +316,6 @@ class _RadioMark extends StatelessWidget {
               ),
             )
           : null,
-    );
-  }
-}
-
-enum PillTone { good, attention, bad, plain }
-
-/// A status in a few words, with a dot. The words carry the meaning; the
-/// colour only adds to them.
-class StatePill extends StatelessWidget {
-  const StatePill(this.label, {super.key, this.tone = PillTone.plain});
-
-  final String label;
-  final PillTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    final (Color fill, Color ink) = switch (tone) {
-      PillTone.good => (theme.constructive, theme.constructiveInk),
-      PillTone.attention => (theme.attention, theme.attentionInk),
-      PillTone.bad => (theme.danger, theme.dangerInk),
-      PillTone.plain => (theme.surface2, theme.muted),
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(color: fill, borderRadius: Radii.pill),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.sm,
-          vertical: Space.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: SettingsSizes.pillDot,
-              height: SettingsSizes.pillDot,
-              decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-            ),
-            const Gap(Space.xs),
-            Text(
-              label,
-              style: ts(theme.typeScale.uiSmall, ink, weight: Weight.strong),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
