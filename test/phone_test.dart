@@ -385,6 +385,42 @@ void main() {
     });
   });
 
+  group('Phone, tap targets', () {
+    // Every control a finger can press is at least 44 dp each way (the kit's
+    // controls are 48 dp at touch density; this catches one that is not).
+    final screens = <String, Future<void> Function(WidgetTester tester)>{
+      'a saved host (its chat)': (tester) async {
+        await _open(tester, hosts: [_maya, _studio]);
+      },
+      'no host yet': (tester) async {
+        await _open(tester);
+      },
+      'the add-host screen': (tester) async {
+        await _open(tester);
+        await _tap(tester, 'phone-settings');
+        await _tap(tester, 'settings-nav-remote');
+        await _tap(tester, 'hosts-add');
+      },
+      'the settings list': (tester) async {
+        await _open(tester, hosts: [_maya]);
+        await _tap(tester, 'rail-settings');
+      },
+      'the remote access settings': (tester) async {
+        await _open(tester);
+        await _tap(tester, 'phone-settings');
+        await _tap(tester, 'settings-nav-remote');
+      },
+    };
+    for (final screen in screens.entries) {
+      testWidgets('on ${screen.key}', (tester) async {
+        final semantics = tester.ensureSemantics();
+        addTearDown(semantics.dispose);
+        await screen.value(tester);
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      });
+    }
+  });
+
   group('Phone, add a host', () {
     Future<void> openAdd(WidgetTester tester) async {
       await _tap(tester, 'phone-settings');
