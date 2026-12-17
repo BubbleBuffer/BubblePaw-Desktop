@@ -7,8 +7,6 @@ import 'package:flutter/widgets.dart';
 
 import '../core/workspace_trust.dart';
 import '../settings/action_widgets.dart';
-import '../settings/remote_glyphs.dart' show glyphShieldCheck;
-import '../settings/settings_widgets.dart';
 import 'screen_intents.dart';
 
 class TrustNotice extends StatelessWidget {
@@ -48,7 +46,7 @@ class TrustNotice extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              glyphIcon(glyphShieldCheck, color: theme.muted),
+              Icon20(Ico.shieldCheck, size: IconSize.md, color: theme.muted),
               const Gap(Space.md),
               Flexible(
                 child: Column(

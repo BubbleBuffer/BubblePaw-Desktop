@@ -7,8 +7,6 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
-import '../settings/settings_widgets.dart' show glyphChevronUp, glyphIcon;
-import 'glyphs.dart';
 import 'redact.dart';
 
 enum FbButtonKind { primary, normal, quiet, danger }
@@ -26,7 +24,7 @@ class FbButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onTap;
-  final LucideGlyph? glyph;
+  final Ico? glyph;
   final FbButtonKind kind;
 
   @override
@@ -70,7 +68,7 @@ class FbButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (glyph != null) ...[
-                glyphIcon(glyph!, size: IconSize.sm, color: ink),
+                Icon20(glyph!, size: IconSize.sm, color: ink),
                 const Gap(Space.sm),
               ],
               Text(
@@ -95,7 +93,7 @@ class FbIconButton extends StatelessWidget {
     this.danger = false,
   });
 
-  final LucideGlyph glyph;
+  final Ico glyph;
   final String label;
   final VoidCallback? onTap;
   final bool danger;
@@ -113,7 +111,7 @@ class FbIconButton extends StatelessWidget {
         child: SizedBox.square(
           dimension: ControlSize.lg.height,
           child: Center(
-            child: glyphIcon(
+            child: Icon20(
               glyph,
               size: IconSize.md,
               color: danger ? theme.dangerInk : theme.muted,
@@ -160,8 +158,8 @@ class DisclosureRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: ControlSize.xl.height),
           child: Row(
             children: [
-              glyphIcon(
-                expanded ? glyphChevronUp : glyphChevronDown,
+              Icon20(
+                expanded ? Ico.chevronUp : Ico.chevronDown,
                 size: IconSize.sm,
                 color: theme.muted,
               ),

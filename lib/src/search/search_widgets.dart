@@ -8,10 +8,7 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
-import '../feedback/glyphs.dart' show glyphClose;
 import '../remote/project_groups.dart';
-import '../settings/remote_glyphs.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
 import 'chat_search.dart';
 
 /// The host's answer to the typed query: the matching chats of every
@@ -222,7 +219,7 @@ class RailChatRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.sm),
             child: Hover(
               onTap: onTap,
-              borderRadius: theme.radii.ctl,
+              borderRadius: Radii.ctl,
               selected: selected,
               selectedColor: theme.railSelected,
               hoverBackground: theme.railHover,
@@ -251,7 +248,7 @@ class RailChatRow extends StatelessWidget {
                         DecoratedBox(
                           decoration: BoxDecoration(
                             border: Border.all(color: theme.railLine),
-                            borderRadius: BorderRadius.circular(theme.radii.sm),
+                            borderRadius: BorderRadius.circular(Radii.sm),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -338,7 +335,7 @@ class RailMoreRow extends StatelessWidget {
         child: Hover(
           key: const ValueKey('rail-load-more'),
           onTap: enabled ? onTap : null,
-          borderRadius: theme.radii.ctl,
+          borderRadius: Radii.ctl,
           hoverBackground: theme.railHover,
           pressedBackground: theme.railSelected,
           lift: 0,
@@ -394,7 +391,7 @@ class ChatSearchBox extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: on ? theme.railHover : null,
-                borderRadius: theme.radii.ctl,
+                borderRadius: Radii.ctl,
                 border: on ? Border.all(color: theme.railLine) : null,
               ),
               child: ConstrainedBox(
@@ -403,8 +400,8 @@ class ChatSearchBox extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Space.md),
                   child: Row(
                     children: [
-                      glyphIcon(
-                        glyphSearch,
+                      Icon20(
+                        Ico.search,
                         size: IconSize.sm,
                         color: theme.railMuted,
                       ),
@@ -484,18 +481,14 @@ class _ClearButton extends StatelessWidget {
       child: Hover(
         key: const ValueKey('chat-search-clear'),
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railSelected,
         pressedBackground: theme.railSelected,
         lift: 0,
         child: SizedBox.square(
           dimension: ControlSize.sm.height,
           child: Center(
-            child: glyphIcon(
-              glyphClose,
-              size: IconSize.xs,
-              color: theme.railMuted,
-            ),
+            child: Icon20(Ico.close, size: IconSize.xs, color: theme.railMuted),
           ),
         ),
       ),
@@ -569,7 +562,7 @@ class SearchNote extends StatelessWidget {
                   child: Hover(
                     key: const ValueKey('search-retry'),
                     onTap: onAction,
-                    borderRadius: theme.radii.ctl,
+                    borderRadius: Radii.ctl,
                     hoverBackground: theme.railHover,
                     pressedBackground: theme.railSelected,
                     lift: 0,

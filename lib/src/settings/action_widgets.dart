@@ -4,41 +4,8 @@
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_tokens.dart';
-import 'settings_widgets.dart';
-
-const LucideGlyph glyphDownload = (
-  LucideIcons.download300,
-  LucideIcons.download,
-  LucideIcons.download500,
-);
-const LucideGlyph glyphRefresh = (
-  LucideIcons.refreshCw300,
-  LucideIcons.refreshCw,
-  LucideIcons.refreshCw500,
-);
-const LucideGlyph glyphAlert = (
-  LucideIcons.circleAlert300,
-  LucideIcons.circleAlert,
-  LucideIcons.circleAlert500,
-);
-const LucideGlyph glyphCheckCircle = (
-  LucideIcons.circleCheck300,
-  LucideIcons.circleCheck,
-  LucideIcons.circleCheck500,
-);
-const LucideGlyph glyphTrash = (
-  LucideIcons.trash2300,
-  LucideIcons.trash2,
-  LucideIcons.trash2500,
-);
-const LucideGlyph glyphExternal = (
-  LucideIcons.externalLink300,
-  LucideIcons.externalLink,
-  LucideIcons.externalLink500,
-);
 
 enum ActionKind { primary, outline, quiet }
 
@@ -57,7 +24,7 @@ class ActionButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final ActionKind kind;
-  final LucideGlyph? glyph;
+  final Ico? glyph;
 
   /// The button is as wide as its parent allows, the label centred.
   final bool stretch;
@@ -97,7 +64,7 @@ class ActionButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (glyph != null) ...[
-                glyphIcon(glyph!, size: IconSize.sm, color: ink),
+                Icon20(glyph!, size: IconSize.sm, color: ink),
                 const Gap(Space.xs),
               ],
               Text(
@@ -175,15 +142,19 @@ class NoticeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    final (Color fill, Color ink, LucideGlyph glyph) = switch (tone) {
-      NoticeTone.danger => (theme.danger, theme.dangerInk, glyphAlert),
-      NoticeTone.attention => (theme.attention, theme.attentionInk, glyphAlert),
+    final (Color fill, Color ink, Ico glyph) = switch (tone) {
+      NoticeTone.danger => (theme.danger, theme.dangerInk, Ico.circleAlert),
+      NoticeTone.attention => (
+        theme.attention,
+        theme.attentionInk,
+        Ico.circleAlert,
+      ),
       NoticeTone.good => (
         theme.constructive,
         theme.constructiveInk,
-        glyphCheckCircle,
+        Ico.circleCheck,
       ),
-      NoticeTone.info => (theme.information, theme.informationInk, glyphInfo),
+      NoticeTone.info => (theme.information, theme.informationInk, Ico.info),
     };
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -197,7 +168,7 @@ class NoticeBox extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: Space.hair),
-              child: glyphIcon(glyph, size: IconSize.sm, color: ink),
+              child: Icon20(glyph, size: IconSize.sm, color: ink),
             ),
             const Gap(Space.sm),
             Expanded(
@@ -333,7 +304,7 @@ class LinkButton extends StatelessWidget {
               ),
             ),
             const Gap(Space.xxs),
-            glyphIcon(glyphExternal, size: IconSize.xs, color: theme.accentInk),
+            Icon20(Ico.externalLink, size: IconSize.xs, color: theme.accentInk),
           ],
         ),
       ),

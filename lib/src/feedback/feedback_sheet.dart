@@ -13,10 +13,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
 import 'feedback_controller.dart';
 import 'feedback_widgets.dart';
-import 'glyphs.dart';
 import 'redact.dart';
 
 /// The window as a PNG, taken before the sheet opens.
@@ -206,8 +204,8 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
             ),
             child: Row(
               children: [
-                glyphIcon(
-                  glyphMessageSquareText,
+                Icon20(
+                  Ico.messageSquareText,
                   size: IconSize.xl,
                   color: theme.ink,
                 ),
@@ -428,7 +426,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                   FbButton(
                     key: const ValueKey('feedback-save'),
                     label: _saving ? 'Saving…' : 'Save',
-                    glyph: glyphSave,
+                    glyph: Ico.save,
                     kind: FbButtonKind.primary,
                     onTap: _canSave ? _save : null,
                   ),
@@ -543,7 +541,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
             ),
             FbIconButton(
               key: const ValueKey('feedback-shot-remove'),
-              glyph: glyphClose,
+              glyph: Ico.close,
               label: 'Remove screenshot',
               onTap: () => setState(() => _shot = false),
             ),
@@ -565,7 +563,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
               FbButton(
                 key: const ValueKey('feedback-shot-add'),
                 label: 'Add screenshot',
-                glyph: glyphImage,
+                glyph: Ico.image,
                 kind: FbButtonKind.quiet,
                 onTap: () => setState(() => _shot = true),
               ),
@@ -632,8 +630,8 @@ class _ChatCheck extends StatelessWidget {
                   height: FeedbackSizes.checkBox,
                   child: value
                       ? Center(
-                          child: glyphIcon(
-                            glyphCheck,
+                          child: Icon20(
+                            Ico.check,
                             size: IconSize.xs,
                             color: theme.canvas,
                           ),

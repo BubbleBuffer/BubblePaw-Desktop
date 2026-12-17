@@ -15,7 +15,6 @@ import '../remote/remote_access.dart';
 import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
 import 'remote_dialogs.dart';
-import 'remote_glyphs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
@@ -41,7 +40,6 @@ class DeviceKeyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.bb;
     final key = remote.key;
     final compact = sizeClassOf(context).isCompact;
     return Actions(
@@ -50,7 +48,7 @@ class DeviceKeyPage extends StatelessWidget {
           (_, _) => unawaited(
             showModalPanel<void>(
               context,
-              (_) => SizeClassBuilder(
+              (_) => AdaptiveLayout(
                 builder: (_, _) =>
                     _RegenerateDialog(remote: remote, hostCount: hostCount),
               ),
@@ -75,7 +73,7 @@ class DeviceKeyPage extends StatelessWidget {
                   key: const ValueKey('key-back'),
                   label: 'Remote access',
                   kind: ActionKind.quiet,
-                  glyph: glyphChevronLeft,
+                  glyph: Ico.chevronLeft,
                   onTap: onBack,
                 ),
               ),
@@ -91,7 +89,7 @@ class DeviceKeyPage extends StatelessWidget {
                   key: const ValueKey('key-copy'),
                   label: 'Copy',
                   kind: ActionKind.quiet,
-                  glyph: glyphCopy,
+                  glyph: Ico.copy,
                   onTap: () => unawaited(services.copy(key?.id ?? '')),
                 ),
               ),
@@ -112,11 +110,11 @@ class DeviceKeyPage extends StatelessWidget {
             trailing: ActionButton(
               key: const ValueKey('key-export'),
               label: 'Export…',
-              glyph: glyphDownload,
+              glyph: Ico.download,
               onTap: () => unawaited(
                 showModalPanel<void>(
                   context,
-                  (_) => SizeClassBuilder(
+                  (_) => AdaptiveLayout(
                     builder: (_, _) =>
                         _ExportDialog(remote: remote, services: services),
                   ),
@@ -134,11 +132,11 @@ class DeviceKeyPage extends StatelessWidget {
             trailing: ActionButton(
               key: const ValueKey('key-import'),
               label: 'Import…',
-              glyph: glyphFolderOpen,
+              glyph: Ico.folderOpen,
               onTap: () => unawaited(
                 showModalPanel<void>(
                   context,
-                  (_) => SizeClassBuilder(
+                  (_) => AdaptiveLayout(
                     builder: (_, _) => _ImportDialog(
                       remote: remote,
                       services: services,
@@ -165,11 +163,7 @@ class DeviceKeyPage extends StatelessWidget {
               key: const ValueKey('key-regenerate'),
               label: 'Regenerate device key…',
               danger: true,
-              icon: glyphIcon(
-                glyphTrash,
-                size: IconSize.sm,
-                color: theme.dangerInk,
-              ),
+              icon: Ico.trash,
               intent: const AskRegenerateKeyIntent(),
             ),
           ),
@@ -353,7 +347,7 @@ class _ExportDialogState extends State<_ExportDialog> {
             key: const ValueKey('export-save'),
             label: 'Save key file',
             kind: ActionKind.primary,
-            glyph: glyphDownload,
+            glyph: Ico.download,
             onTap: _ready && !_busy ? () => unawaited(_save()) : () {},
           ),
         ),
@@ -495,7 +489,7 @@ class _ImportDialogState extends State<_ImportDialog> {
                 ActionButton(
                   key: const ValueKey('import-choose'),
                   label: 'Choose file…',
-                  glyph: glyphFolderOpen,
+                  glyph: Ico.folderOpen,
                   onTap: () => unawaited(_choose()),
                 ),
               ],
@@ -631,11 +625,7 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
             key: const ValueKey('regen-confirm'),
             label: 'Regenerate and clear pairings',
             danger: true,
-            icon: glyphIcon(
-              glyphTrash,
-              size: IconSize.sm,
-              color: theme.dangerInk,
-            ),
+            icon: Ico.trash,
             intent: const RegenerateKeyIntent(),
           ),
         ]),

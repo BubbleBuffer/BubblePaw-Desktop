@@ -17,7 +17,6 @@ import 'action_widgets.dart';
 import 'device_key_page.dart';
 import 'hosts_section.dart';
 import 'remote_dialogs.dart';
-import 'remote_glyphs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
@@ -158,7 +157,7 @@ class _RemotePageState extends State<RemotePage> {
           trailing: ActionButton(
             key: const ValueKey('remote-retry'),
             label: 'Try again',
-            glyph: glyphRefresh,
+            glyph: Ico.refresh,
             onTap: () => unawaited(r.load()),
           ),
           child: const Text('Could not load the remote access settings.'),
@@ -170,7 +169,7 @@ class _RemotePageState extends State<RemotePage> {
         Row(
           key: const ValueKey('remote-loading'),
           children: [
-            glyphIcon(glyphLoader, size: IconSize.sm, color: context.bb.muted),
+            Icon20(Ico.loader, size: IconSize.sm, color: context.bb.muted),
             const Gap(Space.sm),
             Text(
               'Loading remote access…',
@@ -243,7 +242,7 @@ class _RemotePageState extends State<RemotePage> {
         key: const ValueKey('remote-manage-key'),
         // The dots say a dialog follows; on a phone they read as cut-off text.
         label: widget.phone ? 'Manage key' : 'Manage key…',
-        glyph: glyphKeyRound,
+        glyph: Ico.keyRound,
         onTap: () => setState(() => _key = true),
       ),
       child: GroupCard(
@@ -271,7 +270,7 @@ class _RemotePageState extends State<RemotePage> {
               key: const ValueKey('remote-copy-id'),
               label: 'Copy',
               kind: ActionKind.quiet,
-              glyph: glyphCopy,
+              glyph: Ico.copy,
               onTap: () => unawaited(widget.services.copy(key?.id ?? '')),
             ),
           ),
@@ -405,8 +404,8 @@ class _RemotePageState extends State<RemotePage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  glyphIcon(
-                    glyphShieldCheck,
+                  Icon20(
+                    Ico.shieldCheck,
                     size: IconSize.sm,
                     color: theme.muted,
                   ),
@@ -459,7 +458,7 @@ class _RemotePageState extends State<RemotePage> {
         child: Row(
           key: const ValueKey('cf-waiting'),
           children: [
-            glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+            Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
             const Gap(Space.sm),
             Expanded(
               child: Text(
@@ -502,7 +501,7 @@ class _RemotePageState extends State<RemotePage> {
                   ActionButton(
                     key: const ValueKey('cf-sign-out'),
                     label: 'Sign out',
-                    glyph: glyphLogOut,
+                    glyph: Ico.logOut,
                     onTap: () => unawaited(r.signOut()),
                   ),
               ],
@@ -618,14 +617,14 @@ class _RemotePageState extends State<RemotePage> {
                 key: const ValueKey('cf-sign-in'),
                 label: 'Sign in with Cloudflare',
                 kind: ActionKind.primary,
-                glyph: glyphCloud,
+                glyph: Ico.cloud,
                 onTap: () =>
                     unawaited(r.signInWithBrowser(widget.services.open)),
               ),
               ActionButton(
                 key: const ValueKey('cf-use-token'),
                 label: 'Use an API token',
-                glyph: glyphKeyRound,
+                glyph: Ico.keyRound,
                 onTap: () => r.openToken(true),
               ),
             ],
@@ -735,7 +734,7 @@ class _RemotePageState extends State<RemotePage> {
                 ActionButton(
                   key: const ValueKey('remote-start-again'),
                   label: 'Start again',
-                  glyph: glyphRefresh,
+                  glyph: Ico.refresh,
                   onTap: () => unawaited(r.startAgain()),
                 ),
               ],
@@ -751,7 +750,7 @@ class _RemotePageState extends State<RemotePage> {
               key: const ValueKey('remote-copy-address'),
               label: 'Copy',
               kind: ActionKind.quiet,
-              glyph: glyphCopy,
+              glyph: Ico.copy,
               onTap: () => unawaited(widget.services.copy(address)),
             ),
           )
@@ -810,7 +809,7 @@ class _RemotePageState extends State<RemotePage> {
               key: const ValueKey('cloudflared-download'),
               label: 'Download cloudflared',
               kind: ActionKind.primary,
-              glyph: glyphDownload,
+              glyph: Ico.download,
               onTap: r.installing
                   ? () {}
                   : () => unawaited(r.installCloudflared()),
@@ -879,7 +878,7 @@ class _RemotePageState extends State<RemotePage> {
           child: ActionButton(
             key: const ValueKey('cloudflared-choose'),
             label: chosen ? 'Choose another file…' : 'Choose file…',
-            glyph: glyphFolderOpen,
+            glyph: Ico.folderOpen,
             onTap: r.choosing ? () {} : () => unawaited(_choose(r)),
           ),
         ),
@@ -963,7 +962,7 @@ class _RemotePageState extends State<RemotePage> {
           kind: r.share.status == ShareStatus.online
               ? ActionKind.primary
               : ActionKind.outline,
-          glyph: glyphPlus,
+          glyph: Ico.plus,
           onTap: r.wantOn
               ? () => unawaited(
                   showPairDialog(
@@ -996,7 +995,7 @@ class _RemotePageState extends State<RemotePage> {
                     padding: const EdgeInsets.symmetric(vertical: Space.sm),
                     child: Row(
                       children: [
-                        glyphIcon(
+                        Icon20(
                           _kindGlyph(d.kind),
                           size: IconSize.md,
                           color: theme.muted,
@@ -1054,12 +1053,12 @@ class _RemotePageState extends State<RemotePage> {
   }
 }
 
-LucideGlyph _kindGlyph(String kind) {
+Ico _kindGlyph(String kind) {
   final k = kind.toLowerCase();
-  if (k.contains('phone')) return glyphSmartphone;
-  if (k.contains('tablet')) return glyphTablet;
-  if (k.contains('laptop')) return glyphLaptop;
-  return glyphMonitor;
+  if (k.contains('phone')) return Ico.smartphone;
+  if (k.contains('tablet')) return Ico.tablet;
+  if (k.contains('laptop')) return Ico.laptop;
+  return Ico.monitor;
 }
 
 /// Answers the two sharing switches with the remote controller.

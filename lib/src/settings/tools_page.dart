@@ -11,36 +11,13 @@ import 'dart:async';
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
-import '../feedback/glyphs.dart';
 import 'action_widgets.dart' show ActionButton, ActionKind;
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 import 'toolsets.dart';
-
-const LucideGlyph _glyphChevronLeft = (
-  LucideIcons.chevronLeft300,
-  LucideIcons.chevronLeft,
-  LucideIcons.chevronLeft500,
-);
-const LucideGlyph _glyphChevronRight = (
-  LucideIcons.chevronRight300,
-  LucideIcons.chevronRight,
-  LucideIcons.chevronRight500,
-);
-const LucideGlyph _glyphChevronDown = (
-  LucideIcons.chevronDown300,
-  LucideIcons.chevronDown,
-  LucideIcons.chevronDown500,
-);
-const LucideGlyph _glyphPlus = (
-  LucideIcons.plus300,
-  LucideIcons.plus,
-  LucideIcons.plus500,
-);
 
 class ToolsPage extends StatefulWidget {
   const ToolsPage({super.key, required this.settings, this.onBack});
@@ -387,7 +364,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 key: const ValueKey('toolset-back'),
                 label: 'Tools',
                 kind: ActionKind.quiet,
-                glyph: _glyphChevronLeft,
+                glyph: Ico.chevronLeft,
                 onTap: _closeEditor,
               ),
             ),
@@ -434,7 +411,7 @@ class _ToolsPageState extends State<ToolsPage> {
           action: ActionButton(
             key: const ValueKey('new-toolset'),
             label: 'New toolset',
-            glyph: _glyphPlus,
+            glyph: Ico.plus,
             onTap: _busy ? () {} : _newToolset,
           ),
         ),
@@ -647,11 +624,7 @@ class _ToolsPageState extends State<ToolsPage> {
                   label: 'Delete toolset',
                   intent: DeleteToolsetIntent(name),
                   danger: true,
-                  icon: glyphIcon(
-                    glyphTrash,
-                    size: IconSize.sm,
-                    color: theme.dangerInk,
-                  ),
+                  icon: Ico.trash,
                 ),
                 if (isMain)
                   Flexible(
@@ -858,11 +831,7 @@ class _ToolsetRow extends StatelessWidget {
               ),
             ),
             if (builtin) ...[const _BuiltInTag(), const Gap(Space.sm)],
-            glyphIcon(
-              _glyphChevronRight,
-              size: IconSize.md,
-              color: theme.muted,
-            ),
+            Icon20(Ico.chevronRight, size: IconSize.md, color: theme.muted),
           ],
         ),
       ),
@@ -949,8 +918,8 @@ class _Chevron extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.md),
         padding: const EdgeInsets.all(Space.xs),
-        child: glyphIcon(
-          open ? _glyphChevronDown : _glyphChevronRight,
+        child: Icon20(
+          open ? Ico.chevronDown : Ico.chevronRight,
           size: IconSize.sm,
           color: theme.muted,
         ),
@@ -1006,8 +975,8 @@ class _CheckRow extends StatelessWidget {
                 ),
                 child: filled
                     ? Center(
-                        child: glyphIcon(
-                          state == _CheckState.on ? glyphCheck : glyphMinus,
+                        child: Icon20(
+                          state == _CheckState.on ? Ico.check : Ico.minus,
                           size: IconSize.xs,
                           color: theme.onAccent,
                         ),
@@ -1149,8 +1118,8 @@ class _FullWidthSelectState extends State<_FullWidthSelect> {
                         ),
                       ),
                     ),
-                    glyphIcon(
-                      glyphChevronDown,
+                    Icon20(
+                      Ico.chevronDown,
                       size: IconSize.sm,
                       color: theme.muted,
                     ),
@@ -1188,7 +1157,7 @@ class _FullWidthSelectState extends State<_FullWidthSelect> {
                     ),
                   ),
                   if (o == widget.value)
-                    glyphIcon(glyphCheck, size: IconSize.sm, color: theme.ink),
+                    Icon20(Ico.check, size: IconSize.sm, color: theme.ink),
                 ],
               ),
             ),

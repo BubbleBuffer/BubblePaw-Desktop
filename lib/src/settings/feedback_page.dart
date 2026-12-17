@@ -10,7 +10,6 @@ import 'package:flutter/widgets.dart';
 import '../feedback/feedback_controller.dart';
 import '../feedback/feedback_store.dart';
 import '../feedback/feedback_widgets.dart';
-import '../feedback/glyphs.dart';
 import '../feedback/report.dart';
 import 'settings_widgets.dart';
 
@@ -38,14 +37,14 @@ class FeedbackPage extends StatelessWidget {
       final send = FbButton(
         key: const ValueKey('feedback-page-send'),
         label: 'Send feedback',
-        glyph: glyphMessageSquareText,
+        glyph: Ico.messageSquareText,
         kind: FbButtonKind.primary,
         onTap: onSend,
       );
       final open = FbButton(
         key: const ValueKey('feedback-page-open'),
         label: 'Open folder',
-        glyph: glyphFolderOpen,
+        glyph: Ico.folderOpen,
         onTap: () => unawaited(feedback.open()),
       );
       return SettingsPage(
@@ -133,8 +132,8 @@ class _Empty extends StatelessWidget {
         padding: const EdgeInsets.all(Space.xl),
         child: Column(
           children: [
-            glyphIcon(
-              glyphMessageSquareText,
+            Icon20(
+              Ico.messageSquareText,
               size: IconSize.xxl,
               color: theme.faint,
             ),
@@ -158,7 +157,7 @@ class _Empty extends StatelessWidget {
             FbButton(
               key: const ValueKey('feedback-empty-send'),
               label: 'Send feedback',
-              glyph: glyphMessageSquareText,
+              glyph: Ico.messageSquareText,
               kind: FbButtonKind.primary,
               onTap: onSend,
             ),
@@ -203,12 +202,12 @@ class _ReportRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.bb;
     final copied = feedback.copiedId == entry.id;
-    Widget indicator(LucideGlyph glyph, String label) => Padding(
+    Widget indicator(Ico glyph, String label) => Padding(
       padding: const EdgeInsets.only(left: Space.md),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          glyphIcon(glyph, size: IconSize.xs, color: theme.muted),
+          Icon20(glyph, size: IconSize.xs, color: theme.muted),
           const Gap(Space.xxs),
           Text(
             label,
@@ -233,8 +232,8 @@ class _ReportRow extends StatelessWidget {
             weight: Weight.regular,
           ),
         ),
-        if (entry.hasScreenshot) indicator(glyphImage, 'Screenshot'),
-        if (entry.hasChat) indicator(glyphMessagesSquare, 'Chat'),
+        if (entry.hasScreenshot) indicator(Ico.image, 'Screenshot'),
+        if (entry.hasChat) indicator(Ico.messagesSquare, 'Chat'),
         if (copied)
           Padding(
             padding: const EdgeInsets.only(left: Space.md),
@@ -270,21 +269,21 @@ class _ReportRow extends StatelessWidget {
             FbButton(
               key: ValueKey('feedback-open-${entry.id}'),
               label: 'Open folder',
-              glyph: glyphFolderOpen,
+              glyph: Ico.folderOpen,
               kind: FbButtonKind.quiet,
               onTap: () => unawaited(feedback.open(entry.id)),
             ),
             FbButton(
               key: ValueKey('feedback-copy-${entry.id}'),
               label: copied ? 'Copied' : 'Copy as Markdown',
-              glyph: copied ? glyphCheck : glyphCopy,
+              glyph: copied ? Ico.check : Ico.copy,
               kind: FbButtonKind.quiet,
               onTap: () => unawaited(feedback.copyMarkdown(entry.id)),
             ),
             FbButton(
               key: ValueKey('feedback-delete-${entry.id}'),
               label: 'Delete',
-              glyph: glyphTrash,
+              glyph: Ico.trash,
               kind: FbButtonKind.quiet,
               onTap: () => unawaited(_delete(context)),
             ),
@@ -292,19 +291,19 @@ class _ReportRow extends StatelessWidget {
         : [
             FbIconButton(
               key: ValueKey('feedback-open-${entry.id}'),
-              glyph: glyphFolderOpen,
+              glyph: Ico.folderOpen,
               label: 'Open folder',
               onTap: () => unawaited(feedback.open(entry.id)),
             ),
             FbIconButton(
               key: ValueKey('feedback-copy-${entry.id}'),
-              glyph: copied ? glyphCheck : glyphCopy,
+              glyph: copied ? Ico.check : Ico.copy,
               label: copied ? 'Copied' : 'Copy as Markdown',
               onTap: () => unawaited(feedback.copyMarkdown(entry.id)),
             ),
             FbIconButton(
               key: ValueKey('feedback-delete-${entry.id}'),
-              glyph: glyphTrash,
+              glyph: Ico.trash,
               label: 'Delete',
               onTap: () => unawaited(_delete(context)),
             ),

@@ -27,7 +27,7 @@ Future<ProviderKeyChange?> showProviderKeyDialog(
   String? keyEnv,
 }) => showModalPanel<ProviderKeyChange>(
   context,
-  (_) => SizeClassBuilder(
+  (_) => AdaptiveLayout(
     builder: (_, _) => ProviderKeyDialog(
       settings: settings,
       provider: provider,

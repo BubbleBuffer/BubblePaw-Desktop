@@ -15,7 +15,6 @@ import '../remote/link_scanner.dart';
 import '../remote/remote_controller.dart' show lastSeenText;
 import 'action_widgets.dart';
 import 'remote_dialogs.dart';
-import 'remote_glyphs.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
 
@@ -137,7 +136,7 @@ class _HostsSectionState extends State<HostsSection> {
             ActionButton(
               key: const ValueKey('hosts-add'),
               label: 'Add a host',
-              glyph: glyphPlus,
+              glyph: Ico.plus,
               onTap: () => unawaited(_add()),
             ),
           ],
@@ -150,7 +149,7 @@ class _HostsSectionState extends State<HostsSection> {
             trailing: ActionButton(
               key: const ValueKey('hosts-retry'),
               label: 'Try again',
-              glyph: glyphRefresh,
+              glyph: Ico.refresh,
               onTap: () => unawaited(hosts.load()),
             ),
             child: Text(hosts.error!),
@@ -174,11 +173,7 @@ class _HostsSectionState extends State<HostsSection> {
               padding: const EdgeInsets.symmetric(vertical: Space.sm),
               child: Row(
                 children: [
-                  glyphIcon(
-                    glyphMonitor,
-                    size: IconSize.md,
-                    color: theme.muted,
-                  ),
+                  Icon20(Ico.monitor, size: IconSize.md, color: theme.muted),
                   const Gap(Space.md),
                   Expanded(
                     child: Column(
@@ -287,7 +282,7 @@ Future<void> showAddHostDialog(
     } else {
       await showModalPanel<void>(
         context,
-        (_) => SizeClassBuilder(builder: (_, _) => AddHostDialog(flow: flow)),
+        (_) => AdaptiveLayout(builder: (_, _) => AddHostDialog(flow: flow)),
         width: Panels.addHost.width,
         height: Panels.addHost.height,
         shrink: true,
@@ -416,7 +411,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
     );
     final busy = Row(
       children: [
-        glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+        Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
         const Gap(Space.xs),
         // The buttons leave little room on a phone.
         Flexible(
@@ -444,7 +439,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
             label: 'Scan QR code',
             stretch: touch,
             kind: ActionKind.primary,
-            glyph: glyphScanLine,
+            glyph: Ico.scanLine,
             onTap: _flow.busy ? () {} : () => unawaited(_scan()),
           ),
           if (touch)
@@ -563,7 +558,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ),
         Row(
           children: [
-            glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+            Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
             const Gap(Space.sm),
             Text(
               'Waiting for the host to confirm.',

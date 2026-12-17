@@ -7,8 +7,6 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../config.dart';
-import '../settings/remote_glyphs.dart';
-import '../settings/settings_widgets.dart' show glyphIcon;
 
 /// One host in the switcher: this computer (id null) or a saved host.
 class HostChoice {
@@ -181,7 +179,7 @@ class WorkspaceMenu extends StatelessWidget {
           _Row(
             key: const ValueKey('host-menu-add'),
             title: 'Add a host',
-            glyph: glyphPlus,
+            glyph: Ico.plus,
             onTap: menu.onAdd,
           ),
           if (!remoteOpen) _divider(theme),
@@ -224,7 +222,7 @@ class _Row extends StatefulWidget {
 
   /// A status dot before the title: lit or not; null for none.
   final bool? dot;
-  final LucideGlyph? glyph;
+  final Ico? glyph;
   final String title;
   final String? detail;
   final bool selected;
@@ -271,7 +269,7 @@ class _RowState extends State<_Row> {
                 child: Row(
                   children: [
                     if (widget.glyph != null) ...[
-                      glyphIcon(
+                      Icon20(
                         widget.glyph!,
                         size: IconSize.sm,
                         color: theme.muted,
@@ -377,9 +375,7 @@ class HostSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    final radius = BorderRadius.vertical(
-      top: Radius.circular(theme.radii.sheet),
-    );
+    final radius = BorderRadius.vertical(top: Radius.circular(Radii.sheet));
     return Align(
       alignment: Alignment.bottomCenter,
       child: Semantics(
@@ -449,7 +445,7 @@ class HostSheet extends StatelessWidget {
                   _Row(
                     key: const ValueKey('host-menu-add'),
                     title: 'Add a host',
-                    glyph: glyphPlus,
+                    glyph: Ico.plus,
                     tall: true,
                     onTap: hosts.onAdd,
                   ),

@@ -5,8 +5,6 @@ import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../feedback/glyphs.dart';
-import '../settings/settings_widgets.dart';
 import 'screen_intents.dart';
 
 class SavedNotice extends StatelessWidget {
@@ -38,8 +36,8 @@ class SavedNotice extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              glyphIcon(
-                glyphCircleCheck,
+              Icon20(
+                Ico.circleCheck,
                 size: IconSize.sm,
                 color: theme.constructiveInk,
               ),

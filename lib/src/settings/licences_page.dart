@@ -317,8 +317,8 @@ class _LicenceRow extends StatelessWidget {
                 ],
                 const Gap(Space.xs),
                 open
-                    ? glyphIcon(
-                        glyphChevronUp,
+                    ? Icon20(
+                        Ico.chevronUp,
                         size: IconSize.sm,
                         color: theme.muted,
                       )

@@ -8,20 +8,13 @@ import 'dart:async';
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
-import 'action_widgets.dart' show ActionButton, ActionKind, glyphTrash;
+import 'action_widgets.dart' show ActionButton, ActionKind;
 import 'mcp_servers.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-
-const LucideGlyph _glyphPlus = (
-  LucideIcons.plus300,
-  LucideIcons.plus,
-  LucideIcons.plus500,
-);
 
 /// How the dialog ended.
 class McpFormResult {
@@ -45,8 +38,8 @@ Future<McpFormResult?> showServerForm(
 }) => showModalPanel<McpFormResult>(
   context,
   // The panel is pushed above the settings shell, so it needs its own
-  // SizeClassBuilder for the form's sizeClassOf calls.
-  (_) => SizeClassBuilder(
+  // AdaptiveLayout for the form's sizeClassOf calls.
+  (_) => AdaptiveLayout(
     builder: (_, _) => McpServerDialog(
       settings: settings,
       others: others,
@@ -439,13 +432,12 @@ class _McpServerDialogState extends State<McpServerDialog> {
   }
 
   Widget _footer() {
-    final theme = context.bb;
     final compact = sizeClassOf(context).isCompact;
     final remove = OutlineButton(
       key: const ValueKey('srv-remove'),
       label: 'Remove server',
       danger: true,
-      icon: glyphIcon(glyphTrash, size: IconSize.sm, color: theme.dangerInk),
+      icon: Ico.trash,
       intent: const RemoveMcpServerIntent(),
     );
     final save = ActionButton(
@@ -544,7 +536,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 key: const ValueKey('env-add'),
                 label: 'Add variable',
                 kind: ActionKind.quiet,
-                glyph: _glyphPlus,
+                glyph: Ico.plus,
                 onTap: () => setState(() => _form.env.add(McpEntry())),
               ),
             ),
@@ -649,7 +641,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 key: const ValueKey('hdr-add'),
                 label: 'Add header',
                 kind: ActionKind.quiet,
-                glyph: _glyphPlus,
+                glyph: Ico.plus,
                 onTap: () => setState(() => _form.headers.add(McpEntry())),
               ),
             ),

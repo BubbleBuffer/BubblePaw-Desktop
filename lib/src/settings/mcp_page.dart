@@ -10,7 +10,6 @@ import 'dart:async';
 import 'package:agent_kit/agent_kit.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
@@ -20,22 +19,6 @@ import 'mcp_form.dart';
 import 'mcp_servers.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-
-const LucideGlyph _glyphChevronRight = (
-  LucideIcons.chevronRight300,
-  LucideIcons.chevronRight,
-  LucideIcons.chevronRight500,
-);
-const LucideGlyph _glyphChevronDown = (
-  LucideIcons.chevronDown300,
-  LucideIcons.chevronDown,
-  LucideIcons.chevronDown500,
-);
-const LucideGlyph _glyphPlus = (
-  LucideIcons.plus300,
-  LucideIcons.plus,
-  LucideIcons.plus500,
-);
 
 class McpPage extends StatefulWidget {
   const McpPage({
@@ -286,7 +269,7 @@ class _McpPageState extends State<McpPage> {
             action: ActionButton(
               key: const ValueKey('add-server'),
               label: 'Add server',
-              glyph: _glyphPlus,
+              glyph: Ico.plus,
               onTap: () => _form(),
             ),
           ),
@@ -494,8 +477,8 @@ class _ServerCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: Space.xxs, right: Space.sm),
-              child: glyphIcon(
-                open ? _glyphChevronDown : _glyphChevronRight,
+              child: Icon20(
+                open ? Ico.chevronDown : Ico.chevronRight,
                 size: IconSize.sm,
                 color: theme.muted,
               ),
@@ -595,7 +578,7 @@ class _ServerCard extends StatelessWidget {
           rows.add(
             _Band(
               tone: _BandTone.quiet,
-              glyph: glyphCheckCircle,
+              glyph: Ico.circleCheck,
               trailing: ActionButton(
                 key: ValueKey('sign-out-$name'),
                 label: 'Sign out',
@@ -660,14 +643,14 @@ class _Band extends StatelessWidget {
   const _Band({
     required this.tone,
     required this.child,
-    this.glyph = glyphAlert,
+    this.glyph = Ico.circleAlert,
     this.leading,
     this.trailing,
   });
 
   final _BandTone tone;
   final Widget child;
-  final LucideGlyph? glyph;
+  final Ico? glyph;
   final Widget? leading;
   final Widget? trailing;
 
@@ -687,7 +670,7 @@ class _Band extends StatelessWidget {
           children: [
             if (leading != null) ...[leading!, const Gap(Space.sm)],
             if (glyph != null && leading == null) ...[
-              glyphIcon(glyph!, size: IconSize.sm, color: ink),
+              Icon20(glyph!, size: IconSize.sm, color: ink),
               const Gap(Space.sm),
             ],
             Expanded(

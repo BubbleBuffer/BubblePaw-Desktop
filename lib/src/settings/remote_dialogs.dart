@@ -9,12 +9,10 @@ import 'package:flutter/widgets.dart';
 import 'package:qr/qr.dart';
 
 import '../app_tokens.dart';
-import '../feedback/glyphs.dart' show glyphCheck;
 import '../remote/pairing_flow.dart';
 import '../remote/remote_access.dart';
 import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
-import 'remote_glyphs.dart';
 import 'settings_widgets.dart';
 import 'text_box.dart';
 
@@ -148,7 +146,7 @@ Future<void> showPairDialog(
   try {
     await showModalPanel<void>(
       context,
-      (_) => SizeClassBuilder(
+      (_) => AdaptiveLayout(
         builder: (_, _) =>
             PairDialog(flow: flow, reachLabel: reachLabel, onCopy: onCopy),
       ),
@@ -238,8 +236,8 @@ class _CheckRow extends StatelessWidget {
                 ),
                 child: value
                     ? Center(
-                        child: glyphIcon(
-                          glyphCheck,
+                        child: Icon20(
+                          Ico.check,
                           size: IconSize.xs,
                           color: theme.onAccent,
                         ),
@@ -394,7 +392,7 @@ class PairDialog extends StatelessWidget {
         const Gap(Space.sm),
         Row(
           children: [
-            glyphIcon(glyphClock, size: IconSize.sm, color: theme.muted),
+            Icon20(Ico.clock, size: IconSize.sm, color: theme.muted),
             const Gap(Space.xs),
             Text(
               flow.expired
@@ -469,7 +467,7 @@ class PairDialog extends StatelessWidget {
             child: ActionButton(
               key: const ValueKey('pair-copy-link'),
               label: 'Copy pairing link',
-              glyph: glyphCopy,
+              glyph: Ico.copy,
               onTap: () => unawaited(onCopy!(offer.qrPayload)),
             ),
           ),
@@ -480,7 +478,7 @@ class PairDialog extends StatelessWidget {
             ? null
             : Row(
                 children: [
-                  glyphIcon(glyphLoader, size: IconSize.sm, color: theme.muted),
+                  Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
                   const Gap(Space.xs),
                   Flexible(
                     child: Text(
@@ -498,7 +496,7 @@ class PairDialog extends StatelessWidget {
           ActionButton(
             key: const ValueKey('pair-new-code'),
             label: 'New code',
-            glyph: glyphRefresh,
+            glyph: Ico.refresh,
             onTap: () => unawaited(flow.newCode()),
           ),
           ActionButton(
