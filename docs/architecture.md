@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 `agent_kit`, `agent_kit_core` and `agent_kit_bubblepaw` come from
-`BubbleBuffer/agent-kit` at a commit hash (currently v0.24.0, `3df010f`). The ref is the commit hash
+`BubbleBuffer/agent-kit` at a commit hash (currently v0.24.1, `c7fa887`). The ref is the commit hash
 because the kit's packages depend on each other by path inside that repository,
 and pub resolves those to the hash; a tag in the app would conflict with it.
 `flutter_rust_bridge` is pinned to `2.13.0`, the version of the generated bindings, and
