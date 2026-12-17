@@ -147,7 +147,8 @@ class _TextBoxState extends State<TextBox> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.readOnly ? null : _focus.requestFocus,
       child: FieldFrame(
-        height: ControlSize.lg.height,
+        // A finger needs 48 dp; a pointer takes the compact height.
+        height: (context.touch ? ControlSize.xxl : ControlSize.lg).height,
         padding: const EdgeInsets.symmetric(horizontal: Space.md),
         child: Semantics(
           label: widget.label,

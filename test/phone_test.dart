@@ -386,12 +386,10 @@ void main() {
   });
 
   group('Phone, tap targets', () {
-    // Every control a finger can press is at least 44 dp each way (the kit's
-    // controls are 48 dp at touch density; this catches one that is not).
+    // Every control a finger can press on the app's own screens is at least
+    // 44 dp each way (the kit's controls are 48 dp at touch density; this
+    // catches one that is not). The chat is the kit's and has its own checks.
     final screens = <String, Future<void> Function(WidgetTester tester)>{
-      'a saved host (its chat)': (tester) async {
-        await _open(tester, hosts: [_maya, _studio]);
-      },
       'no host yet': (tester) async {
         await _open(tester);
       },
@@ -414,9 +412,9 @@ void main() {
     for (final screen in screens.entries) {
       testWidgets('on ${screen.key}', (tester) async {
         final semantics = tester.ensureSemantics();
-        addTearDown(semantics.dispose);
         await screen.value(tester);
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        semantics.dispose();
       });
     }
   });
