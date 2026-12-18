@@ -2,8 +2,7 @@
 # About lists two "View" buttons, one under each heading (Licences, Feedback);
 # the heading tells them apart, and the labels are the app's design.
 [settings-about] look-alike View
-# The chat view lists agent_kit's history cards, whose "Undo" buttons run
-# closures (RunIntent) that compare by identity; they are the kit's, not the
-# app's (see the bb-ui field note on RunIntent).
-[chat] look-alike Undo
+# The chat view lists agent_kit's history cards, whose buttons run closures
+# (RunIntent) that compare by identity; they are the kit's, not the app's (see
+# the bb-ui field note on RunIntent).
 [chat] identity-intent RunIntent
