@@ -235,7 +235,14 @@ void main() {
       );
       await openMenu(tester, c);
       expect(find.byKey(const ValueKey('host-menu-item-local')), findsOne);
-      expect(find.text('Running'), findsOneWidget);
+      // The chat behind the menu also says "Running" in its live strip.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('host-menu-item-local')),
+          matching: find.text('Running'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Online · Relay'), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
       expect(find.byKey(const ValueKey('host-menu-add')), findsOneWidget);
