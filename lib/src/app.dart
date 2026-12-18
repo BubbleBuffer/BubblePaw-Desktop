@@ -709,8 +709,6 @@ class _WorkbenchState extends State<Workbench> {
               )
             : AgentWorkbench(
                 key: ValueKey(_openChatId),
-                // The backend does not carry a note on approve yet.
-                showApprovalNote: false,
                 backend: widget.backend,
                 initialChatId: _openChatId,
                 railController: _rail,
