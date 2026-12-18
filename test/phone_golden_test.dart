@@ -199,6 +199,13 @@ void main() {
   for (final scene in keyScenes.entries) {
     for (final theme in themes.entries) {
       testWidgets('${scene.key}_${theme.key}', (tester) async {
+        // The running mark breathes; a still mark keeps the picture the same
+        // on every run.
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
         final host = fakeSavedHost(
           profile: scene.value.profile,
           lastConnected: 1700000100,
