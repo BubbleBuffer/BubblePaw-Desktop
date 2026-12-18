@@ -520,6 +520,8 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
             backend: widget.backend,
             chatId: selected,
             now: widget.now,
+            // The backend does not carry a note on approve yet.
+            showApprovalNote: false,
             onSnapshot: _onSnapshot,
             onOpenChat: (id) {
               _select(id);
