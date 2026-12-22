@@ -8,3 +8,8 @@
 [chat] look-alike Review diff
 [chat] look-alike Cancel
 [chat] look-alike close
+# Tools has one Ask/Allow/Deny choice per tool group; the row's title says
+# which group it is for.
+[settings-tools] look-alike Ask
+[settings-tools] look-alike Allow
+[settings-tools] look-alike Deny
