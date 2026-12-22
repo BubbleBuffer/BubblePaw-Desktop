@@ -55,9 +55,6 @@ Stream<LicenseEntry> _licences() => Stream.fromIterable([
   LicenseEntryWithLineBreaks([
     'Bricolage Grotesque',
   ], 'This Font Software is licensed under the SIL Open Font License'),
-  LicenseEntryWithLineBreaks([
-    'lucide_icons_flutter',
-  ], 'Permission to use, copy, modify, and/or distribute this software'),
 ]);
 
 Finder _field(String key) => find.descendant(
@@ -473,7 +470,6 @@ void main() {
 
       expect(find.text('App packages'), findsOneWidget);
       expect(find.text('Fonts'), findsOneWidget);
-      expect(find.text('Icons'), findsOneWidget);
       expect(find.text('MIT'), findsOneWidget);
       expect(find.text('OFL-1.1'), findsOneWidget);
 
@@ -608,7 +604,6 @@ void main() {
       );
       expect(guessLicence('all rights reserved'), isNull);
       expect(licenceGroup('Fragment Mono'), 'Fonts');
-      expect(licenceGroup('lucide_icons_flutter'), 'Icons');
       expect(licenceGroup('http'), 'App packages');
     });
   });
