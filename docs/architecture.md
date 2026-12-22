@@ -221,7 +221,7 @@ cause (a locked store, a bad config).
   window comes back; otherwise closing quits. The login entry starts the app with `--hidden` when Start in
   the tray is on; the native runners then skip showing the first frame. The icon files
   are named in `trayIconAsset` (`assets/icon/tray/`): the colour BubblePaw mark without
-  its tile (`tray.svg`, cropped from `assets/icon/bubblepaw-icon.svg`; `tray.ico` holds
+  its tile (`tray.svg`, cut from `assets/icon/bubblepaw-icon.svg`; `tray.ico` holds
   16, 20, 24, 32 and 48 px, `tray-{16,20,24,32}.png` serve Linux). It reads on light and
   dark taskbars, so there is one set and no theme choice. The state dot is part of the
   icon file (`TrayDot`: none while running or starting, green while shared, red while
