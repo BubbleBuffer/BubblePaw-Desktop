@@ -4,7 +4,7 @@
 // methods, and that a key value never stays anywhere in the app. Runs against
 // fake host settings: no host, no model.
 
-import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui_testing/bb_ui_testing.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';

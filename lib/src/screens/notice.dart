@@ -1,6 +1,6 @@
 // A plain full-pane notice: a state, its cause, and what the person can do.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

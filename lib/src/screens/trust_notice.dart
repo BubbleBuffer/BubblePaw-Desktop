@@ -1,7 +1,7 @@
 // The prompt in the chat while the host skips a workspace's project config
 // for want of trust: the folder, Trust and Not now. Not now only closes it.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

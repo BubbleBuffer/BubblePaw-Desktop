@@ -3,8 +3,8 @@
 
 import 'dart:async';
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart' show KitUnavailable;
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart' show KitUnavailable;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart' show RpcRefusal;
 import 'package:flutter_test/flutter_test.dart';

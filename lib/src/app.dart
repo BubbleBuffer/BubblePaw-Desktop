@@ -4,9 +4,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
-import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit_core/agent_kit_core.dart'
-    show ChatSummary, FileDiff, KitCapability;
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/foundation.dart' show LicenseEntry;
 import 'package:flutter/services.dart'

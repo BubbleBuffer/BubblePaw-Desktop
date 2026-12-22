@@ -3,7 +3,7 @@
 // section list sits on the left and the page beside it; at compact width the
 // list is the first screen and a section is pushed over it.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/foundation.dart' show LicenseEntry;
 import 'package:flutter/widgets.dart';

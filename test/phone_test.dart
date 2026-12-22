@@ -2,7 +2,7 @@
 // 375x812 against fake host links, a scripted backend per host and a fake
 // device key.
 
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/chat_fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
@@ -244,7 +244,7 @@ void main() {
       await _tap(tester, 'phone-settings');
       await _tap(tester, 'settings-nav-about');
       expect(find.text('Versions'), findsOneWidget);
-      expect(find.text('Agent kit'), findsOneWidget);
+      expect(find.text('UI kit'), findsOneWidget);
       expect(find.byKey(const ValueKey('about-licences')), findsOneWidget);
       expect(find.byKey(const ValueKey('update-check')), findsNothing);
       expect(find.text('Core'), findsNothing);

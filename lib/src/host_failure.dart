@@ -1,6 +1,6 @@
 // Why the host is not usable, in words the failure notice can show.
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
+import 'package:bb_ui/bubblepaw.dart';
 
 enum HostFailureKind { protocolMismatch, exited, startFailed }
 

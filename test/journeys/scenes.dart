@@ -2,8 +2,8 @@
 
 import 'dart:async';
 
-import 'package:agent_kit_core/agent_kit_core.dart';
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/chat_model.dart';
+import 'package:bb_ui/chat_fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';

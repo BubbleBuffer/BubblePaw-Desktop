@@ -3,8 +3,7 @@
 // kit's SessionRail has fixed Today and Earlier groups, so this is the app's
 // own rail, built from the kit's rows, status marks and layout scope.
 
-import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit_core/agent_kit_core.dart' show ChatSummary;
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

@@ -9,26 +9,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  agent_kit:
-    git:
-      url: https://github.com/BubbleBuffer/agent-kit
-      ref: 7b48d00255c868d30706e3611dd418e34a822fc7 # v0.25.1
-      path: packages/agent_kit
-  agent_kit_core:
-    git:
-      url: https://github.com/BubbleBuffer/agent-kit
-      ref: 7b48d00255c868d30706e3611dd418e34a822fc7 # v0.25.1
-      path: packages/agent_kit_core
-  agent_kit_bubblepaw:
-    git:
-      url: https://github.com/BubbleBuffer/agent-kit
-      ref: 7b48d00255c868d30706e3611dd418e34a822fc7 # v0.25.1
-      path: packages/agent_kit_bubblepaw
-  # Same pin as the kit's own, so the primitives come from one place.
+  # The kit: widgets, theme and the agent chat. bb_ui_testing below and the
+  # bb_lints plugin in analysis_options.yaml use the same tag.
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.19.1
+      ref: v0.26.0
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
@@ -60,7 +46,7 @@ dev_dependencies:
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.19.1
+      ref: v0.26.0
       path: packages/bb_ui_testing
   flutter_lints: ^6.0.0
 

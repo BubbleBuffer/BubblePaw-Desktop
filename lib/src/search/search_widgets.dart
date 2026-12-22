@@ -2,8 +2,7 @@
 // query (rows grouped by project, the typed text marked) and the rows and
 // labels around them. A saved host's rail and this computer's both use them.
 
-import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit_core/agent_kit_core.dart' show ChatSummary;
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';

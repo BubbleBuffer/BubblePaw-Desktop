@@ -4,9 +4,8 @@
 
 import 'dart:async';
 
-import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart'
-    show BubblePawBackend;
+import 'package:bb_ui/chat.dart' hide NoticeTone;
+import 'package:bb_ui/bubblepaw.dart' show BubblePawBackend;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -143,7 +142,7 @@ class _AboutPageState extends State<AboutPage> {
           const SettingsHeading('Versions'),
           GroupCard(
             children: [
-              _Version('Agent kit', kitVersion),
+              _Version('UI kit', kitVersion),
               _Version('Protocol', BubblePawBackend.protocolVersion),
             ],
           ),
@@ -273,7 +272,7 @@ class _AboutPageState extends State<AboutPage> {
           GroupCard(
             children: [
               _Version('BubblePaw', buildVersion),
-              _Version('Agent kit', kitVersion),
+              _Version('UI kit', kitVersion),
               _Version('Core', _host.hostVersion ?? 'Not running'),
               _Version('Protocol', BubblePawBackend.protocolVersion),
             ],

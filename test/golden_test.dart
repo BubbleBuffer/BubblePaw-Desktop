@@ -6,8 +6,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:io';
 
-import 'package:agent_kit_core/agent_kit_core.dart' show KitUnavailable;
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/chat_model.dart' show KitUnavailable;
+import 'package:bb_ui/chat_fake.dart';
 import 'package:bubblepaw_desktop/src/app.dart';
 import 'package:bubblepaw_desktop/src/app_licences.dart' show CrateLicenceEntry;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';

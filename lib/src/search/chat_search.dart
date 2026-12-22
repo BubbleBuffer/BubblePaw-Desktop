@@ -8,7 +8,7 @@
 
 import 'dart:async';
 
-import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/chat_model.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter/widgets.dart' show FocusNode, TextEditingController;
 

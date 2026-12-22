@@ -5,8 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart' show KitUnavailable;
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart' show KitUnavailable;
 import 'package:bubblepaw_desktop/src/config.dart';
 import 'package:bubblepaw_desktop/src/core/ffi_transport.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';

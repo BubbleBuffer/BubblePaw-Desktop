@@ -1,7 +1,7 @@
 // The Context pane next to a saved host's chat: the same pane as on this
 // computer, read from the open host. Desktop only.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

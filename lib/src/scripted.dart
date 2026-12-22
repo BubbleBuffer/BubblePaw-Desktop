@@ -1,8 +1,8 @@
 // The scripted backend for `--scripted`: the kit's fake, so the app runs and
 // tests without a BubblePaw binary.
 
-import 'package:agent_kit_core/agent_kit_core.dart';
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/chat_model.dart';
+import 'package:bb_ui/chat_fake.dart';
 
 import 'config.dart';
 import 'host_controller.dart';
