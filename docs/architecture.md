@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.26.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.26.1`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `bubblepaw.dart` the BubblePaw backend.
 `flutter_rust_bridge` is pinned to `2.13.0`, the version of the generated bindings, and
 `bubblepaw_desktop_native` is a path dependency on `native/`, built by `rust_builder/`

@@ -284,6 +284,13 @@ void main() {
   for (final scene in content.entries) {
     for (final theme in themes.entries) {
       testWidgets('${scene.key}_${theme.key}', (tester) async {
+        // The running mark breathes; a still mark keeps the picture the same
+        // on every run.
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
         final controller = Played(hostLinks: FakeHostLinks(hosts: [maya]))
             .controller(
               localHost: false,
