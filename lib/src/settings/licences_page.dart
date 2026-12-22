@@ -2,7 +2,7 @@
 // LicenseRegistry plus the font licences main registers. Grouped, searchable,
 // each expandable to its text.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/foundation.dart' show LicenseEntry, LicenseRegistry;
 import 'package:flutter/widgets.dart';

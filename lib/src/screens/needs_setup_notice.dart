@@ -2,7 +2,7 @@
 // what is missing, and a way to the page where it is set. It stays until
 // dismissed.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

@@ -5,8 +5,8 @@
 // v0.7.3), and its provider keys through `providers.key.*` (Core v0.13.0),
 // over the same transport the agent kit's backend uses.
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart' show KitUnavailable;
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart' show KitUnavailable;
 
 import '../remote/remote_chats.dart' show RawRequest, RpcRefusal;
 

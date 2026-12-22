@@ -4,7 +4,7 @@
 
 import 'dart:io';
 
-import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/chat_model.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/platform/desktop_adapters.dart';
 import 'package:bubblepaw_desktop/src/platform/desktop_integration.dart';

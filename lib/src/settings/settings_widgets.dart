@@ -2,7 +2,7 @@
 // segmented choice, a radio card and a state pill. Built from the kit's tokens
 // and bb_ui's primitives; nothing here draws an icon of its own.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

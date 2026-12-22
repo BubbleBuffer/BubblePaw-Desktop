@@ -2,8 +2,8 @@
 
 import 'dart:io';
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/app.dart';
 import 'package:bubblepaw_desktop/src/config.dart';

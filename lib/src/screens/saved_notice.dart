@@ -1,7 +1,7 @@
 // The confirmation after feedback is saved: where it went, with a way to open
 // the folder. It stays until dismissed.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

@@ -2,7 +2,7 @@
 // confirmation share: a disclosure row and a block of monospace text with its
 // redactions marked.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

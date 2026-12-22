@@ -1,6 +1,6 @@
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart';
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart';
+import 'package:bb_ui/chat_fake.dart';
 import 'package:bubblepaw_desktop/src/config.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/scripted.dart';

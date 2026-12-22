@@ -9,8 +9,8 @@
 
 import 'dart:async';
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart';
 
 import '../config.dart' show workspaceFolderName;
 

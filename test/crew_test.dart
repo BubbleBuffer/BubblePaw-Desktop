@@ -2,8 +2,8 @@
 // and a child's open question can be answered from the parent. Also a long
 // chat list: the rail shows every chat the host returns and builds lazily.
 
-import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/chat.dart';
+import 'package:bb_ui/chat_fake.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

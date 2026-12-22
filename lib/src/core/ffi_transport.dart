@@ -10,8 +10,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:agent_kit_bubblepaw/agent_kit_bubblepaw.dart';
-import 'package:agent_kit_core/agent_kit_core.dart' show KitUnavailable;
+import 'package:bb_ui/bubblepaw.dart';
+import 'package:bb_ui/chat_model.dart' show KitUnavailable;
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show ExternalLibrary;
 

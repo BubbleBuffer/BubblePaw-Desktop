@@ -5,7 +5,7 @@
 
 import 'dart:async';
 
-import 'package:agent_kit_core/agent_kit_core.dart' show ChatStatus;
+import 'package:bb_ui/chat_model.dart' show ChatStatus;
 import 'package:flutter/foundation.dart';
 
 import '../host_controller.dart';

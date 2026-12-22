@@ -2,9 +2,8 @@
 // Settings, the composer's default-model pick, older chats in the rail, and
 // Cancel on a running child.
 
-import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit_core/agent_kit_core.dart';
-import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/chat.dart';
+import 'package:bb_ui/chat_fake.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

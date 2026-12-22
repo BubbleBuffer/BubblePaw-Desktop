@@ -4,8 +4,8 @@
 
 import 'dart:async';
 
-import 'package:agent_kit_core/agent_kit_core.dart';
-import 'package:agent_kit_core/fake.dart'
+import 'package:bb_ui/chat_model.dart';
+import 'package:bb_ui/chat_fake.dart'
     show quotaContextDetails, quotaContextView;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';

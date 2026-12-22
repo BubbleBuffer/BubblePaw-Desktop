@@ -1,7 +1,7 @@
 // General: theme, how finished turns are shown, and what happens at login and
 // when the window closes.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 
 import 'dart:async';

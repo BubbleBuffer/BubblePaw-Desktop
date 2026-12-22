@@ -11,7 +11,7 @@ reviews:
   path_instructions:
     - path: "lib/src/{app.dart,settings/**,screens/**}"
       instructions: >-
-        Compose agent_kit and bb_ui widgets; do not duplicate chat UI.
+        Compose bb_ui widgets; do not duplicate chat UI.
         Use the kit's SizeClassBuilder, not app-specific breakpoints.
         Gate optional host UI on backend capabilities.
         Settings must never handle provider keys; the host reads them from environment variables.

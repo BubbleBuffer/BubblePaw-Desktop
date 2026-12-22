@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:agent_kit/testing.dart';
+import 'package:bb_ui/chat_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {

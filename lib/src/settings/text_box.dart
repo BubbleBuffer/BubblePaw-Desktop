@@ -1,7 +1,7 @@
 // A framed text input and a labelled field, for the Remote access dialogs and
 // page. The same look as the MCP form's fields.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

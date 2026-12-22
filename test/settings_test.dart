@@ -274,7 +274,7 @@ void main() {
       Text value(String name) =>
           tester.widget<Text>(find.byKey(ValueKey('version-$name')));
       expect(value('BubblePaw').data, appVersion);
-      expect(value('Agent kit').data, kitVersion);
+      expect(value('UI kit').data, kitVersion);
       expect(value('Core').data, '0.4.0');
       expect(value('Protocol').data, isNotEmpty);
       // The app repository is private: no self-update row.
@@ -586,7 +586,7 @@ void main() {
         multiLine: true,
       ).firstMatch(pubspec)!.group(1);
       expect(version, appVersion);
-      expect(pubspec, contains('# $kitVersion'));
+      expect(pubspec, contains('ref: $kitVersion'));
     });
   });
 

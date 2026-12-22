@@ -1,7 +1,7 @@
 // This computer's host for the search tests and goldens: it lists the sample
 // chats of four projects (as a saved host does) and answers title searches.
 
-import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/chat_model.dart';
 import 'package:bubblepaw_desktop/src/config.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart';

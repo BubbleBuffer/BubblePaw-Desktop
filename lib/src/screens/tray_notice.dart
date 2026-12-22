@@ -1,7 +1,7 @@
 // The one-time notice after the window first closes to the tray. It waits
 // here until the window is shown again.
 
-import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
