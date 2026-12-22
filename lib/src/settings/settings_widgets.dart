@@ -149,61 +149,33 @@ class SegmentedChoice<T> extends StatelessWidget {
   final String idPrefix;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.surface2,
-        borderRadius: BorderRadius.circular(Radii.lg),
-        border: Border.all(color: theme.seam),
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      _PickIntent<T>: IntentAction<_PickIntent<T>>(
+        (i, _) => onChanged(i.option),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(Space.hair),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final option in options)
-              Semantics(
-                button: true,
-                selected: option == value,
-                inMutuallyExclusiveGroup: true,
-                label: labelOf(option),
-                excludeSemantics: true,
-                child: Hover(
-                  key: ValueKey('$idPrefix-${labelOf(option).toLowerCase()}'),
-                  onTap: () => onChanged(option),
-                  background: option == value ? theme.surface : null,
-                  border: option == value
-                      ? Border.all(color: theme.thread)
-                      : null,
-                  borderRadius: BorderRadius.circular(Radii.md),
-                  padding: const EdgeInsets.symmetric(horizontal: Space.md),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight:
-                          (context.touch ? ControlSize.xxl : ControlSize.sm)
-                              .height,
-                    ),
-                    child: Center(
-                      child: Text(
-                        labelOf(option),
-                        style: ts(
-                          theme.typeScale.uiSmall,
-                          option == value ? theme.ink : theme.muted,
-                          weight: option == value
-                              ? Weight.strong
-                              : Weight.regular,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+    },
+    child: Segmented<T>(
+      value: value,
+      options: [
+        for (final option in options)
+          SegmentOption(
+            key: ValueKey('$idPrefix-${labelOf(option).toLowerCase()}'),
+            value: option,
+            label: labelOf(option),
+          ),
+      ],
+      intent: (option) => _PickIntent<T>(idPrefix, option),
+    ),
+  );
+}
+
+class _PickIntent<T> extends ValueIntent {
+  const _PickIntent(this.setting, this.option);
+  final String setting;
+  final T option;
+  @override
+  List<Object?> get props => [setting, option];
 }
 
 /// A radio option drawn as a card, with a title and one line under it. A

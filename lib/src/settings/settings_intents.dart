@@ -17,39 +17,6 @@ class SettingsBackIntent extends Intent {
   const SettingsBackIntent();
 }
 
-// General.
-
-class SetOpenAtLoginIntent extends ValueIntent {
-  const SetOpenAtLoginIntent(this.on);
-  final bool on;
-  @override
-  List<Object?> get props => [on];
-}
-
-class SetStartInTrayIntent extends ValueIntent {
-  const SetStartInTrayIntent(this.on);
-  final bool on;
-  @override
-  List<Object?> get props => [on];
-}
-
-class SetKeepInTrayIntent extends ValueIntent {
-  const SetKeepInTrayIntent(this.on);
-  final bool on;
-  @override
-  List<Object?> get props => [on];
-}
-
-/// "Save and restart" under the data directory.
-class SaveDataDirectoryIntent extends Intent {
-  const SaveDataDirectoryIntent();
-}
-
-/// "Cancel" under the data directory.
-class CancelDataDirectoryIntent extends Intent {
-  const CancelDataDirectoryIntent();
-}
-
 // About.
 
 class SetAutomaticUpdatesIntent extends ValueIntent {

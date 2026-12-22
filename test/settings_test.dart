@@ -87,11 +87,11 @@ void main() {
 
       expect(find.text('Data directory'), findsOneWidget);
       // No buttons until the text differs from what is stored.
-      expect(find.byKey(const ValueKey('settings-save')), findsNothing);
+      expect(find.byKey(const ValueKey('settings-data-save')), findsNothing);
 
       await tester.enterText(_field('settings-data'), '/other/data');
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('settings-save')));
+      await tester.tap(find.byKey(const ValueKey('settings-data-save')));
       await settle(tester);
 
       expect(store.saved!.dataDirectory, '/other/data');
@@ -106,10 +106,10 @@ void main() {
 
       await tester.enterText(_field('settings-data'), '  ');
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('settings-save')));
+      await tester.tap(find.byKey(const ValueKey('settings-data-save')));
       await settle(tester);
 
-      expect(find.byKey(const ValueKey('settings-error')), findsOneWidget);
+      expect(find.byKey(const ValueKey('settings-data-error')), findsOneWidget);
       expect(store.saved, sampleConfig);
     });
 
@@ -202,10 +202,16 @@ void main() {
       final controller = _controller();
       await pumpApp(tester, controller);
       await _open(tester, 'general');
-      expect(find.byKey(const ValueKey('startup-error')), findsNothing);
+      expect(
+        find.textContaining('login entry could not be changed'),
+        findsNothing,
+      );
       controller.startupFailed = true;
       await settle(tester);
-      expect(find.byKey(const ValueKey('startup-error')), findsOneWidget);
+      expect(
+        find.textContaining('login entry could not be changed'),
+        findsOneWidget,
+      );
     });
   });
 
