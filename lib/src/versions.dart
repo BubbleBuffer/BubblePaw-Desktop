@@ -4,7 +4,7 @@
 const appVersion = '0.1.0';
 
 /// The bb-ui tag the app pins (the pubspec's `ref`).
-const kitVersion = 'v0.32.1';
+const kitVersion = 'v0.35.0';
 
 /// The version this build reports to the update check. A nightly build sets
 /// it with `--dart-define=BP_APP_VERSION=0.1.0-nightly.20261029+abc1234`.
