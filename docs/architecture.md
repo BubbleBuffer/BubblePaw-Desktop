@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.31.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.32.1`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `bubblepaw.dart` the BubblePaw backend, `surface.dart` pages
 drawn from data. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -230,6 +230,10 @@ cause (a locked store, a bad config).
   after changing the mark), and `DesktopIntegration` calls `setIcon` when the dot changes. Linux needs GTK 3, X11 and Xi development files to build (tray_manager's native asset).
 - **Rail avatar**: two letters from the workspace folder name (`my-cool_app` is
   MC, `BubblePaw` is BP). The kit draws the circle; it cannot be left out.
+- **Live panels**: the agent's `panel` tool (Core v0.19.0, on whenever the plan tool is)
+  puts a card with controls in the chat; the kit's chat pane draws it when the host
+  has the `panel` feature. A control calls `panel.act` through the backend, on this
+  computer and on a saved host alike. Nothing about a panel is stored in the app.
 - **Plan, question, usage, context meter, branch**: the kit's chat pane already
   draws these from the snapshot, each only when the backend reports data and has
   the capability. The host reports plan, questions and usage (not the branch);
