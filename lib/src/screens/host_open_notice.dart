@@ -22,7 +22,7 @@ class HostOpenNotice extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: Widths.sheet),
         child: DecoratedBox(
           key: const ValueKey('host-open-notice'),
-          decoration: BoxDecoration(
+          decoration: BlockDecoration(
             color: theme.surface,
             borderRadius: BorderRadius.circular(Radii.lg),
             border: Border.all(color: theme.thread),

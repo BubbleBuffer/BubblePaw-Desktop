@@ -213,7 +213,7 @@ class _TextBoxState extends State<TextBox> {
     final framed = widget.invalid
         ? DecoratedBox(
             position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
+            decoration: BlockDecoration(
               borderRadius: BorderRadius.circular(Radii.md),
               border: Border.all(color: theme.dangerInk),
             ),

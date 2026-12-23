@@ -245,7 +245,7 @@ class RailChatRow extends StatelessWidget {
                       StatusMark(chat.status, label: label, detail: detail),
                       if (tag != null)
                         DecoratedBox(
-                          decoration: BoxDecoration(
+                          decoration: BlockDecoration(
                             border: Border.all(color: theme.railLine),
                             borderRadius: BorderRadius.circular(Radii.sm),
                           ),
@@ -279,7 +279,7 @@ class RailChatRow extends StatelessWidget {
               bottom: 0,
               width: Stroke.seam,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: BlockDecoration(
                   color: theme.railInk,
                   borderRadius: const BorderRadius.horizontal(
                     right: Radius.circular(Radii.sm),
@@ -388,7 +388,7 @@ class ChatSearchBox extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: search.focus.requestFocus,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: BlockDecoration(
                 color: on ? theme.railHover : null,
                 borderRadius: Radii.ctl,
                 border: on ? Border.all(color: theme.railLine) : null,

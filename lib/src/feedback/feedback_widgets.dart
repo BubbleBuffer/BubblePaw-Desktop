@@ -114,7 +114,7 @@ class FbCodeBlock extends StatelessWidget {
       container: true,
       label: label,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: BlockDecoration(
           color: theme.codeBackground,
           border: Border.all(color: theme.seam),
           borderRadius: BorderRadius.circular(Radii.md),

@@ -616,11 +616,11 @@ class _ServerCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: BlockDecoration(
           border: Border.all(color: theme.seam),
           borderRadius: BorderRadius.circular(Radii.lg),
         ),
-        child: ClipRRect(
+        child: BlockClip(
           borderRadius: BorderRadius.circular(Radii.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

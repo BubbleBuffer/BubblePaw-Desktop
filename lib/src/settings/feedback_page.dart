@@ -173,7 +173,7 @@ class _Empty extends StatelessWidget {
     final theme = context.bb;
     return DecoratedBox(
       key: const ValueKey('feedback-empty'),
-      decoration: BoxDecoration(
+      decoration: BlockDecoration(
         color: theme.surface2,
         border: Border.all(color: theme.seam),
         borderRadius: BorderRadius.circular(Radii.lg),

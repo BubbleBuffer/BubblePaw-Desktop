@@ -859,7 +859,7 @@ class _Card extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: BlockDecoration(
           color: theme.surface2,
           borderRadius: BorderRadius.circular(Radii.lg),
         ),
@@ -974,7 +974,7 @@ class _CheckRow extends StatelessWidget {
               Container(
                 width: SettingsSizes.checkBox,
                 height: SettingsSizes.checkBox,
-                decoration: BoxDecoration(
+                decoration: BlockDecoration(
                   color: filled ? theme.accent : theme.surface,
                   borderRadius: BorderRadius.circular(Radii.sm),
                   border: Border.all(
@@ -1042,7 +1042,7 @@ class _BuiltInTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.bb;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: BlockDecoration(
         color: theme.surface2,
         borderRadius: BorderRadius.circular(Radii.sm),
       ),
@@ -1105,7 +1105,7 @@ class _FullWidthSelectState extends State<_FullWidthSelect> {
             borderRadius: BorderRadius.circular(Radii.lg),
             padding: EdgeInsets.zero,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: BlockDecoration(
                 border: border,
                 borderRadius: BorderRadius.circular(Radii.lg),
               ),

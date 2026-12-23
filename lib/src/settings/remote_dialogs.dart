@@ -228,7 +228,7 @@ class _CheckRow extends StatelessWidget {
               child: Container(
                 width: SettingsSizes.checkBox,
                 height: SettingsSizes.checkBox,
-                decoration: BoxDecoration(
+                decoration: BlockDecoration(
                   color: value ? theme.accent : theme.surface,
                   borderRadius: BorderRadius.circular(Radii.sm),
                   border: Border.all(
