@@ -437,6 +437,14 @@ class RemoteBackend implements AgentBackend, BackendConstraintsProvider {
   ) => _inner.answerChildQuestion(chatId, childId, questionId, text);
 
   @override
+  Future<void> actOnPanel(
+    String chatId,
+    String panelId,
+    String control,
+    Object? value,
+  ) => _inner.actOnPanel(chatId, panelId, control, value);
+
+  @override
   Future<void> rename(String chatId, String title) =>
       _inner.rename(chatId, title);
 
