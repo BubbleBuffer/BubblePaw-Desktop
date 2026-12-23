@@ -355,7 +355,7 @@ class _PickerChip extends StatelessWidget {
           pressedBackground: theme.railSelected,
           lift: 0,
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: BlockDecoration(
               border: Border.all(color: theme.railLine),
               borderRadius: Radii.ctl,
               color: open ? theme.railSelected : null,
@@ -415,7 +415,7 @@ class _PickerMenu extends StatelessWidget {
       label: 'Project for the new chat',
       child: DecoratedBox(
         key: const ValueKey('project-picker-menu'),
-        decoration: BoxDecoration(
+        decoration: BlockDecoration(
           color: theme.surface,
           border: Border.all(color: theme.seam),
           borderRadius: BorderRadius.circular(Radii.lg),

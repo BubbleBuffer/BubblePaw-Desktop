@@ -264,7 +264,7 @@ class _SkillRow extends StatelessWidget {
                       ),
                     ),
                     DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: BlockDecoration(
                         color: theme.surface2,
                         borderRadius: BorderRadius.circular(Radii.sm),
                       ),

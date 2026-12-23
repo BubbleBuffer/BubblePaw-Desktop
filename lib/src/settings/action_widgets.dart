@@ -43,7 +43,7 @@ class NoticeBox extends StatelessWidget {
       NoticeTone.info => (theme.information, theme.informationInk, Ico.info),
     };
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: BlockDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(Radii.lg),
       ),

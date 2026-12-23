@@ -1192,7 +1192,7 @@ class _SubPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: Space.md, bottom: Space.sm),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: BlockDecoration(
           color: theme.surface2,
           borderRadius: BorderRadius.circular(Radii.lg),
         ),
@@ -1211,7 +1211,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.bb;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: BlockDecoration(
         color: theme.surface2,
         borderRadius: BorderRadius.circular(Radii.sm),
       ),

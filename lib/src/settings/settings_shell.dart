@@ -495,7 +495,7 @@ class _NavItem extends StatelessWidget {
               Container(
                 width: Stroke.seam,
                 height: SettingsSizes.navMark,
-                decoration: BoxDecoration(
+                decoration: BlockDecoration(
                   color: theme.accent,
                   borderRadius: BorderRadius.circular(Radii.sm),
                 ),

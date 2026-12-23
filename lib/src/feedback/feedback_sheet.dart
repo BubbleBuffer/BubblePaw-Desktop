@@ -467,7 +467,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
 
   Widget _screenshot(BbTheme theme, WindowShot? shot) {
     Widget row(List<Widget> children, {EdgeInsets? padding}) => DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: BlockDecoration(
         color: theme.surface2,
         border: Border.all(color: theme.seam),
         borderRadius: BorderRadius.circular(Radii.md),
@@ -516,11 +516,11 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
         if (_shot)
           row([
             DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: BlockDecoration(
                 border: Border.all(color: theme.thread),
                 borderRadius: BorderRadius.circular(Radii.sm),
               ),
-              child: ClipRRect(
+              child: BlockClip(
                 borderRadius: BorderRadius.circular(Radii.sm),
                 child: ExcludeSemantics(
                   child: Image.memory(
@@ -647,7 +647,7 @@ class _ChatCheck extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: Space.hair),
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: BlockDecoration(
                   color: value ? theme.constructiveInk : theme.canvas,
                   border: Border.all(
                     color: value ? theme.constructiveInk : theme.threadStrong,

@@ -736,7 +736,7 @@ class _EntryRow extends StatelessWidget {
       error.value.isNotEmpty ? error.value : refused ?? '',
     );
     final source = DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: BlockDecoration(
         border: Border.all(color: theme.thread),
         borderRadius: BorderRadius.circular(Radii.md),
         color: theme.surface2,

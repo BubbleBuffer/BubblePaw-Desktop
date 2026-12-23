@@ -147,7 +147,7 @@ class WorkspaceMenu extends StatelessWidget {
               container: true,
               label: menu == null ? 'Workspaces' : 'Hosts and workspaces',
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: BlockDecoration(
                   color: theme.surface,
                   border: Border.all(color: theme.seam),
                   borderRadius: BorderRadius.circular(Radii.lg),
@@ -290,7 +290,7 @@ class HostSheet extends StatelessWidget {
           namesRoute: true,
           label: 'Hosts',
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: BlockDecoration(
               color: theme.surface,
               borderRadius: radius,
               border: Border(top: BorderSide(color: theme.seam)),
