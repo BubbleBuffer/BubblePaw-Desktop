@@ -65,14 +65,13 @@ const _fontNames = ['Hyperlegible', 'Fragment Mono', 'Bricolage'];
 /// The group a package belongs to in the list.
 String licenceGroup(String name) {
   if (_fontNames.any(name.contains)) return 'Fonts';
-  if (name.toLowerCase().contains('lucide')) return 'Icons';
   return 'App packages';
 }
 
 /// The group of the Rust crates compiled into the app.
 const coreCratesGroup = 'Core crates';
 
-const _groupOrder = ['App packages', coreCratesGroup, 'Fonts', 'Icons'];
+const _groupOrder = ['App packages', coreCratesGroup, 'Fonts'];
 
 /// Reads every entry of [source] into records, one per package.
 Future<List<LicenceRecord>> loadLicences(Stream<LicenseEntry> source) async {

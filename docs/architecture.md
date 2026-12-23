@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.27.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.28.0`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `bubblepaw.dart` the BubblePaw backend, `surface.dart` pages
 drawn from data. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -198,7 +198,7 @@ cause (a locked store, a bad config).
     Last checked with Review update and Check now), then the versions of the app, agent
     kit, the embedded Core and protocol. Core has no update row: it ships with the app. See
     [Core and updates](core-and-updates.md). **Licences** lists `LicenseRegistry` entries
-    (packages, the font licences from `assets/fonts/licenses`, Lucide) and the Rust
+    (packages, the font licences from `assets/fonts/licenses`) and the Rust
     crates compiled into the native library (group "Core crates", with version and declared
     licence), grouped, searchable and expandable. Where the crate list comes from:
     [licences.md](licences.md).
@@ -221,7 +221,7 @@ cause (a locked store, a bad config).
   window comes back; otherwise closing quits. The login entry starts the app with `--hidden` when Start in
   the tray is on; the native runners then skip showing the first frame. The icon files
   are named in `trayIconAsset` (`assets/icon/tray/`): the colour BubblePaw mark without
-  its tile (`tray.svg`, cropped from `assets/icon/bubblepaw-icon.svg`; `tray.ico` holds
+  its tile (`tray.svg`, cut from `assets/icon/bubblepaw-icon.svg`; `tray.ico` holds
   16, 20, 24, 32 and 48 px, `tray-{16,20,24,32}.png` serve Linux). It reads on light and
   dark taskbars, so there is one set and no theme choice. The state dot is part of the
   icon file (`TrayDot`: none while running or starting, green while shared, red while

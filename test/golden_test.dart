@@ -372,9 +372,6 @@ Stream<LicenseEntry> sampleLicences() => Stream.fromIterable([
   LicenseEntryWithLineBreaks([
     'Bricolage Grotesque',
   ], 'This Font Software is licensed under the SIL Open Font License'),
-  LicenseEntryWithLineBreaks([
-    'lucide_icons_flutter',
-  ], 'Permission to use, copy, modify, and/or distribute this software'),
 ]);
 
 /// A fixed picture standing for the window behind the sheet, so the sheet's

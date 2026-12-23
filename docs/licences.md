@@ -8,7 +8,6 @@ App packages, Core crates, Fonts and Icons.
 - **App packages** (Dart and Flutter): Flutter's `LicenseRegistry`, as collected by the build.
 - **Fonts**: `registerFontLicences` (`lib/src/app_licences.dart`) adds the OFL texts in
   `assets/fonts/licenses`.
-- **Icons**: Lucide's entry in the registry.
 - **Core crates**: the Rust crates compiled into the native library, the embedded
   BubblePaw Core included. `registerCrateLicences` reads a generated file at startup and
   adds one `CrateLicenceEntry` per crate and licence text to the registry, so they show in

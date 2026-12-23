@@ -23,7 +23,7 @@ presses), text entries, scroll gestures and key presses (including back).
 The menu count includes taps that open an overlay or push a route, so menus
 already contribute to the total through taps. Waits and assertions cost zero.
 See the pinned package docs for the step and report formats.
-[bb_ui_testing documentation](https://github.com/BubbleBuffer/bb-ui/blob/v0.27.0/docs/testing.md)
+[bb_ui_testing documentation](https://github.com/BubbleBuffer/bb-ui/blob/v0.28.0/docs/testing.md)
 
 ## Read the report and update budgets
 
