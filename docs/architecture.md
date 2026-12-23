@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.29.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.31.0`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `bubblepaw.dart` the BubblePaw backend, `surface.dart` pages
 drawn from data. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
