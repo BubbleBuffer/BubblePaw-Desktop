@@ -9,7 +9,7 @@ library;
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bb_ui/bubblepaw.dart';
+import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart';
 import 'package:bubblepaw_desktop/src/core/ffi_transport.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';

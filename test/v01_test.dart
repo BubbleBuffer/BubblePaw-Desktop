@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:bb_ui/bubblepaw.dart';
+import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui/chat_fake.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
