@@ -1,7 +1,7 @@
 // The host controller without a window: the first run, a failed start and
 // the version the running host reports.
 
-import 'package:bb_ui/bubblepaw.dart';
+import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/host_failure.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';

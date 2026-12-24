@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:bb_ui/chat.dart' hide NoticeTone;
-import 'package:bb_ui/bubblepaw.dart' show BubblePawBackend;
+import 'package:bubblepaw_desktop/src/bubblepaw.dart' show BubblePawBackend;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 

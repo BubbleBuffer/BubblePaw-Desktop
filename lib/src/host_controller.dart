@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bb_ui/bubblepaw.dart';
+import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart';
 import 'package:flutter/foundation.dart';
 

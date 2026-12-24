@@ -112,6 +112,25 @@ jobs:
         run: |
           cargo build --manifest-path native/Cargo.toml
           flutter test --tags native test/native_host_test.dart
+      # The stdio transport against a pinned public host: a scripted provider,
+      # and recovery from an injected gap.
+      - name: stdio host (released Core)
+        if: always()
+        run: |
+          set -euo pipefail
+          name=bubblepaw-v0.3.1-x86_64-unknown-linux-gnu
+          base=https://github.com/BubbleBuffer/BubblePaw-Core/releases/download/v0.3.1
+          dir="$RUNNER_TEMP/bubblepaw-v0.3.1"
+          mkdir -p "$dir"
+          (
+            cd "$dir"
+            curl --fail --location --retry 3 -O "$base/$name.tar.gz" -O "$base/SHA256SUMS"
+            awk -v name="$name.tar.gz" '$2 == name || $2 == "*" name { print }' SHA256SUMS > selected.sha256
+            test "$(wc -l < selected.sha256)" -eq 1
+            sha256sum -c selected.sha256
+            tar -xzf "$name.tar.gz"
+          )
+          BP_TEST_BIN="$dir/$name/bubblepaw" flutter test test/bubblepaw/local_transport_test.dart
       # Catches native breakage: the plugin registrants, the tray's native
       # asset (GTK 3, X11, Xi) and the runner changes.
       - name: linux build (debug)

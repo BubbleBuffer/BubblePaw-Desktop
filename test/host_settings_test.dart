@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:bb_ui/bubblepaw.dart';
+import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart' show KitUnavailable;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart' show RpcRefusal;

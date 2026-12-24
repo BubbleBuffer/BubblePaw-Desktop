@@ -100,8 +100,8 @@ and `BubblePawException` is not a `KitError`, so the app has to look for it.
 
 ### Idle exit
 
-The stream and command paths only fire while something is open or sent. The kit's
-adapter also exposes `BubblePawBackend.connectionLost`, which completes when the
+The stream and command paths only fire while something is open or sent. The
+[BubblePaw adapter](bubblepaw-adapter.md) also exposes `BubblePawBackend.connectionLost`, which completes when the
 host connection ends whether or not any chat is open. `startBubblePaw` passes
 it as `StartedBackend.connectionLost`; `HostController` waits on it for each
 started host and shows the same "BubblePaw stopped" notice at once. A host that
