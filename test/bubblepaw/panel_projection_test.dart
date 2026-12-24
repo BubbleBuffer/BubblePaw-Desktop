@@ -3,7 +3,7 @@
 
 import 'package:bubblepaw_desktop/src/bubblepaw/projection.dart';
 import 'package:bb_ui/chat_model.dart';
-import 'package:bb_ui/surface/surface_model.dart';
+import 'package:bb_ui/surface_model.dart';
 import 'package:test/test.dart';
 
 Json _panelJs({
