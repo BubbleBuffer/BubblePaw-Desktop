@@ -112,25 +112,6 @@ jobs:
         run: |
           cargo build --manifest-path native/Cargo.toml
           flutter test --tags native test/native_host_test.dart
-      # The stdio transport against a pinned public host: a scripted provider,
-      # and recovery from an injected gap.
-      - name: stdio host (released Core)
-        if: always()
-        run: |
-          set -euo pipefail
-          name=bubblepaw-v0.3.1-x86_64-unknown-linux-gnu
-          base=https://github.com/BubbleBuffer/BubblePaw-Core/releases/download/v0.3.1
-          dir="$RUNNER_TEMP/bubblepaw-v0.3.1"
-          mkdir -p "$dir"
-          (
-            cd "$dir"
-            curl --fail --location --retry 3 -O "$base/$name.tar.gz" -O "$base/SHA256SUMS"
-            awk -v name="$name.tar.gz" '$2 == name || $2 == "*" name { print }' SHA256SUMS > selected.sha256
-            test "$(wc -l < selected.sha256)" -eq 1
-            sha256sum -c selected.sha256
-            tar -xzf "$name.tar.gz"
-          )
-          BP_TEST_BIN="$dir/$name/bubblepaw" flutter test test/bubblepaw/local_transport_test.dart
       # Catches native breakage: the plugin registrants, the tray's native
       # asset (GTK 3, X11, Xi) and the runner changes.
       - name: linux build (debug)
@@ -168,6 +149,41 @@ jobs:
           name: fix-patch
           path: fix.patch
           if-no-files-found: ignore
+
+  # The stdio transport against a pinned public host: a scripted provider, and
+  # recovery from an injected gap. A job of its own, because the native host test
+  # writes ~/.bubblepaw/config.toml with keys the released host does not know.
+  stdio-host:
+    name: stdio host (released Core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+      - name: Linux desktop development files
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libgtk-3-dev libx11-dev libxi-dev
+      - run: flutter pub get
+      - name: test against the released host
+        run: |
+          set -euo pipefail
+          name=bubblepaw-v0.3.1-x86_64-unknown-linux-gnu
+          base=https://github.com/BubbleBuffer/BubblePaw-Core/releases/download/v0.3.1
+          dir="$RUNNER_TEMP/bubblepaw-v0.3.1"
+          mkdir -p "$dir"
+          (
+            cd "$dir"
+            curl --fail --location --retry 3 -O "$base/$name.tar.gz" -O "$base/SHA256SUMS"
+            awk -v name="$name.tar.gz" '$2 == name || $2 == "*" name { print }' SHA256SUMS > selected.sha256
+            test "$(wc -l < selected.sha256)" -eq 1
+            sha256sum -c selected.sha256
+            tar -xzf "$name.tar.gz"
+          )
+          BP_TEST_BIN="$dir/$name/bubblepaw" flutter test test/bubblepaw/local_transport_test.dart
 
   licences:
     name: crate licences up to date
