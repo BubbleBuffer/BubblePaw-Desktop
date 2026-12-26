@@ -59,6 +59,12 @@ dev_dependencies:
   # The phone e2e on an emulator (tool/android_e2e.sh).
   integration_test:
     sdk: flutter
+  # Its platform_check runs in CI.
+  bb_lints:
+    git:
+      url: https://github.com/BubbleBuffer/bb-ui
+      ref: v0.38.0
+      path: packages/bb_lints
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
@@ -66,7 +72,6 @@ dev_dependencies:
       path: packages/bb_ui_testing
   flutter_lints: ^6.0.0
   lints: ^6.0.0
-  test: ^1.26.0
 
 flutter:
   assets:

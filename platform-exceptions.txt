@@ -1,0 +1,7 @@
+lib/src/bubblepaw/transport.dart dart:io
+lib/src/config.dart dart:io
+lib/src/feedback/feedback_controller.dart dart:io
+lib/src/feedback/feedback_store.dart dart:io
+lib/src/feedback/shake_sensor.dart package:sensors_plus/sensors_plus.dart
+lib/src/host_controller.dart dart:io
+lib/src/updates/update_controller.dart dart:io

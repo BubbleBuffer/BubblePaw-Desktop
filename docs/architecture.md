@@ -57,6 +57,10 @@ bb-ui's `bb_lints` analyzer plugin enforces this: it is enabled in `analysis_opt
 report plugin diagnostics. Text-bearing rows and buttons take a minimum height, not a fixed one, so
 they grow with the system text size (clamped to double in `BubblePawApp`).
 
+`dart:io`, `dart:ffi` and plugins are imported in `lib/src/platform/` and `lib/main*.dart` only. CI
+runs `dart run bb_lints:platform_check .`; `platform-exceptions.txt` lists the files that are not
+moved yet. The check fails on an import that is not listed and on a line that is no longer needed.
+
 `BubblePawApp(density:)` sets bb-ui's `Density`: pointer on the desktop (the default), touch on the
 phone (`main_phone.dart` passes `Density.forPlatform(defaultTargetPlatform)`). Density sets control
 heights, icon sizes and the type ramp. Layout follows each pane's size class (`sizeClassOf(context)`

@@ -45,7 +45,7 @@ flowchart LR
 
 You need Flutter **3.47.7** (stable) and a Rust toolchain (stable, installed with rustup): Core is compiled into the app, so `flutter build` and `flutter run` run `cargo` through Cargokit. The first build fetches and compiles `bubblepaw-sdk` and is slow. On Linux the build also needs `clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev`; on Windows, Visual Studio with the C++ desktop workload. `native/target` and `build/` can be pointed at another disk with a directory junction or symlink.
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on GitHub-hosted `ubuntu-latest` and `windows-latest`. Linux: format, analyze (`dart analyze`, with bb-ui's token rules), tests, goldens, the crate's fmt, Clippy and tests, the FFI transport test against the built crate, and a debug build. Windows: the crate's tests, the same FFI test and a debug build.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on GitHub-hosted `ubuntu-latest` and `windows-latest`. Linux: format, analyze (`dart analyze`, with bb-ui's token rules), the platform check, tests, goldens, the crate's fmt, Clippy and tests, the FFI transport test against the built crate, and a debug build. Windows: the crate's tests, the same FFI test and a debug build.
 
 The embedded Core is `bubblepaw-sdk` `v0.19.1` (`tag` in `native/Cargo.toml`; `CORE_VERSION` in `native/src/lib.rs` must match, and a test checks it). The Dart bindings in `lib/src/rust/` and `native/src/frb_generated.rs` are generated and committed: after changing `native/src/api/`, run `flutter_rust_bridge_codegen generate` (version 2.13.0, the same as the `flutter_rust_bridge` package), or run the CI workflow by hand and apply its `fix.patch`, which regenerates them.
 
@@ -53,6 +53,7 @@ The embedded Core is `bubblepaw-sdk` `v0.19.1` (`tag` in `native/Cargo.toml`; `C
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test
 dart analyze --fatal-infos                       # with bb-ui's token rules (not flutter analyze)
+dart run bb_lints:platform_check .               # dart:io and plugins stay in lib/src/platform
 flutter test --exclude-tags "golden || native"   # unit and widget tests, scripted backend
 flutter test --tags golden                       # compares test/goldens/*.png (rendered on Linux)
 cargo test --manifest-path native/Cargo.toml     # the crate: session.list, attach, errors

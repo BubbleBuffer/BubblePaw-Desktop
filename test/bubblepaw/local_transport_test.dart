@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _demoReply = 'Offline demo completed through native capabilities.';
 

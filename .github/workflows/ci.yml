@@ -55,6 +55,18 @@ jobs:
       - name: dart analyze
         if: always()
         run: dart analyze --fatal-infos
+      # dart:io, dart:ffi and plugins stay in lib/src/platform/ and
+      # lib/main*.dart. What is not moved yet is in platform-exceptions.txt; the
+      # list on main is compared too, so nobody adds a line by hand.
+      - name: platform check
+        if: always()
+        run: |
+          git fetch --depth 1 origin main
+          previous=()
+          if git show FETCH_HEAD:platform-exceptions.txt > "$RUNNER_TEMP/previous.txt"; then
+            previous=(--previous "$RUNNER_TEMP/previous.txt")
+          fi
+          dart run bb_lints:platform_check . "${previous[@]}"
       # The same LCOV run includes widget tests, journeys and Linux goldens.
       - name: flutter test with coverage
         id: widget-tests
