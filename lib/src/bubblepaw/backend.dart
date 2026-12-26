@@ -193,6 +193,12 @@ final class BubblePawBackend
         'conflict' => const KitConflict(),
         'invalid' => const KitInvalid(),
         'denied' => const KitDenied(),
+        // Only the host default needs more than the edit profile; any other
+        // refusal means the device was paired to read.
+        'forbidden' =>
+          method == 'roles.set_main'
+              ? const KitDenied()
+              : const KitDenied('This device can only read.'),
         'noProvider' => KitNeedsSetup(error.message),
         'requestTimeout' ||
         'transportClosed' ||
@@ -912,6 +918,7 @@ final class _Watch {
   _Watch(this.backend, this.chatId, this.controller) {
     final state = backend._states[chatId];
     final extras = backend._extras[chatId];
+    _loaded = state != null;
     view = state == null
         ? ChatSnapshot.empty(chatId)
         : projection.snapshot(
@@ -955,6 +962,15 @@ final class _Watch {
     _notifications.add(pending);
     enqueue(() async {
       if (pending.consumed) return;
+      // The words of a new run wait for the message that started it.
+      try {
+        while (_inputOwed && !closed) {
+          await refresh();
+        }
+      } on Object catch (error, stack) {
+        if (!closed) controller.addError(error, stack);
+      }
+      if (pending.consumed || closed) return;
       _notifications.removeFirst();
       pending.consumed = true;
       if (event == null) {
@@ -970,9 +986,11 @@ final class _Watch {
   // advancing the cursor would otherwise discard a confirming paragraph and
   // misclassify the next model request as a retry. Original queued actions
   // become no-ops; replay and notification copies still share durable dedupe.
-  bool _drainNotifications(int through) {
+  //
+  // With [untilRun] it stops behind a run start, see [_inputOwed].
+  bool _drainNotifications(int through, {bool untilRun = false}) {
     var refreshNeeded = false;
-    while (_notifications.isNotEmpty) {
+    while (_notifications.isNotEmpty && !(untilRun && _inputOwed)) {
       final pending = _notifications.first;
       final event = pending.event;
       // An explicit host gap is an ordering barrier. Its queued recovery must
@@ -1005,9 +1023,15 @@ final class _Watch {
   }
 
   Future<_ReplayResult> _replay({int? through}) async {
-    var refreshNeeded = _drainNotifications(cursor);
+    // Without a snapshot at hand, stop where a run starts: the caller's
+    // refresh places the person's message before the run's words.
+    final untilRun = through == null;
+    var refreshNeeded = _drainNotifications(cursor, untilRun: untilRun);
     var resyncNeeded = false;
     while (!closed) {
+      if (untilRun && _inputOwed) {
+        return _ReplayResult(resync: resyncNeeded, refresh: true);
+      }
       final before = cursor;
       final result = _object(
         await backend._request('events.after', {
@@ -1027,10 +1051,18 @@ final class _Watch {
           refreshNeeded = _drainNotifications(through) || refreshNeeded;
           return _ReplayResult(resync: resyncNeeded, refresh: refreshNeeded);
         }
-        refreshNeeded = _drainNotifications(sequence) || refreshNeeded;
-        refreshNeeded = _consume(event) || refreshNeeded;
+        refreshNeeded =
+            _drainNotifications(sequence, untilRun: untilRun) || refreshNeeded;
+        if (!(untilRun && _inputOwed)) {
+          refreshNeeded = _consume(event) || refreshNeeded;
+        }
+        if (untilRun && _inputOwed) {
+          return _ReplayResult(resync: resyncNeeded, refresh: true);
+        }
       }
-      refreshNeeded = _drainNotifications(through ?? cursor) || refreshNeeded;
+      refreshNeeded =
+          _drainNotifications(through ?? cursor, untilRun: untilRun) ||
+          refreshNeeded;
       if (events.length < 1000) {
         return _ReplayResult(resync: resyncNeeded, refresh: refreshNeeded);
       }
@@ -1049,10 +1081,12 @@ final class _Watch {
     final durable = event['durable'] != false;
     if ((durable && seq <= cursor) || (!durable && seq < cursor)) return false;
     if (durable) cursor = seq;
+    if (_loaded && event['type'] == 'run_started') _inputOwed = true;
     final child = childOfEvent(event);
     if (child != null) backend._staleChildren.add(child);
     var refreshNeeded = false;
     for (final kit in projection.event(event)) {
+      _placeArrived(kit);
       if (kit is GapEvent) {
         // The source stream cannot describe this view (e.g. a text retry or
         // nested transient tool). Its fresh canonical state is authoritative.
@@ -1066,6 +1100,43 @@ final class _Watch {
   }
 
   bool _projectionGap = false;
+
+  /// Whether [view] ever held the host's state. A bare replay has no message
+  /// to keep in place.
+  late bool _loaded;
+
+  /// A run started, and no snapshot since has shown the message behind it.
+  bool _inputOwed = false;
+
+  /// The person's messages of the snapshot being applied that the view does
+  /// not have, oldest first.
+  final _arrived = Queue<UserMessage>();
+
+  // The host announces no event for a message, only the run it starts, and a
+  // view appends what it gets. So a message that is older than [next] goes in
+  // front of it, or a quick first word would stand above the question.
+  void _placeArrived(KitEvent next) {
+    final at = next.at;
+    if (at == null) return;
+    while (_arrived.isNotEmpty) {
+      final message = _arrived.first;
+      final sent = message.at;
+      final seq = view.seq + 1;
+      if (sent == null || sent.isAfter(at) || seq >= next.seq) return;
+      _arrived.removeFirst();
+      emit(_messageAdded(message, seq));
+    }
+  }
+
+  UserMessageAdded _messageAdded(UserMessage message, int seq) =>
+      UserMessageAdded(
+        seq: seq,
+        chat: chatId,
+        at: message.at,
+        itemId: message.id,
+        text: message.text,
+        refs: message.refs,
+      );
 
   bool _needsRefresh(Json event) => switch (event['type']) {
     'context_compaction' => backend.features.contains('context'),
@@ -1107,6 +1178,9 @@ final class _Watch {
         'BubblePaw could not recover its event cursor.',
       );
     }
+    // Cleared even if the load fails: a message out of place is better than a
+    // chat that stands still.
+    _inputOwed = false;
     try {
       if (gap) emit(GapEvent(seq: cursor * 16 + 15, chat: chatId));
       var snapshot = await backend.loadChat(chatId);
@@ -1123,7 +1197,16 @@ final class _Watch {
       // Even after retention loss, newly committed events can arrive during
       // session.state. Deliver every available event up to its barrier before
       // adopting canonical state; only the actually missing prefix is lost.
+      if (!gap) {
+        _arrived.addAll([
+          for (final item in snapshot.items.whereType<UserMessage>())
+            if (view.item(item.id) == null) item,
+        ]);
+      }
+      _loaded = true;
       final replayed = await _replay(through: barrier);
+      _arrived.clear();
+      _inputOwed = false;
       if (replayed.resync) {
         // Retention removed an earlier prefix. Available retained events
         // have been delivered; explicitly resync the missing part from state.
@@ -1163,6 +1246,7 @@ final class _Watch {
         enqueue(_projectionGap ? () => recover() : refresh);
       }
     } finally {
+      _arrived.clear();
       _recoveries--;
     }
   }
@@ -1203,16 +1287,7 @@ final class _Watch {
         continue;
       }
       if (item is UserMessage) {
-        changes.add(
-          (seq) => UserMessageAdded(
-            seq: seq,
-            chat: chatId,
-            at: item.at,
-            itemId: item.id,
-            text: item.text,
-            refs: item.refs,
-          ),
-        );
+        changes.add((seq) => _messageAdded(item, seq));
       } else if (item is SystemLine) {
         changes.add(
           (seq) => SystemLineAdded(
