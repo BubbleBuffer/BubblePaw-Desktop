@@ -2,6 +2,8 @@
 // 375x812 against fake host links, a scripted backend per host and a fake
 // device key.
 
+import 'package:bb_files/bb_files.dart';
+import 'package:bb_files/testing.dart';
 import 'package:bb_ui/chat_fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
@@ -13,8 +15,6 @@ import 'package:bubblepaw_desktop/src/remote/link_scanner.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
     show RemoteBackend;
 import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
-import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
-import 'package:flutter/services.dart' show Uint8List;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +56,7 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
   Size size = phone,
   FakeViewPadding? bars,
   FakeRemoteAccess? access,
+  FakeFiles? files,
 }) async {
   final links = FakeHostLinks(hosts: hosts);
   final started = _Started();
@@ -81,7 +82,7 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
     size: size,
     density: Density.touch,
     bars: bars,
-    services: phoneServices,
+    services: phoneServices(files ?? FakeFiles()),
   );
   // The last host opens after start up; give it time.
   for (var i = 0; i < 4; i++) {
@@ -108,32 +109,6 @@ class _Browser extends UrlLauncherPlatform {
   Future<bool> launchUrl(String url, LaunchOptions options) async {
     opened.add((url, options.mode));
     return true;
-  }
-}
-
-/// The phone's save dialog, which answers [answer] (null: cancelled).
-class _SaveDialog extends FilePickerPlatform {
-  _SaveDialog(this.answer);
-
-  final Uri? answer;
-  final saved = <(String, Uint8List)>[];
-
-  @override
-  Future<Uri?> saveFile({
-    required String fileName,
-    required Uint8List bytes,
-    required String mimeType,
-    String? dialogTitle,
-    String? initialDirectory,
-    List<String>? allowedExtensions,
-    Function(FilePickerStatus)? onFileSaving,
-    DarwinOptions darwinOptions = const DarwinOptions(),
-    WindowsOptions windowsOptions = const WindowsOptions(),
-    LinuxOptions linuxOptions = const LinuxOptions(),
-    WebOptions webOptions = const WebOptions(),
-  }) async {
-    saved.add((fileName, bytes));
-    return answer;
   }
 }
 
@@ -302,7 +277,8 @@ void main() {
     test('a link opens in the phone browser', () async {
       final browser = _Browser();
       UrlLauncherPlatform.instance = browser;
-      await phoneServices.open(Uri.parse('https://example.test/sign-in?a=1'));
+      final open = phoneServices(FakeFiles()).open;
+      await open(Uri.parse('https://example.test/sign-in?a=1'));
       expect(browser.opened, [
         (
           'https://example.test/sign-in?a=1',
@@ -310,23 +286,22 @@ void main() {
         ),
       ]);
       await expectLater(
-        phoneServices.open(Uri.parse('intent://pair#Intent;end')),
+        open(Uri.parse('intent://pair#Intent;end')),
         throwsStateError,
       );
       expect(browser.opened, hasLength(1));
     });
 
     for (final (outcome, answer) in [
-      ('saved', Uri.parse('content://documents/document/42')),
+      ('saved', const SavedFile()),
       ('cancelled', null),
     ]) {
       testWidgets('the key file goes to the save dialog: $outcome', (
         tester,
       ) async {
-        final dialog = _SaveDialog(answer);
-        FilePickerPlatform.instance = dialog;
+        final files = FakeFiles()..saveAs = answer;
         final access = FakeRemoteAccess();
-        await _open(tester, access: access);
+        await _open(tester, access: access, files: files);
         await _tap(tester, 'phone-settings');
         await _tap(tester, 'settings-nav-remote');
         await _tap(tester, 'remote-manage-key');
@@ -337,11 +312,11 @@ void main() {
         await settle(tester);
         await _tap(tester, 'export-save');
 
-        final (name, contents) = dialog.saved.single;
-        expect(name, 'bubblepaw-D3SK-7XQ2.bpkey');
-        expect(contents, access.exportedFile);
+        const name = 'bubblepaw-D3SK-7XQ2.bpkey';
+        expect(files.calls, ['save $name']);
         // Cancelled: still in the form, with no error, ready to try again.
         final done = answer != null;
+        if (done) expect(files.saved[name], access.exportedFile);
         expect(
           find.text('Saved the key file.'),
           done ? findsOneWidget : findsNothing,
@@ -349,7 +324,7 @@ void main() {
         expect(find.byKey(const ValueKey('export-error')), findsNothing);
         if (!done) {
           await _tap(tester, 'export-save');
-          expect(dialog.saved, hasLength(2));
+          expect(files.calls, hasLength(2));
         }
       });
     }

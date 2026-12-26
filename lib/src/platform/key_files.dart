@@ -1,10 +1,9 @@
-// The pickers and the clipboard that the device key pages use. Platform
-// adapters, so the pages stay free of plugins and tests pass fakes.
+// The Downloads folder and the clipboard that the device key pages use.
+// Platform adapters, so the pages stay free of plugins and tests pass fakes.
 
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 /// A key file that could not be placed; [message] is for the person.
@@ -130,30 +129,6 @@ Future<String> writeKeyFile(
     rethrow;
   }
   return file.path;
-}
-
-/// Asks for a key file to import; null when the person cancels.
-Future<String?> pickKeyFilePath() async {
-  final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(label: 'BubblePaw device key', extensions: ['bpkey']),
-    ],
-    confirmButtonText: 'Import',
-  );
-  return file?.path;
-}
-
-/// Asks for the `cloudflared` program to use; null when the person cancels.
-/// Other systems name it without an extension, so only Windows filters.
-Future<String?> pickCloudflaredPath() async {
-  final file = await openFile(
-    acceptedTypeGroups: [
-      if (Platform.isWindows)
-        const XTypeGroup(label: 'cloudflared', extensions: ['exe']),
-    ],
-    confirmButtonText: 'Choose',
-  );
-  return file?.path;
 }
 
 /// Puts [text] on the clipboard.

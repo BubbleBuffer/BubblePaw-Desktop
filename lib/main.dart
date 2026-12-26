@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show AppExitType;
 
+import 'package:bb_files/system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,6 +15,7 @@ import 'src/host_controller.dart';
 import 'src/platform/desktop_adapters.dart';
 import 'src/platform/desktop_integration.dart';
 import 'src/platform/download.dart';
+import 'src/platform/releases.dart';
 import 'src/updates/update_controller.dart';
 
 /// `--scripted` runs the kit's scripted backend instead of a BubblePaw host.
@@ -62,7 +64,13 @@ void main(List<String> args) {
     log: LogBuffer.instance,
   );
   unawaited(feedback.load());
-  runApp(BubblePawApp(controller: controller, feedback: feedback));
+  runApp(
+    BubblePawApp(
+      controller: controller,
+      feedback: feedback,
+      services: PlatformServices(files: systemFiles),
+    ),
+  );
   unawaited(_attachDesktop(controller, hidden: hidden));
 }
 

@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bb_files/system.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show SystemChrome, SystemUiMode;
@@ -49,7 +50,7 @@ Future<void> main() async {
     BubblePawApp(
       controller: controller,
       feedback: feedback,
-      services: phoneServices,
+      services: phoneServices(systemFiles),
       // Shaking the phone opens the feedback sheet.
       shakes: deviceShakes(),
       // Touch sizes and type on a phone or tablet.

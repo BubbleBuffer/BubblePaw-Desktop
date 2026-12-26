@@ -1,5 +1,7 @@
+import 'package:bb_files/testing.dart';
 import 'package:bubblepaw_desktop/src/config.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
+import 'package:bubblepaw_desktop/src/platform/releases.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,7 +66,7 @@ void main() {
   group('the rail menu', () {
     Future<(HostController, _Starts, MemoryConfigStore)> open(
       WidgetTester tester, {
-      Future<String?> Function()? pickFolder,
+      String? folder,
     }) async {
       final starts = _Starts();
       final store = MemoryConfigStore(
@@ -72,7 +74,11 @@ void main() {
       );
       final controller = HostController(store: store, starter: starts.start);
       addTearDown(controller.close);
-      await pumpApp(tester, controller, pickFolder: pickFolder);
+      await pumpApp(
+        tester,
+        controller,
+        services: PlatformServices(files: FakeFiles()..folder = folder),
+      );
       expect(starts.configs, hasLength(1));
       await tester.tap(find.text('project'));
       await settle(tester);
@@ -117,10 +123,7 @@ void main() {
     });
 
     testWidgets('Open folder switches to the folder picked', (tester) async {
-      final (_, starts, store) = await open(
-        tester,
-        pickFolder: () async => '/home/user/fresh',
-      );
+      final (_, starts, store) = await open(tester, folder: '/home/user/fresh');
       await tester.tap(
         find.byKey(const ValueKey('workspace-menu-open-folder')),
       );
@@ -134,7 +137,7 @@ void main() {
     });
 
     testWidgets('a cancelled picker leaves the host alone', (tester) async {
-      final (_, starts, _) = await open(tester, pickFolder: () async => null);
+      final (_, starts, _) = await open(tester);
       await tester.tap(
         find.byKey(const ValueKey('workspace-menu-open-folder')),
       );

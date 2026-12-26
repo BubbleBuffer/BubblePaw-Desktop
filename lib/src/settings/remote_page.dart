@@ -4,8 +4,11 @@
 
 import 'dart:async';
 
+import 'package:bb_files/bb_files.dart';
 import 'package:bb_ui/chat.dart' hide NoticeTone;
 import 'package:bb_ui/bb_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
@@ -984,7 +987,15 @@ class _RemotePageState extends State<RemotePage> {
   }
 
   Future<void> _choose(RemoteController r) async {
-    final path = await widget.services.pickCloudflared();
+    // Other systems name it without an extension, so only Windows filters.
+    final picked = await widget.services.files?.pick(
+      kinds: [
+        if (defaultTargetPlatform == TargetPlatform.windows)
+          const FileKind('cloudflared', ['exe']),
+      ],
+      confirm: 'Choose',
+    );
+    final path = picked?.path;
     if (path == null) return;
     await r.chooseCloudflared(path);
   }

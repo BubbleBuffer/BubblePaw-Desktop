@@ -2,6 +2,7 @@
 // paired devices and the device key. The page runs against a fake
 // RemoteAccess, so each test reads what the page asked of it.
 
+import 'package:bb_files/testing.dart';
 import 'package:bb_ui/bb_ui.dart' show StatusKind, StatusPill;
 import 'package:bubblepaw_desktop/src/platform/key_files.dart';
 import 'package:bubblepaw_desktop/src/platform/releases.dart';
@@ -33,7 +34,7 @@ Future<void> _openRemote(
   List<String>? copied,
   List<Uri>? opened,
   Future<String?> Function(String name, Uint8List contents)? saveKeyFile,
-  Future<String?> Function()? pickCloudflared,
+  FakeFiles? files,
 }) async {
   final host = settings ?? FakeHostSettings();
   await pumpApp(
@@ -47,8 +48,7 @@ Future<void> _openRemote(
       copy: (text) async => copied?.add(text),
       open: (url) async => opened?.add(url),
       saveKeyFile: saveKeyFile ?? (name, _) async => '/tmp/$name',
-      pickKeyFile: () async => '/tmp/key.bpkey',
-      pickCloudflared: pickCloudflared ?? () async => null,
+      files: files,
     ),
   );
   final show = find.byKey(const ValueKey('rail-show'));
@@ -364,7 +364,11 @@ void main() {
     testWidgets('import shows the name of the picked file, not its folder', (
       tester,
     ) async {
-      await _openRemote(tester, FakeRemoteAccess());
+      await _openRemote(
+        tester,
+        FakeRemoteAccess(),
+        files: picking('/data/app/cache/key.bpkey'),
+      );
       await _tap(tester, 'remote-manage-key');
       await _tap(tester, 'key-import');
       await _tap(tester, 'import-choose');
@@ -419,7 +423,7 @@ void main() {
         tester,
         access,
         settings: host,
-        pickCloudflared: () async => '/opt/cf/cloudflared',
+        files: picking('/opt/cf/cloudflared'),
       );
       await _tap(tester, 'reach-quick');
       return access;

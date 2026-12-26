@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:bb_files/bb_files.dart';
 import 'package:bb_ui/chat.dart' hide NoticeTone;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -382,7 +383,7 @@ class _ImportDialog extends StatefulWidget {
 
 class _ImportDialogState extends State<_ImportDialog> {
   final _pass = TextEditingController();
-  String? _file;
+  PickedFile? _file;
   bool _busy = false;
   KeyChange? _done;
   String? _error;
@@ -400,12 +401,17 @@ class _ImportDialogState extends State<_ImportDialog> {
   }
 
   Future<void> _choose() async {
-    final path = await widget.services.pickKeyFile();
-    if (path != null && mounted) setState(() => _file = path);
+    final picked = await widget.services.files?.pick(
+      kinds: const [
+        FileKind('BubblePaw device key', ['bpkey']),
+      ],
+      confirm: 'Import',
+    );
+    if (picked != null && mounted) setState(() => _file = picked);
   }
 
   Future<void> _import() async {
-    final file = _file;
+    final file = _file?.path;
     if (file == null || _busy) return;
     setState(() {
       _busy = true;
@@ -487,7 +493,7 @@ class _ImportDialogState extends State<_ImportDialog> {
                   child: Text(
                     // The name only: a phone keeps the picked file in a folder
                     // of the app's own.
-                    _file?.split(RegExp(r'[\\/]')).last ?? 'No file chosen',
+                    _file?.name ?? 'No file chosen',
                     key: const ValueKey('import-file'),
                     overflow: TextOverflow.ellipsis,
                     style: ts(

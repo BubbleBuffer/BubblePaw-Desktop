@@ -215,7 +215,7 @@ Limits:
 ## cloudflared and Cloudflare sign-out
 
 - **Choose file.** Where cloudflared is missing the row offers "Download
-  cloudflared" and "Choose file…" (a file picker, `PlatformServices.pickCloudflared`).
+  cloudflared" and "Choose file…" (a file picker, `PlatformServices.files`).
   The path goes to Core's `remote.cloudflared.set` (`RemoteShare.set_cloudflared`).
   Core runs `--version` first and refuses a missing, non-executable or wrong
   program; the page shows that reason under the row (`cloudflared-error`) and the

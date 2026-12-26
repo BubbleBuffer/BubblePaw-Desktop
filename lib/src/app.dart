@@ -23,7 +23,6 @@ import 'remote/hosts_controller.dart';
 import 'remote/project_groups.dart';
 import 'remote/remote_chats.dart';
 import 'remote/remote_workbench.dart';
-import 'pick_folder.dart' as picker;
 import 'platform/releases.dart';
 import 'platform/safe_link.dart';
 import 'preferences.dart';
@@ -48,7 +47,6 @@ class BubblePawApp extends StatefulWidget {
     required this.feedback,
     this.brightness,
     this.density = Density.pointer,
-    this.pickFolder = picker.pickFolder,
     this.services = const PlatformServices(),
     this.licenceSource = LicencesPage.defaultSource,
     this.shakes,
@@ -62,9 +60,6 @@ class BubblePawApp extends StatefulWidget {
 
   /// Saved feedback, and what the feedback sheet writes to.
   final FeedbackController feedback;
-
-  /// Asks for a folder (the native picker); tests pass their own.
-  final Future<String?> Function() pickFolder;
 
   /// The network and the operating system, for About.
   final PlatformServices services;
@@ -136,7 +131,6 @@ class _BubblePawAppState extends State<BubblePawApp> {
     home: AppShell(
       controller: widget.controller,
       feedback: widget.feedback,
-      pickFolder: widget.pickFolder,
       services: widget.services,
       licenceSource: widget.licenceSource,
       shakes: widget.shakes,
@@ -151,7 +145,6 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.controller,
     required this.feedback,
-    this.pickFolder = picker.pickFolder,
     this.services = const PlatformServices(),
     this.licenceSource = LicencesPage.defaultSource,
     this.shakes,
@@ -160,7 +153,6 @@ class AppShell extends StatefulWidget {
   final HostController controller;
   final FeedbackController feedback;
   final Stream<void>? shakes;
-  final Future<String?> Function() pickFolder;
   final PlatformServices services;
   final Stream<LicenseEntry> Function() licenceSource;
 
@@ -385,8 +377,8 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _screen(BuildContext context) {
-    final pickFolder = widget.pickFolder;
     final services = widget.services;
+    final pickFolder = services.files?.pickFolder;
     final licenceSource = widget.licenceSource;
     if (controller.settingsOpen) {
       return SettingsShell(
@@ -463,7 +455,9 @@ class _AppShellState extends State<AppShell> {
         initialChatId: controller.openChat,
         localSearch: controller.localSearch,
         localWorkspaceOf: controller.localWorkspaceOf,
-        pickFolder: pickFolder,
+        pickFolder: pickFolder == null
+            ? null
+            : () => pickFolder(confirm: 'Open'),
         hostMenu: _hostMenu(),
         remoteRows: controller.remoteRows,
         remoteRail: controller.remoteRail,

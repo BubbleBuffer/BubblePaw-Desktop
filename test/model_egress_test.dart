@@ -83,7 +83,6 @@ Future<FakeRemoteAccess> _pairDialog(WidgetTester tester) async {
     services: PlatformServices(
       copy: (text) async {},
       saveKeyFile: (name, _) async => '/tmp/$name',
-      pickKeyFile: () async => '/tmp/key.bpkey',
     ),
   );
   await _show(tester, 'remote');

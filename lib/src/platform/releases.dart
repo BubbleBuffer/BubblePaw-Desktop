@@ -6,6 +6,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bb_files/bb_files.dart';
+
 import 'key_files.dart';
 import 'safe_link.dart';
 
@@ -39,8 +41,7 @@ class PlatformServices {
     this.open = openLink,
     this.saveKeyFile = saveKeyFileToDownloads,
     this.keyFileInDownloads = true,
-    this.pickKeyFile = pickKeyFilePath,
-    this.pickCloudflared = pickCloudflaredPath,
+    this.files,
     this.copy = copyToClipboard,
   });
 
@@ -56,11 +57,8 @@ class PlatformServices {
   /// say so.
   final bool keyFileInDownloads;
 
-  /// A key file to import; null when cancelled.
-  final Future<String?> Function() pickKeyFile;
-
-  /// The `cloudflared` program to use; null when cancelled.
-  final Future<String?> Function() pickCloudflared;
+  /// The system's file dialogs, handed in by the start file.
+  final Files? files;
 
   /// Puts text on the clipboard.
   final Future<void> Function(String text) copy;

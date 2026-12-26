@@ -113,15 +113,15 @@ deliberate dispose, and a stale one is dropped by generation).
 The host is bound to one workspace, so switching means a new host. The
 rail header's workspace button (the kit's `onSwitchWorkspace`) opens
 `WorkspaceMenu`: the recent workspaces (`AppConfig.recentWorkspaces`, newest
-first, at most 8, the open one marked) and "Open folder…", which asks the
-`file_selector` plugin for a directory. Picking calls
+first, at most 8, the open one marked) and "Open folder…", which asks
+`Files.pickFolder` of bb-ui's `bb_files` for a directory. Picking calls
 `HostController.switchWorkspace(path)`: the config gets that workspace (the
 previous one stays in the list) and is saved, the running backend is disposed
 and a new one started. The data directory is not touched. Picking the open
 workspace does nothing; cancelling the picker does nothing. Saving a different
-workspace in Settings joins the list too. The tests pass their own folder
-picker (`BubblePawApp.pickFolder`); the plugin is built into the Windows and
-Linux runners. CI builds the Linux runner and the Windows runner (debug).
+workspace in Settings joins the list too. `main.dart` hands the system's
+dialogs in as `PlatformServices.files`; the tests pass `FakeFiles`. CI builds
+the Linux runner and the Windows runner (debug).
 
 ## Failure notices
 

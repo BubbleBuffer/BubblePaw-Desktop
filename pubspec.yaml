@@ -17,6 +17,12 @@ dependencies:
       url: https://github.com/BubbleBuffer/bb-ui
       ref: v0.38.0
       path: packages/bb_app
+  # Picking and saving files; the start file hands in the system's dialogs.
+  bb_files:
+    git:
+      url: https://github.com/BubbleBuffer/bb-ui
+      ref: v0.38.0
+      path: packages/bb_files
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
@@ -27,7 +33,6 @@ dependencies:
   # The phone's shake gesture (accelerometer); Android and iOS only, so
   # only lib/src/feedback/shake_sensor.dart, imported by main_phone.dart, uses it.
   sensors_plus: ^7.1.1
-  file_selector: ^1.1.0
   # Core, embedded through bubblepaw-sdk (native/), and its Dart bridge.
   bubblepaw_desktop_native:
     path: rust_builder
@@ -42,13 +47,11 @@ dependencies:
   # The phone build: its data directory and the QR scan of a pairing link.
   path_provider: ^2.1.5
   mobile_scanner: ^7.0.1
-  # The phone's browser and save dialog (lib/src/platform/phone_services.dart).
-  # The Android halves of url_launcher and file_picker, not those packages
-  # themselves: they would add their Windows and Linux plugins to the desktop.
+  # The phone's browser (lib/src/platform/phone_services.dart). The Android
+  # half of url_launcher, not the package itself: it would add its Windows and
+  # Linux plugins to the desktop.
   url_launcher_android: ^6.3.35
   url_launcher_platform_interface: ^2.3.1
-  android_file_picker: ^2.4.1
-  file_picker_platform_interface: ^4.5.0
 
 dev_dependencies:
   flutter_test:

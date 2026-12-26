@@ -1,7 +1,10 @@
 // Shared test helpers: an in-memory config store and a way to pump the app.
 
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:bb_files/bb_files.dart';
+import 'package:bb_files/testing.dart';
 import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
@@ -120,7 +123,6 @@ Future<void> pumpApp(
   Brightness brightness = Brightness.light,
   Density density = Density.pointer,
   bool init = true,
-  Future<String?> Function()? pickFolder,
   PlatformServices services = const PlatformServices(),
   Stream<LicenseEntry> Function()? licenceSource,
   FeedbackController? feedback,
@@ -141,7 +143,6 @@ Future<void> pumpApp(
       feedback: feedback ?? TestFeedback(controller),
       brightness: brightness,
       density: density,
-      pickFolder: pickFolder ?? (() async => null),
       services: services,
       licenceSource: licenceSource ?? (() => const Stream.empty()),
       shakes: shakes,
@@ -176,6 +177,10 @@ class ExitedBackend implements AgentBackend {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
+
+/// File dialogs in which the person picks the file at [path].
+FakeFiles picking(String path) => FakeFiles()
+  ..picked = [PickedFile.bytes(path.split('/').last, Uint8List(0), path: path)];
 
 /// The text input inside the field whose `fieldKey` is [key].
 EditableText editable(WidgetTester tester, String key) => tester.widget(
