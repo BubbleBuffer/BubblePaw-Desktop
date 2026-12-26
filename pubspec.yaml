@@ -15,18 +15,18 @@ dependencies:
   bb_app:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.38.0
+      ref: v0.38.1
       path: packages/bb_app
   # Picking and saving files; the start file hands in the system's dialogs.
   bb_files:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.38.0
+      ref: v0.38.1
       path: packages/bb_files
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.38.0
+      ref: v0.38.1
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
@@ -63,12 +63,12 @@ dev_dependencies:
   bb_lints:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.38.0
+      ref: v0.38.1
       path: packages/bb_lints
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.38.0
+      ref: v0.38.1
       path: packages/bb_ui_testing
   flutter_lints: ^6.0.0
   lints: ^6.0.0
