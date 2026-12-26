@@ -121,6 +121,23 @@ profile refusal (a read device may not open chats).
   the host itself, or choose another project." The chat is not started in any
   other project. A profile refusal says the device needs the edit profile.
 
+### A device paired to read
+
+The host fixes a device's profile while pairing, and `SavedHostEntry.profile`
+keeps it. For `read`, `HostController.openRemoteHost` makes the
+`GuardedBackend` with `readOnly`:
+
+- The backend offers only what the read profile may do, so the chat has no
+  questions to answer, rename, resume or rewind, and the rail has no New chat,
+  no project picker and no plus beside a project.
+- "This device can only read." stands in place of the composer.
+- Waiting approvals are held back from the chat, because the kit draws Approve,
+  For session and Deny whether or not they can be used. The chat list still
+  says "Needs approval". Stop on a running chat is drawn but unavailable.
+
+For a host saved before profiles were kept, the refusal itself (`-32003`, "Host
+profile does not permit …") reads "This device can only read."
+
 ### Chat search
 
 Core 0.13 (`session.list` with `query`): a box above the rail's list, placeholder
@@ -248,6 +265,8 @@ the protected file's contents (`native/src/key_export.rs`) and
 `PlatformServices.saveKeyFile` writes them, readable by the owner only; tests
 replace it. A phone hands them to the system's save dialog instead
 ([phone-app.md](phone-app.md#links-files-and-folders)).
+
+"Import key file" shows the name of the chosen file, never its folder.
 
 ## Model traffic through a paired device
 

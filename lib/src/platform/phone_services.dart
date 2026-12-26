@@ -8,6 +8,7 @@ import 'package:file_picker_platform_interface/file_picker_platform_interface.da
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'releases.dart';
+import 'safe_link.dart';
 
 const phoneServices = PlatformServices(
   open: openPhoneLink,
@@ -15,10 +16,13 @@ const phoneServices = PlatformServices(
   keyFileInDownloads: false,
 );
 
-/// Opens [url] in the phone's browser. Throws when no app can open it.
+/// Opens [url] in the phone's browser. Throws when no app can open it, and
+/// for an address [safeLink] refuses.
 Future<void> openPhoneLink(Uri url) async {
+  final safe = safeLink(url);
+  if (safe == null) throw StateError('Not a web or mail address.');
   final opened = await UrlLauncherPlatform.instance.launchUrl(
-    url.toString(),
+    safe.toString(),
     const LaunchOptions(mode: PreferredLaunchMode.externalApplication),
   );
   if (!opened) throw StateError('No app can open the link.');

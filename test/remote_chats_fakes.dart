@@ -26,6 +26,10 @@ class ListedBackend implements AgentBackend {
   /// with the quota scenario's data (48.6k of 128k tokens).
   final bool context;
 
+  /// What every opened chat holds.
+  List<TranscriptItem> items = const [];
+  List<Approval> approvals = const [];
+
   /// The `workspace` each createChat call carried.
   final created = <String?>[];
 
@@ -51,6 +55,8 @@ class ListedBackend implements AgentBackend {
         ? const Usage(contextTokens: 48640, contextLimit: 128000)
         : null,
     context: context ? quotaContextView() : null,
+    items: items,
+    approvals: approvals,
   );
 
   @override
@@ -58,6 +64,8 @@ class ListedBackend implements AgentBackend {
       quotaContextDetails();
 
   final _events = StreamController<KitEvent>.broadcast();
+
+  void push(KitEvent event) => _events.add(event);
 
   @override
   Stream<KitEvent> events(String chatId, {required int after}) =>
@@ -168,7 +176,9 @@ class RemoteFixture {
     bool waitingFor = true,
     bool context = false,
     this.titleSearch = true,
-  }) : backend = ListedBackend(sampleRemoteChats, context: context) {
+    String profile = 'edit',
+  }) : host = fakeSavedHost(lastConnected: 1700000100, profile: profile),
+       backend = ListedBackend(sampleRemoteChats, context: context) {
     rows.absorb(sampleRemoteRows(waitingFor: waitingFor));
   }
 
@@ -208,7 +218,7 @@ class RemoteFixture {
     };
   }
 
-  final host = fakeSavedHost(lastConnected: 1700000100);
+  final SavedHostEntry host;
   late final links = FakeHostLinks(hosts: [host]);
 
   /// The host as `startSavedHost` hands it over. [settings] is the host's

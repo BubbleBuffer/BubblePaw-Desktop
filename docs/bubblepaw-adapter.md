@@ -155,6 +155,12 @@ This keeps transient confirming paragraphs ahead of later durable approvals or
 tools; a refresh cannot turn a valid next model request into a false text retry.
 Each buffered notification is consumed once. Replay is read in pages of 1000.
 
+The host has no event for the person's message, only `run_started`, so the
+message comes from the snapshot. A refresh emits it in front of the first
+replayed event that is newer than it, and a replay without a snapshot stops at a
+run start until the refresh has run. A quick first word therefore stays below the
+message that asked for it.
+
 Ordinary snapshot refreshes retain the last delivered durable cursor and replay
 from it before emitting snapshot-derived changes. Steering, `run_finished` and
 `session_settled` refresh state without routine kit gaps. Projection changes that

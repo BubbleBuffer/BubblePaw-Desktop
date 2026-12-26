@@ -27,7 +27,7 @@ General (theme and turn layout), Models, Tools, MCP servers and Skills (each aga
 
 ## Links, files and folders
 
-`main_phone.dart` passes `phoneServices` (`lib/src/platform/phone_services.dart`) as the app's `PlatformServices`. Links and MCP sign-in open in the phone's browser. An exported device key goes, already protected by its passphrase, as contents to Android's save dialog; the app never gets a path and writes no file of its own. Android cannot open a folder, so the "Saved to feedback/…" notice has no "Open folder".
+`main_phone.dart` passes `phoneServices` (`lib/src/platform/phone_services.dart`) as the app's `PlatformServices`. Links in messages and MCP sign-in open in the phone's browser. Both platforms open only what `safeLink` (`lib/src/platform/safe_link.dart`) allows: `http` and `https` with a host, and `mailto` with one plain address, without its subject, body or attachments. Any other link in a message does nothing. An exported device key goes, already protected by its passphrase, as contents to Android's save dialog; the app never gets a path and writes no file of its own. Android cannot open a folder, so the "Saved to feedback/…" notice has no "Open folder".
 
 The plugins are `url_launcher_android` and `android_file_picker` with their platform interfaces, not `url_launcher` and `file_picker`, which would add their Windows and Linux plugins to the desktop builds. Only `phone_services.dart` imports them.
 

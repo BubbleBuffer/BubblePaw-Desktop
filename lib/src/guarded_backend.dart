@@ -13,9 +13,27 @@ import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'host_failure.dart';
 
 class GuardedBackend implements AgentBackend, BackendConstraintsProvider {
-  GuardedBackend(this._inner, {required this.onFailure, this.onNeedsSetup});
+  GuardedBackend(
+    this._inner, {
+    required this.onFailure,
+    this.onNeedsSetup,
+    this.readOnly = false,
+  });
 
   final AgentBackend _inner;
+
+  /// The host paired this device to read: the backend then offers only what
+  /// the read profile may do, and holds back the approvals that wait, since
+  /// the chat draws their buttons whether or not they can be used.
+  final bool readOnly;
+
+  static const _readCapabilities = {
+    KitCapability.reasoningText,
+    KitCapability.usage,
+    KitCapability.plan,
+    KitCapability.context,
+    KitCapability.providers,
+  };
 
   /// Called once, with the first host failure seen.
   final void Function(HostFailure failure) onFailure;
@@ -53,7 +71,11 @@ class GuardedBackend implements AgentBackend, BackendConstraintsProvider {
   }
 
   @override
-  KitCapabilities get capabilities => _inner.capabilities;
+  KitCapabilities get capabilities => readOnly
+      ? KitCapabilities(
+          _inner.capabilities.values.where(_readCapabilities.contains),
+        )
+      : _inner.capabilities;
 
   @override
   BackendConstraints get constraints => _inner.constraints;
@@ -63,14 +85,19 @@ class GuardedBackend implements AgentBackend, BackendConstraintsProvider {
       _guard(_inner.listChats(cursor: cursor, query: query));
 
   @override
-  Future<ChatSnapshot> loadChat(String chatId) {
+  Future<ChatSnapshot> loadChat(String chatId) async {
     _currentChat.value = chatId;
-    return _guard(_inner.loadChat(chatId));
+    final chat = await _guard(_inner.loadChat(chatId));
+    if (!readOnly || chat.pendingApprovals.isEmpty) return chat;
+    return chat.copyWith(
+      approvals: [...chat.approvals.where((a) => !a.isPending)],
+    );
   }
 
   @override
   Stream<KitEvent> events(String chatId, {required int after}) => _inner
       .events(chatId, after: after)
+      .where((event) => !readOnly || event is! ApprovalRequested)
       .transform(
         StreamTransformer<KitEvent, KitEvent>.fromHandlers(
           handleError: (error, stack, sink) {

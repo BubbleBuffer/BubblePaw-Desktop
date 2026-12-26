@@ -244,6 +244,93 @@ void main() {
     },
   );
 
+  for (final early in [true, false]) {
+    test('the message stands above a quick first word, '
+        '${early ? 'first run' : 'run started during a refresh'}', () async {
+      final peer = _BackendPeer()..features = ['sessions', 'events'];
+      // The run starts at [run]; its usage follows at once.
+      final run = early ? 1 : 2;
+      Json event(int sequence, String type, int ms, [Json more = const {}]) => {
+        'sequence': sequence,
+        'durable': true,
+        'session_id': 's1',
+        'run_id': 'r1',
+        'type': type,
+        'created_at': '2026-01-02T03:00:00.0${ms}Z',
+        ...more,
+      };
+      const usage = {'key': 'usage.last_request', 'value': <String, Object?>{}};
+      final started = event(run, 'run_started', 20);
+      final word = event(run, 'text_delta', 30, {
+        'durable': false,
+        'text': 'Hi',
+      });
+      final after = event(run + 1, 'host_state_changed', 40, usage);
+      final log = <Json>[if (!early) event(1, 'host_state_changed', 10, usage)];
+      var reads = 0;
+      peer.handler = (method, params) {
+        if (method == 'events.after') {
+          if (!early && ++reads == 3) {
+            for (final e in [started, word]) {
+              peer.notify({'method': 'event', 'params': e});
+            }
+            log.addAll([started, after]);
+          }
+          return _page([
+            for (final e in log)
+              if ((e['sequence']! as int) > (params['after']! as int)) e,
+          ]);
+        }
+        if (method != 'session.state') {
+          return peer.defaultResponse(method, params);
+        }
+        final seq = log.isEmpty ? 0 : log.last['sequence']! as int;
+        return {
+          ...peer.state(seq: seq),
+          if (seq > run) ...{
+            'messages': [
+              {
+                'id': 'm1',
+                'role': 'user',
+                'content': 'Hello?',
+                'created_at': '2026-01-02T03:00:00.019Z',
+              },
+            ],
+            'runs': [
+              {'id': 'r1', 'status': 'running'},
+            ],
+            'streaming_text': 'Hi',
+          },
+        };
+      };
+      final backend = await peer.connect();
+      addTearDown(() => peer.close(backend));
+      final events = <KitEvent>[];
+      final placed = Completer<void>();
+      final subscription = backend.events('s1', after: 0).listen((event) {
+        events.add(event);
+        if (!placed.isCompleted &&
+            events.any((e) => e is MessageDelta) &&
+            events.any((e) => e is UserMessageAdded)) {
+          placed.complete();
+        }
+      });
+      addTearDown(subscription.cancel);
+      if (early) {
+        await peer.waitFor((call) => call.method == 'events.after');
+        await pumpEventQueue();
+        log.addAll([started, after]);
+        for (final e in [started, word, after]) {
+          peer.notify({'method': 'event', 'params': e});
+        }
+      }
+      await placed.future;
+      final view = reduceAll(ChatSnapshot.empty('s1'), events);
+      expect(view.items, [isA<UserMessage>(), isA<AssistantMessage>()]);
+      expect(events.whereType<GapEvent>(), isEmpty);
+    });
+  }
+
   test('attempt 3 durable replay waits for terminal session usage', () async {
     final captured = (await File(
       'test/bubblepaw/fixtures/transport/attempt-3-trace.jsonl',
@@ -637,6 +724,29 @@ void main() {
       _ => peer.defaultResponse(method, params),
     };
     await expectLater(backend.send('s1', 'hello'), throwsA(isA<KitFailed>()));
+  });
+
+  test('a method above the profile of the device is refused plainly', () async {
+    final peer = _BackendPeer();
+    final backend = await peer.connect();
+    addTearDown(() => peer.close(backend));
+    peer.handler = (method, params) => switch (method) {
+      'run.start' => _RpcFailure(
+        'Host profile does not permit $method',
+        -32003,
+      ),
+      _ => peer.defaultResponse(method, params),
+    };
+    await expectLater(
+      backend.send('s1', 'hello'),
+      throwsA(
+        isA<KitDenied>().having(
+          (error) => error.message,
+          'message',
+          'This device can only read.',
+        ),
+      ),
+    );
   });
 
   test('config.set typed errors reach the caller with code and data', () async {

@@ -25,6 +25,7 @@ import 'remote/remote_chats.dart';
 import 'remote/remote_workbench.dart';
 import 'pick_folder.dart' as picker;
 import 'platform/releases.dart';
+import 'platform/safe_link.dart';
 import 'preferences.dart';
 import 'screens/diff_review.dart';
 import 'screens/host_open_notice.dart';
@@ -377,6 +378,7 @@ class _AppShellState extends State<AppShell> {
       remoteSearch: controller.remoteSearch,
       remoteName: controller.openHost?.label ?? 'Host',
       finishedTurnsOpen: controller.prefs.turnLayout == TurnLayoutSetting.open,
+      openLink: widget.services.open,
       phone: true,
       barColor: _bars,
     );
@@ -473,6 +475,7 @@ class _AppShellState extends State<AppShell> {
         remoteName: controller.openHost?.label ?? 'Host',
         finishedTurnsOpen:
             controller.prefs.turnLayout == TurnLayoutSetting.open,
+        openLink: widget.services.open,
       ),
     };
   }
@@ -486,6 +489,7 @@ class Workbench extends StatefulWidget {
     required this.workspaceName,
     required this.initials,
     required this.onSettings,
+    required this.openLink,
     this.workspace = '',
     this.workspaces = const [],
     this.hostMenu,
@@ -539,6 +543,9 @@ class Workbench extends StatefulWidget {
   final String workspaceName;
   final String initials;
   final VoidCallback onSettings;
+
+  /// Opens a link of a message outside the app.
+  final Future<void> Function(Uri url) openLink;
 
   /// The open workspace's path and the recent ones the rail menu lists.
   final String workspace;
@@ -680,6 +687,22 @@ class _WorkbenchState extends State<Workbench> {
 
   void _showDiff(FileDiff diff) => setState(() => _review = diff);
 
+  // The target is a model's text: only web and mail addresses open, and the
+  // rest do nothing.
+  void _openLink(String target) {
+    final parsed = Uri.tryParse(target.trim());
+    final url = parsed == null ? null : safeLink(parsed);
+    if (url != null) unawaited(_open(url));
+  }
+
+  Future<void> _open(Uri url) async {
+    try {
+      await widget.openLink(url);
+    } on Object {
+      debugPrint('A link could not be opened.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Stack(
     children: [
@@ -701,6 +724,7 @@ class _WorkbenchState extends State<Workbench> {
                 transcriptActions: TranscriptActions(
                   now: widget.now,
                   onReviewDiff: (edit) => _showDiff(edit.diff),
+                  onLinkTap: _openLink,
                   finishedActivityOpen: widget.finishedTurnsOpen,
                 ),
                 onReviewApproval: (approval) {
@@ -755,6 +779,7 @@ class _WorkbenchState extends State<Workbench> {
                 transcriptActions: TranscriptActions(
                   now: widget.now,
                   onReviewDiff: (edit) => _showDiff(edit.diff),
+                  onLinkTap: _openLink,
                   finishedActivityOpen: widget.finishedTurnsOpen,
                 ),
               ),

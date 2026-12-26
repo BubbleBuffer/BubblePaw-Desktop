@@ -361,6 +361,19 @@ void main() {
       );
     });
 
+    testWidgets('import shows the name of the picked file, not its folder', (
+      tester,
+    ) async {
+      await _openRemote(tester, FakeRemoteAccess());
+      await _tap(tester, 'remote-manage-key');
+      await _tap(tester, 'key-import');
+      await _tap(tester, 'import-choose');
+      final shown = tester.widget<Text>(
+        find.byKey(const ValueKey('import-file')),
+      );
+      expect(shown.data, 'key.bpkey');
+    });
+
     testWidgets('a Downloads folder that cannot be used says so', (
       tester,
     ) async {
