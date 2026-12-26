@@ -477,7 +477,12 @@ class _McpServerDialogState extends State<McpServerDialog> {
       Field(
         label: 'Arguments',
         hint: 'Separated by spaces.',
-        error: _refused['args'],
+        // An error takes the hint's place, and the host's own reason does not
+        // say how arguments are written.
+        error: switch (_refused['args']) {
+          null => null,
+          final reason => '$reason\nSeparated by spaces.',
+        },
         controller: _args,
         fieldKey: const ValueKey('srv-args'),
         placeholder: '-y @modelcontextprotocol/server-filesystem .',
