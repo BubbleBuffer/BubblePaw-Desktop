@@ -73,11 +73,7 @@ impl Share {
         Err(unsupported())
     }
 
-    pub(crate) async fn export_key(
-        &self,
-        _dest: String,
-        _passphrase: String,
-    ) -> Result<(), ShareError> {
+    pub(crate) async fn export_key(&self, _passphrase: String) -> Result<Vec<u8>, ShareError> {
         Err(unsupported())
     }
 

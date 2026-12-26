@@ -2,6 +2,8 @@
 // and records what the page asked of it.
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:bubblepaw_desktop/src/core/ffi_transport.dart';
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
@@ -223,10 +225,14 @@ class FakeRemoteAccess implements RemoteAccess {
   Future<KeyInfo> keyInfo() async => key;
 
   String? exported;
+
+  /// The contents [exportKey] returns.
+  final exportedFile = Uint8List.fromList(utf8.encode('a protected key file'));
   @override
-  Future<void> exportKey(String dest, String passphrase) async {
-    calls.add('export:$dest');
+  Future<Uint8List> exportKey(String passphrase) async {
+    calls.add('export');
     exported = passphrase;
+    return exportedFile;
   }
 
   @override

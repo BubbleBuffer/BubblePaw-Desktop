@@ -247,7 +247,10 @@ class _AppShellState extends State<AppShell> {
                       if (controller.openError != null)
                         HostOpenNotice(message: controller.openError!),
                       if (feedback.savedId != null)
-                        SavedNotice(id: feedback.savedId!),
+                        SavedNotice(
+                          id: feedback.savedId!,
+                          canOpen: feedback.openFolderAt != null,
+                        ),
                       if (controller.needsSetupPending)
                         const NeedsSetupNotice(),
                       if (controller.trust?.pending case final pending?)

@@ -103,6 +103,24 @@ void main() {
       expect(_key('feedback-saved'), findsNothing);
     });
 
+    testWidgets('without a file manager the notice has no Open folder', (
+      tester,
+    ) async {
+      final controller = Scripted().controller();
+      final feedback = FeedbackController(
+        storage: MemoryFeedbackStorage(),
+        host: controller,
+        openFolderAt: null,
+      );
+      await pumpApp(tester, controller, feedback: feedback);
+      await tester.runAsync(
+        () => feedback.save(text: 'Rail flickers', diagnostics: 'd'),
+      );
+      await settle(tester);
+      expect(_key('feedback-saved-dismiss'), findsOneWidget);
+      expect(_key('feedback-saved-open'), findsNothing);
+    });
+
     testWidgets('the screenshot can be removed and added back', (tester) async {
       final scripted = Scripted();
       final controller = scripted.controller();

@@ -27,6 +27,7 @@ use crate::api::host::BubblePawHost;
 use crate::api::remote::*;
 use crate::frb_generated::StreamSink;
 use crate::host_setup;
+use crate::key_export::protected_key_file;
 
 /// The file in `remote/cloudflare/` that holds the API token (Core's name).
 const TOKEN_FILE: &str = "api-token";
@@ -494,19 +495,13 @@ impl Share {
         })
     }
 
-    /// Writes the key to `dest` (which must not exist), protected by `passphrase`.
-    pub(crate) async fn export_key(
-        &self,
-        dest: String,
-        passphrase: String,
-    ) -> Result<(), ShareError> {
+    /// The contents of a key file with the key, protected by `passphrase`.
+    pub(crate) async fn export_key(&self, passphrase: String) -> Result<Vec<u8>, ShareError> {
         let key_file = self.shared.paths.key_file.clone();
-        tokio::task::spawn_blocking(move || {
-            remote::export_device_key(&key_file, Path::new(&dest), &passphrase)
-        })
-        .await
-        .map_err(ShareError::other)?
-        .map_err(ShareError::other)
+        tokio::task::spawn_blocking(move || protected_key_file(&key_file, &passphrase))
+            .await
+            .map_err(ShareError::other)?
+            .map_err(ShareError::other)
     }
 
     /// Replaces the key with the one in `src`. Stops sharing first and leaves

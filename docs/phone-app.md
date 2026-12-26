@@ -25,6 +25,12 @@ On start the phone opens the saved host it connected to last (`HostController._o
 
 General (theme and turn layout), Models, Tools, MCP servers and Skills (each against the open host through the host API), Remote access and About. Remote access shows this device (name, ID, fingerprint, Manage key) and the hosts you can open; the Share tab is not there (`RemotePage(phone: true)`). The list rows of Models, Tools, MCP servers and Skills are read from the host when the list opens ("Default <model>", "Main chat uses <toolset>", "N servers, M running", "K of N on"); while that loads or if it fails the row has no summary line. General has the theme and the Turn layout (Collapsed or Open, a preference of this device, not sent to the host); it has no startup, tray or data directory. "Main chat uses" on the Tools page is a full-width select on the phone. The Models page of the phone has the same provider keys as the desktop (Key set or No key, Add key, Edit key, Remove key) against the host the phone opened; the dialog is the same and the buttons are unavailable, with the reason, unless the pair has the Full profile ([remote-access.md](remote-access.md#provider-keys-on-a-saved-host)). Goldens `phone-models-keys`, `phone-models-key-add` and `phone-models-key-blocked`.
 
+## Links, files and folders
+
+`main_phone.dart` passes `phoneServices` (`lib/src/platform/phone_services.dart`) as the app's `PlatformServices`. Links and MCP sign-in open in the phone's browser. An exported device key goes, already protected by its passphrase, as contents to Android's save dialog; the app never gets a path and writes no file of its own. Android cannot open a folder, so the "Saved to feedback/…" notice has no "Open folder".
+
+The plugins are `url_launcher_android` and `android_file_picker` with their platform interfaces, not `url_launcher` and `file_picker`, which would add their Windows and Linux plugins to the desktop builds. Only `phone_services.dart` imports them.
+
 ## Adding a host
 
 Settings > Remote access > Add a host. "Scan QR code" opens the camera (`platform/qr_scan_page.dart`, `mobile_scanner`) and connects with the link it reads; the pairing link can also be pasted. Then the number is compared with the host's, and the host's owner confirms. The scanner is injected through `linkScanner` (`remote/link_scanner.dart`): tests set a fake, and with none set the dialog shows the paste field alone.

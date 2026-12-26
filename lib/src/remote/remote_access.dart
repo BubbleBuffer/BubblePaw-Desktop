@@ -4,6 +4,7 @@
 // never need the native library.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../core/ffi_transport.dart';
 import '../rust/api/remote.dart' as native;
@@ -93,7 +94,10 @@ abstract interface class RemoteAccess {
   Future<bool> revoke(String id);
 
   Future<KeyInfo> keyInfo();
-  Future<void> exportKey(String dest, String passphrase);
+
+  /// The contents of a key file with this device's key, protected by
+  /// [passphrase]. The platform saves them (`PlatformServices.saveKeyFile`).
+  Future<Uint8List> exportKey(String passphrase);
 
   /// Both of these leave sharing stopped.
   Future<KeyChange> importKey(String src, String passphrase);
@@ -199,8 +203,8 @@ class NativeRemoteAccess implements RemoteAccess {
   Future<KeyInfo> keyInfo() => _share.keyInfo();
 
   @override
-  Future<void> exportKey(String dest, String passphrase) =>
-      _share.exportKey(dest: dest, passphrase: passphrase);
+  Future<Uint8List> exportKey(String passphrase) =>
+      _share.exportKey(passphrase: passphrase);
 
   @override
   Future<KeyChange> importKey(String src, String passphrase) =>

@@ -6,14 +6,19 @@ import 'package:bb_ui/chat_fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
+import 'package:bubblepaw_desktop/src/platform/phone_services.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
 import 'package:bubblepaw_desktop/src/remote/link_scanner.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
     show RemoteBackend;
 import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
+import 'package:flutter/services.dart' show Uint8List;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'fake_remote.dart';
 import 'fakes.dart';
@@ -49,12 +54,13 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
   HostSettings? settings,
   Size size = phone,
   FakeViewPadding? bars,
+  FakeRemoteAccess? access,
 }) async {
   final links = FakeHostLinks(hosts: hosts);
   final started = _Started();
   final controller = Played(hostLinks: links).controller(
     localHost: false,
-    phoneAccess: (_) => FakeRemoteAccess(),
+    phoneAccess: (_) => access ?? FakeRemoteAccess(),
     remoteStarter: failOpen
         ? (_, _) async => throw const HostLinkError(
             kind: HostLinkErrorKind.unreachable,
@@ -74,6 +80,7 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
     size: size,
     density: Density.touch,
     bars: bars,
+    services: phoneServices,
   );
   // The last host opens after start up; give it time.
   for (var i = 0; i < 4; i++) {
@@ -87,6 +94,46 @@ Future<void> _tap(WidgetTester tester, String key) async {
   await tester.ensureVisible(finder);
   await tester.tap(finder);
   await settle(tester);
+}
+
+/// The phone's browser: records what it was asked to open.
+class _Browser extends UrlLauncherPlatform {
+  final opened = <(String, PreferredLaunchMode)>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    opened.add((url, options.mode));
+    return true;
+  }
+}
+
+/// The phone's save dialog, which answers [answer] (null: cancelled).
+class _SaveDialog extends FilePickerPlatform {
+  _SaveDialog(this.answer);
+
+  final Uri? answer;
+  final saved = <(String, Uint8List)>[];
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    saved.add((fileName, bytes));
+    return answer;
+  }
 }
 
 void main() {
@@ -200,6 +247,58 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('Phone services', () {
+    test('a link opens in the phone browser', () async {
+      final browser = _Browser();
+      UrlLauncherPlatform.instance = browser;
+      await phoneServices.open(Uri.parse('https://example.test/sign-in?a=1'));
+      expect(browser.opened, [
+        (
+          'https://example.test/sign-in?a=1',
+          PreferredLaunchMode.externalApplication,
+        ),
+      ]);
+    });
+
+    for (final (outcome, answer) in [
+      ('saved', Uri.parse('content://documents/document/42')),
+      ('cancelled', null),
+    ]) {
+      testWidgets('the key file goes to the save dialog: $outcome', (
+        tester,
+      ) async {
+        final dialog = _SaveDialog(answer);
+        FilePickerPlatform.instance = dialog;
+        final access = FakeRemoteAccess();
+        await _open(tester, access: access);
+        await _tap(tester, 'phone-settings');
+        await _tap(tester, 'settings-nav-remote');
+        await _tap(tester, 'remote-manage-key');
+        await _tap(tester, 'key-export');
+        for (final field in ['export-pass1', 'export-pass2']) {
+          await tester.enterText(find.byKey(ValueKey(field)), 'long enough');
+        }
+        await settle(tester);
+        await _tap(tester, 'export-save');
+
+        final (name, contents) = dialog.saved.single;
+        expect(name, 'bubblepaw-D3SK-7XQ2.bpkey');
+        expect(contents, access.exportedFile);
+        // Cancelled: still in the form, with no error, ready to try again.
+        final done = answer != null;
+        expect(
+          find.text('Saved the key file.'),
+          done ? findsOneWidget : findsNothing,
+        );
+        expect(find.byKey(const ValueKey('export-error')), findsNothing);
+        if (!done) {
+          await _tap(tester, 'export-save');
+          expect(dialog.saved, hasLength(2));
+        }
+      });
+    }
   });
 
   group('Phone settings', () {

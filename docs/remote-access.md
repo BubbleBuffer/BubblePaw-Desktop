@@ -243,9 +243,11 @@ Downloads folder, with no save picker, then says "Saved <file> to Downloads."
 Windows, `XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs` else `~/Downloads`
 elsewhere. An existing file is never replaced: the name becomes
 `bubblepaw-<id> (2).bpkey`, `(3)` and so on. A missing or unwritable folder shows
-an error under the passphrases and no file is written. On a phone, which has no
-such folder, the save picker is still used. The adapter is
-`PlatformServices.saveKeyFile`, which tests replace.
+an error under the passphrases and no file is written. The native crate returns
+the protected file's contents (`native/src/key_export.rs`) and
+`PlatformServices.saveKeyFile` writes them, readable by the owner only; tests
+replace it. A phone hands them to the system's save dialog instead
+([phone-app.md](phone-app.md#links-files-and-folders)).
 
 ## Model traffic through a paired device
 

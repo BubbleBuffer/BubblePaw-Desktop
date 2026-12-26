@@ -7,6 +7,7 @@ pub mod api;
 mod frb_generated;
 #[cfg(feature = "local-host")]
 mod host_setup;
+mod key_export;
 #[cfg(all(test, not(feature = "local-host")))]
 mod remote_only_tests;
 #[cfg(all(test, feature = "local-host"))]

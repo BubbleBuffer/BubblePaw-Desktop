@@ -17,6 +17,7 @@ import 'src/feedback/feedback_controller.dart';
 import 'src/feedback/log_buffer.dart';
 import 'src/feedback/shake_sensor.dart';
 import 'src/host_controller.dart';
+import 'src/platform/phone_services.dart';
 import 'src/platform/qr_scan_page.dart';
 import 'src/remote/link_scanner.dart';
 
@@ -40,12 +41,15 @@ Future<void> main() async {
     directory,
     host: controller,
     log: LogBuffer.instance,
+    // Android cannot open a folder.
+    openFolderAt: null,
   );
   unawaited(feedback.load());
   runApp(
     BubblePawApp(
       controller: controller,
       feedback: feedback,
+      services: phoneServices,
       // Shaking the phone opens the feedback sheet.
       shakes: deviceShakes(),
       // Touch sizes and type on a phone or tablet.

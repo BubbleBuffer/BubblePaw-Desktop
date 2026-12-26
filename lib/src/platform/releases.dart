@@ -4,10 +4,12 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'key_files.dart';
 
-/// Opens [url] in the person's browser.
+/// Opens [url] in the person's browser, on Windows and Linux. The phone uses
+/// phone_services.dart.
 Future<void> openLink(Uri url) async {
   final target = url.toString();
   if (Platform.isWindows) {
@@ -17,7 +19,8 @@ Future<void> openLink(Uri url) async {
   }
 }
 
-/// Opens the folder [path] in the file manager.
+/// Opens the folder [path] in the file manager. Desktop only: a phone has no
+/// way to open one, and shows no control for it.
 Future<void> openFolder(String path) async {
   if (Platform.isWindows) {
     await Process.start('explorer.exe', [path]);
@@ -26,12 +29,13 @@ Future<void> openFolder(String path) async {
   }
 }
 
-/// The platform's side of Settings, replaceable in tests.
+/// The platform's side of Settings, replaceable in tests. The defaults are the
+/// desktop's; main_phone.dart passes the phone's (phone_services.dart).
 class PlatformServices {
   const PlatformServices({
     this.open = openLink,
-    this.saveKeyFile = saveKeyFileDefault,
-    this.keyFileInDownloads,
+    this.saveKeyFile = saveKeyFileToDownloads,
+    this.keyFileInDownloads = true,
     this.pickKeyFile = pickKeyFilePath,
     this.pickCloudflared = pickCloudflaredPath,
     this.copy = copyToClipboard,
@@ -39,16 +43,15 @@ class PlatformServices {
 
   final Future<void> Function(Uri url) open;
 
-  /// Where to save an exported key file; null when cancelled. On desktop it
-  /// is a new file in Downloads and never asks; it throws [KeyFileException]
-  /// when that cannot be done.
-  final Future<String?> Function(String suggestedName) saveKeyFile;
+  /// Saves the contents of an exported key file and returns where they went;
+  /// null when cancelled. On desktop it is a new file in Downloads and never
+  /// asks; it throws [KeyFileException] when that cannot be done.
+  final Future<String?> Function(String suggestedName, Uint8List contents)
+  saveKeyFile;
 
-  /// Whether [saveKeyFile] puts the file in Downloads (the platform's answer
-  /// when null), so the saved note can say so.
-  final bool? keyFileInDownloads;
-
-  bool get savesKeyToDownloads => keyFileInDownloads ?? keyFilesGoToDownloads;
+  /// Whether [saveKeyFile] puts the file in Downloads, so the saved note can
+  /// say so.
+  final bool keyFileInDownloads;
 
   /// A key file to import; null when cancelled.
   final Future<String?> Function() pickKeyFile;

@@ -36,6 +36,13 @@ dependencies:
   # The phone build: its data directory and the QR scan of a pairing link.
   path_provider: ^2.1.5
   mobile_scanner: ^7.0.1
+  # The phone's browser and save dialog (lib/src/platform/phone_services.dart).
+  # The Android halves of url_launcher and file_picker, not those packages
+  # themselves: they would add their Windows and Linux plugins to the desktop.
+  url_launcher_android: ^6.3.35
+  url_launcher_platform_interface: ^2.3.1
+  android_file_picker: ^2.4.1
+  file_picker_platform_interface: ^4.5.0
 
 dev_dependencies:
   flutter_test:

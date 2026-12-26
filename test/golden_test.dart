@@ -1258,8 +1258,7 @@ void main() {
             // A sign-in opens nothing in a golden.
             services: PlatformServices(
               open: (_) async {},
-              saveKeyFile: (name) async => '/home/maya/Downloads/$name',
-              keyFileInDownloads: true,
+              saveKeyFile: (name, _) async => '/home/maya/Downloads/$name',
               pickCloudflared: () async => '/opt/cloudflared/cloudflared',
             ),
           );
