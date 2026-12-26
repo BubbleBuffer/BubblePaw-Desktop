@@ -75,7 +75,7 @@ abstract final class RailSizes {
   /// The New chat button's least width (icon, gap, label and padding), and
   /// the project chip beside it: no narrower than [chipMin], no wider than
   /// [chipMax].
-  static const double newChatMin = 112, chipMin = 40, chipMax = 112;
+  static const double newChatMin = 120, chipMin = 40, chipMax = 112;
 
   /// Where the project picker's menu hangs: under the New chat row, which
   /// sits under the host row (12 + 40 + 6 padding) and is 36 high with 4 of

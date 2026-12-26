@@ -172,10 +172,9 @@ class PhoneHome extends StatelessWidget {
                                       : onAddHost(),
                                 ),
                           },
-                          child: PrimaryButton(
+                          child: Button.primary(
                             key: const ValueKey('phone-home-action'),
                             label: hasHosts ? 'Choose a host' : 'Add a host',
-                            size: ControlSize.xxl,
                             intent: const PhoneHomeActionIntent(),
                           ),
                         ),

@@ -75,10 +75,9 @@ class _QrScanPageState extends State<_QrScanPage> {
                       ),
                     ),
                   ),
-                  IconBtn(
+                  Button.icon(
                     Ico.close,
                     key: const ValueKey('scan-close'),
-                    size: ControlSize.xl,
                     semanticLabel: 'Close',
                     intent: const DismissIntent(),
                   ),

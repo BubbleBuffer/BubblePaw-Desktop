@@ -13,7 +13,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
-import '../settings/settings_widgets.dart';
 import 'feedback_controller.dart';
 import 'feedback_intents.dart';
 import 'feedback_widgets.dart';
@@ -84,7 +83,6 @@ class FeedbackSheet extends StatefulWidget {
 
 class _FeedbackSheetState extends State<FeedbackSheet> {
   final _text = TextEditingController();
-  final _focus = FocusNode();
   late final String _diagnostics = widget.controller.diagnostics();
   late final String? _chatId = widget.controller.host.currentChatId;
 
@@ -107,7 +105,6 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
   @override
   void dispose() {
     _text.dispose();
-    _focus.dispose();
     super.dispose();
   }
 
@@ -262,47 +259,14 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'What happened?',
-                      style: ts(
-                        theme.typeScale.ui,
-                        theme.ink,
-                        weight: Weight.strong,
-                      ),
-                    ),
-                    const Gap(Space.hair),
-                    Text(
-                      'Include what you expected instead.',
-                      style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        weight: Weight.regular,
-                      ),
-                    ),
-                    const Gap(Space.sm),
-                    FieldFrame(
-                      padding: const EdgeInsets.all(Space.md),
-                      child: Semantics(
-                        label: 'What happened?',
-                        textField: true,
-                        multiline: true,
-                        child: EditableText(
-                          key: const ValueKey('feedback-text'),
-                          controller: _text,
-                          focusNode: _focus,
-                          autofocus: true,
-                          style: ts(theme.typeScale.body, theme.ink),
-                          cursorColor: theme.ink,
-                          backgroundCursorColor: theme.faint,
-                          selectionColor: theme.accent.withValues(
-                            alpha: Alpha.wash,
-                          ),
-                          selectionControls: noteSelectionControls,
-                          keyboardType: TextInputType.multiline,
-                          minLines: 5,
-                          maxLines: 9,
-                        ),
-                      ),
+                    Field(
+                      label: 'What happened?',
+                      hint: 'Include what you expected instead.',
+                      controller: _text,
+                      fieldKey: const ValueKey('feedback-text'),
+                      autofocus: true,
+                      minLines: 5,
+                      maxLines: 9,
                     ),
                     const Gap(Space.lg),
                     _screenshot(theme, shot),
@@ -441,17 +405,15 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                         ),
                       ),
                     ),
-                    SecondaryButton(
+                    Button.secondary(
                       key: const ValueKey('feedback-cancel'),
                       label: 'Cancel',
-                      size: actionSize(context),
                       intent: const CancelFeedbackIntent(),
                     ),
                     const Gap(Space.sm),
-                    PrimaryButton(
+                    Button.primary(
                       key: const ValueKey('feedback-save'),
                       label: _saving ? 'Saving…' : 'Save',
-                      size: actionSize(context),
                       icon: Ico.save,
                       intent: const SaveFeedbackIntent(),
                     ),
@@ -565,10 +527,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                 ],
               ),
             ),
-            IconBtn(
+            Button.icon(
               Ico.close,
               key: const ValueKey('feedback-shot-remove'),
-              size: actionSize(context),
               glyph: IconSize.md,
               semanticLabel: 'Remove screenshot',
               tooltip: 'Remove screenshot',
@@ -589,10 +550,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                   ),
                 ),
               ),
-              TextBtn(
-                'Add screenshot',
+              Button.quiet(
+                label: 'Add screenshot',
                 key: const ValueKey('feedback-shot-add'),
-                size: actionSize(context),
                 icon: Ico.image,
                 intent: const AddFeedbackScreenshotIntent(),
               ),

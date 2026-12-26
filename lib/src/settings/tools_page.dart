@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
+import 'labeled_field.dart';
 import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
@@ -315,10 +316,9 @@ class _ToolsPageState extends State<ToolsPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                const SecondaryButton(
+                const Button.secondary(
                   key: ValueKey('tools-retry'),
                   label: 'Try again',
-                  size: ControlSize.md,
                   expand: true,
                   intent: RetryToolsLoadIntent(),
                 ),
@@ -367,11 +367,10 @@ class _ToolsPageState extends State<ToolsPage> {
             padding: const EdgeInsets.only(bottom: Space.lg, top: Space.lg),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: TextBtn(
-                'Tools',
+              child: Button.quiet(
+                label: 'Tools',
                 key: const ValueKey('toolset-back'),
                 intent: const CloseToolsetEditorIntent(),
-                size: actionSize(context),
                 icon: Ico.chevronLeft,
               ),
             ),
@@ -415,11 +414,10 @@ class _ToolsPageState extends State<ToolsPage> {
       children: [
         _HeadingWithAction(
           title: 'Toolsets',
-          action: SecondaryButton(
+          action: Button.secondary(
             key: const ValueKey('new-toolset'),
             label: 'New toolset',
             intent: const NewToolsetIntent(),
-            size: actionSize(context),
             icon: Ico.plus,
           ),
         ),
@@ -576,46 +574,27 @@ class _ToolsPageState extends State<ToolsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Name',
-          style: ts(theme.typeScale.uiSmall, theme.ink, weight: Weight.strong),
-        ),
         if (builtin)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.hair),
-            child: Text(
-              'Built-in toolsets can’t be renamed or deleted.',
-              style: ts(
-                theme.typeScale.uiSmall,
-                theme.muted,
-                weight: Weight.regular,
+          LabeledField(
+            label: 'Name',
+            hint: 'Built-in toolsets can’t be renamed or deleted.',
+            bottom: 0,
+            child: Opacity(
+              opacity: Alpha.muted,
+              child: Text(
+                name,
+                key: const ValueKey('toolset-name-fixed'),
+                style: ts(theme.typeScale.ui, theme.ink),
               ),
-            ),
-          ),
-        const Gap(Space.xs),
-        if (builtin)
-          Opacity(
-            opacity: Alpha.muted,
-            child: Text(
-              name,
-              key: const ValueKey('toolset-name-fixed'),
-              style: ts(theme.typeScale.ui, theme.ink),
             ),
           )
         else
-          SettingsField(
+          Field(
+            label: 'Name',
+            error: _nameError,
             controller: _name,
             fieldKey: const ValueKey('toolset-name'),
             onSubmitted: (_) => _commitName(),
-          ),
-        if (_nameError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.xs),
-            child: Text(
-              _nameError!,
-              key: const ValueKey('toolset-name-error'),
-              style: ts(theme.typeScale.uiSmall, theme.dangerInk),
-            ),
           ),
         const SettingsHeading('Tools', top: Space.xl),
         for (final category in _categories)
@@ -627,11 +606,10 @@ class _ToolsPageState extends State<ToolsPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                OutlineButton(
+                Button.danger(
                   key: const ValueKey('delete-toolset'),
                   label: 'Delete toolset',
                   intent: DeleteToolsetIntent(name),
-                  danger: true,
                   icon: Ico.trash,
                 ),
                 if (isMain)

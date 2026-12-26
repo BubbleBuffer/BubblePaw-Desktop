@@ -15,7 +15,7 @@ import 'mcp_servers.dart';
 import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-import 'text_box.dart';
+import 'labeled_field.dart';
 
 /// How the dialog ended.
 class McpFormResult {
@@ -337,10 +337,9 @@ class _McpServerDialogState extends State<McpServerDialog> {
                       ),
                     ),
                   ),
-                  IconBtn(
+                  Button.icon(
                     Ico.close,
                     key: const ValueKey('srv-close'),
-                    size: ControlSize.md,
                     semanticLabel: 'Close',
                     intent: const DismissIntent(),
                   ),
@@ -364,18 +363,15 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    LabeledField(
+                    Field(
                       label: 'Name',
-                      error: errors.name,
-                      child: TextBox(
-                        controller: _name,
-                        fieldKey: const ValueKey('srv-name'),
-                        placeholder: 'filesystem',
-                        label: 'Name',
-                        readOnly: _editing,
-                        invalid: errors.name.isNotEmpty,
-                      ),
+                      error: _orNull(errors.name),
+                      controller: _name,
+                      fieldKey: const ValueKey('srv-name'),
+                      placeholder: 'filesystem',
+                      readOnly: _editing,
                     ),
+                    const Gap(Space.lg),
                     LabeledField(
                       label: 'Type',
                       child: Align(
@@ -394,23 +390,16 @@ class _McpServerDialogState extends State<McpServerDialog> {
                       ..._commandFields(errors)
                     else
                       ..._urlFields(errors),
-                    LabeledField(
+                    Field(
                       label: 'Request timeout',
                       hint: 'Seconds.',
-                      error: errors.timeout.isNotEmpty
-                          ? errors.timeout
-                          : _refused['timeout'] ?? '',
-                      child: TextBox(
-                        controller: _timeout,
-                        fieldKey: const ValueKey('srv-timeout'),
-                        placeholder: '$defaultCallTimeout',
-                        label: 'Request timeout',
-                        mono: true,
-                        invalid:
-                            errors.timeout.isNotEmpty ||
-                            _refused['timeout'] != null,
-                      ),
+                      error: _orNull(errors.timeout) ?? _refused['timeout'],
+                      controller: _timeout,
+                      fieldKey: const ValueKey('srv-timeout'),
+                      placeholder: '$defaultCallTimeout',
+                      mono: true,
                     ),
+                    const Gap(Space.lg),
                     if (_refused['general'] != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Space.sm),
@@ -444,26 +433,23 @@ class _McpServerDialogState extends State<McpServerDialog> {
 
   Widget _footer() {
     final compact = sizeClassOf(context).isCompact;
-    final remove = OutlineButton(
+    final remove = Button.danger(
       key: const ValueKey('srv-remove'),
       label: 'Remove server',
-      danger: true,
       icon: Ico.trash,
       intent: const RemoveMcpServerIntent(),
     );
-    final save = PrimaryButton(
+    final save = Button.primary(
       key: const ValueKey('srv-save'),
       label: _editing ? 'Done' : 'Add server',
-      size: actionSize(context),
       intent: const SaveMcpServerIntent(),
     );
     if (_editing) {
       return Row(children: [remove, const Spacer(), save]);
     }
-    final cancel = SecondaryButton(
+    final cancel = Button.secondary(
       key: const ValueKey('srv-cancel'),
       label: 'Cancel',
-      size: actionSize(context),
       intent: const DismissIntent(),
     );
     return compact
@@ -479,46 +465,35 @@ class _McpServerDialogState extends State<McpServerDialog> {
 
   List<Widget> _commandFields(McpFormErrors errors) {
     return [
-      LabeledField(
+      Field(
         label: 'Command',
-        error: errors.command.isNotEmpty
-            ? errors.command
-            : _refused['command'] ?? '',
-        child: TextBox(
-          controller: _command,
-          fieldKey: const ValueKey('srv-command'),
-          placeholder: 'npx',
-          label: 'Command',
-          mono: true,
-          invalid: errors.command.isNotEmpty || _refused['command'] != null,
-        ),
+        error: _orNull(errors.command) ?? _refused['command'],
+        controller: _command,
+        fieldKey: const ValueKey('srv-command'),
+        placeholder: 'npx',
+        mono: true,
       ),
-      LabeledField(
+      const Gap(Space.lg),
+      Field(
         label: 'Arguments',
         hint: 'Separated by spaces.',
-        error: _refused['args'] ?? '',
-        child: TextBox(
-          controller: _args,
-          fieldKey: const ValueKey('srv-args'),
-          placeholder: '-y @modelcontextprotocol/server-filesystem .',
-          label: 'Arguments',
-          mono: true,
-          invalid: _refused['args'] != null,
-        ),
+        error: _refused['args'],
+        controller: _args,
+        fieldKey: const ValueKey('srv-args'),
+        placeholder: '-y @modelcontextprotocol/server-filesystem .',
+        mono: true,
       ),
-      LabeledField(
+      const Gap(Space.lg),
+      Field(
         label: 'Working folder',
         hint: 'Optional.',
-        error: _refused['cwd'] ?? '',
-        child: TextBox(
-          controller: _cwd,
-          fieldKey: const ValueKey('srv-cwd'),
-          placeholder: '/home/maya/projects/garden-api',
-          label: 'Working folder',
-          mono: true,
-          invalid: _refused['cwd'] != null,
-        ),
+        error: _refused['cwd'],
+        controller: _cwd,
+        fieldKey: const ValueKey('srv-cwd'),
+        placeholder: '/home/maya/projects/garden-api',
+        mono: true,
       ),
+      const Gap(Space.lg),
       LabeledField(
         label: 'Environment variables',
         hint:
@@ -544,11 +519,10 @@ class _McpServerDialogState extends State<McpServerDialog> {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextBtn(
-                'Add variable',
+              child: Button.quiet(
+                label: 'Add variable',
                 key: const ValueKey('env-add'),
                 intent: const AddMcpEnvEntryIntent(),
-                size: actionSize(context),
                 icon: Ico.plus,
               ),
             ),
@@ -561,18 +535,15 @@ class _McpServerDialogState extends State<McpServerDialog> {
   List<Widget> _urlFields(McpFormErrors errors) {
     final theme = context.bb;
     return [
-      LabeledField(
+      Field(
         label: 'URL',
-        error: errors.url.isNotEmpty ? errors.url : _refused['url'] ?? '',
-        child: TextBox(
-          controller: _url,
-          fieldKey: const ValueKey('srv-url'),
-          placeholder: 'https://mcp.example.com/github',
-          label: 'URL',
-          mono: true,
-          invalid: errors.url.isNotEmpty || _refused['url'] != null,
-        ),
+        error: _orNull(errors.url) ?? _refused['url'],
+        controller: _url,
+        fieldKey: const ValueKey('srv-url'),
+        placeholder: 'https://mcp.example.com/github',
+        mono: true,
       ),
+      const Gap(Space.lg),
       LabeledField(
         label: 'Authentication',
         child: Column(
@@ -649,11 +620,10 @@ class _McpServerDialogState extends State<McpServerDialog> {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextBtn(
-                'Add header',
+              child: Button.quiet(
+                label: 'Add header',
                 key: const ValueKey('hdr-add'),
                 intent: const AddMcpHeaderEntryIntent(),
-                size: actionSize(context),
                 icon: Ico.plus,
               ),
             ),
@@ -708,32 +678,26 @@ class _EntryRow extends StatelessWidget {
     final theme = context.bb;
     final compact = sizeClassOf(context).isCompact;
     final byValue = entry.source == EntrySource.value;
-    final name = _stack(
-      TextBox(
-        controller: controllers.$1,
-        fieldKey: ValueKey('$id-name'),
-        placeholder: namePlaceholder,
-        label: 'Name for $label',
-        mono: true,
-        invalid: error.name.isNotEmpty,
-      ),
-      error.name,
+    final name = Field(
+      controller: controllers.$1,
+      fieldKey: ValueKey('$id-name'),
+      placeholder: namePlaceholder,
+      semanticLabel: 'Name for $label',
+      mono: true,
+      error: _orNull(error.name),
     );
-    final value = _stack(
-      TextBox(
-        controller: controllers.$2,
-        fieldKey: ValueKey('$id-value'),
-        placeholder: entry.stored
-            ? '••••••'
-            : byValue
-            ? 'Value, hidden'
-            : 'VAR_NAME',
-        label: byValue ? 'Value for $label' : 'Variable name for $label',
-        mono: true,
-        obscure: byValue,
-        invalid: error.value.isNotEmpty || (refused ?? '').isNotEmpty,
-      ),
-      error.value.isNotEmpty ? error.value : refused ?? '',
+    final value = Field(
+      controller: controllers.$2,
+      fieldKey: ValueKey('$id-value'),
+      placeholder: entry.stored
+          ? '••••••'
+          : byValue
+          ? 'Value, hidden'
+          : 'VAR_NAME',
+      semanticLabel: byValue ? 'Value for $label' : 'Variable name for $label',
+      mono: true,
+      obscured: byValue,
+      error: _orNull(error.value) ?? _orNull(refused ?? ''),
     );
     final source = DecoratedBox(
       decoration: BlockDecoration(
@@ -752,10 +716,11 @@ class _EntryRow extends StatelessWidget {
     );
     final remove = !removable
         ? const SizedBox.shrink()
-        : IconBtn(
+        : Button.icon(
             Ico.close,
             key: ValueKey('$id-remove'),
-            size: ControlSize.md,
+            // As tall as the fields it stands beside.
+            size: context.touch ? ControlSize.xxl : ControlSize.lg,
             semanticLabel: 'Remove $label',
             intent: RemoveEntryIntent(entry),
           );
@@ -790,9 +755,7 @@ class _EntryRow extends StatelessWidget {
             ),
     );
   }
-
-  Widget _stack(Widget field, String error) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [field, if (error.isNotEmpty) FieldError(error)],
-  );
 }
+
+/// The checks give an empty text for "no error"; the kit's fields take null.
+String? _orNull(String error) => error.isEmpty ? null : error;

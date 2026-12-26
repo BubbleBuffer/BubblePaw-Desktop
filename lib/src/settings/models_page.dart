@@ -342,10 +342,9 @@ class _ModelsPageState extends State<ModelsPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                const SecondaryButton(
+                const Button.secondary(
                   key: ValueKey('provider-retry'),
                   label: 'Try again',
-                  size: ControlSize.md,
                   expand: true,
                   intent: RetryProvidersLoadIntent(),
                 ),
@@ -644,7 +643,7 @@ class _ProviderCard extends StatelessWidget {
                   enabled: (_) => blocked == null,
                 ),
               },
-              child: SecondaryButton(
+              child: Button.secondary(
                 key: ValueKey('key-button-${provider.name}'),
                 label: keySet ? 'Edit key' : 'Add key',
                 size: ControlSize.sm,
@@ -965,7 +964,7 @@ class _ModelRowState extends State<_ModelRow> {
                     enabled: (_) => widget.usable && !widget.busy,
                   ),
                 },
-                child: SecondaryButton(
+                child: Button.secondary(
                   key: ValueKey('make-default-${widget.id}'),
                   label: widget.making ? 'Making default…' : 'Make default',
                   size: ControlSize.sm,

@@ -149,7 +149,7 @@ class _AboutPageState extends State<AboutPage> {
           const SettingsHeading('Licences', top: Space.xl),
           SettingsRow(
             label: 'Open source licences',
-            trailing: OutlineButton(
+            trailing: Button.secondary(
               key: const ValueKey('about-licences'),
               label: 'View',
               icon: Ico.chevronRight,
@@ -211,17 +211,15 @@ class _AboutPageState extends State<AboutPage> {
               alignment: WrapAlignment.end,
               children: [
                 if (available)
-                  PrimaryButton(
+                  Button.primary(
                     key: const ValueKey('update-review'),
                     label: 'Review update',
                     intent: const ReviewUpdateIntent(),
-                    size: actionSize(context),
                   ),
-                SecondaryButton(
+                Button.secondary(
                   key: const ValueKey('update-check'),
                   label: 'Check for updates',
                   intent: const CheckForUpdatesIntent(),
-                  size: actionSize(context),
                   icon: Ico.refresh,
                 ),
               ],
@@ -283,10 +281,9 @@ class _AboutPageState extends State<AboutPage> {
             description:
                 'Saves what you write, a screenshot and diagnostics on this '
                 'computer. Nothing is sent. Shortcut: Ctrl+Shift+F',
-            trailing: PrimaryButton(
+            trailing: Button.primary(
               key: const ValueKey('about-feedback'),
               label: 'Send feedback',
-              size: ControlSize.lg,
               intent: const SendFeedbackIntent(),
             ),
           ),
@@ -301,7 +298,7 @@ class _AboutPageState extends State<AboutPage> {
                     : n == 1
                     ? '1 report saved.'
                     : '$n reports saved.',
-                trailing: OutlineButton(
+                trailing: Button.secondary(
                   key: const ValueKey('about-feedback-view'),
                   label: 'View',
                   intent: const ViewFeedbackIntent(),
@@ -314,7 +311,7 @@ class _AboutPageState extends State<AboutPage> {
             label: 'Open source licences',
             description:
                 'Packages, crates, fonts and icons bundled with this app.',
-            trailing: OutlineButton(
+            trailing: Button.secondary(
               key: const ValueKey('about-licences'),
               label: 'View',
               icon: Ico.chevronRight,

@@ -15,6 +15,7 @@ import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
 import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 import 'package:flutter/services.dart' show Uint8List;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:url_launcher_platform_interface/link.dart';
@@ -134,6 +135,54 @@ class _SaveDialog extends FilePickerPlatform {
     saved.add((fileName, bytes));
     return answer;
   }
+}
+
+/// At least 44 dp each way where taps land. The kit's frameless buttons take
+/// taps past the box they are drawn and read in, so a small box passes when a
+/// tap 22 dp from its middle still reaches the same control. A text field's
+/// frame takes its taps and is the kit's.
+class _FingerTargets extends MinimumTapTargetGuideline {
+  const _FingerTargets(this.tester)
+    : super(size: const Size.square(44), link: 'test/phone_test.dart');
+
+  final WidgetTester tester;
+
+  @override
+  bool shouldSkipNode(SemanticsNode node) =>
+      super.shouldSkipNode(node) ||
+      node.flagsCollection.isTextField ||
+      _reaches(node);
+
+  bool _reaches(SemanticsNode node) {
+    var box = node.rect;
+    for (SemanticsNode? n = node; n != null; n = n.parent) {
+      if (n.transform case final transform?) {
+        box = MatrixUtils.transformRect(transform, box);
+      }
+    }
+    final middle = box.center;
+    final control = _control(middle);
+    const reach = 21.9;
+    return control != null &&
+        [
+          if (box.width < size.width) ...[
+            const Offset(-reach, 0),
+            const Offset(reach, 0),
+          ],
+          if (box.height < size.height) ...[
+            const Offset(0, -reach),
+            const Offset(0, reach),
+          ],
+        ].every((d) => _control(middle + d) == control);
+  }
+
+  /// What takes a tap at [at].
+  RenderPointerListener? _control(Offset at) => tester
+      .hitTestOnBinding(at)
+      .path
+      .map((entry) => entry.target)
+      .whereType<RenderPointerListener>()
+      .firstOrNull;
 }
 
 void main() {
@@ -491,8 +540,7 @@ void main() {
 
   group('Phone, tap targets', () {
     // Every control a finger can press on the app's own screens is at least
-    // 44 dp each way (the kit's controls are 48 dp at touch density; this
-    // catches one that is not). The chat is the kit's and has its own checks.
+    // 44 dp each way. The chat is the kit's and has its own checks.
     final screens = <String, Future<void> Function(WidgetTester tester)>{
       'no host yet': (tester) async {
         await _open(tester);
@@ -517,7 +565,7 @@ void main() {
       testWidgets('on ${screen.key}', (tester) async {
         final semantics = tester.ensureSemantics();
         await screen.value(tester);
-        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(_FingerTargets(tester)));
         semantics.dispose();
       });
     }

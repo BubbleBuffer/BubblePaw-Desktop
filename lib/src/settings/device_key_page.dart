@@ -18,7 +18,7 @@ import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-import 'text_box.dart';
+import 'labeled_field.dart';
 
 class DeviceKeyPage extends StatelessWidget {
   const DeviceKeyPage({
@@ -107,10 +107,9 @@ class DeviceKeyPage extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: Space.lg),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: TextBtn(
-                  'Remote access',
+                child: Button.quiet(
+                  label: 'Remote access',
                   key: const ValueKey('key-back'),
-                  size: actionSize(context),
                   icon: Ico.chevronLeft,
                   intent: const DeviceKeyBackIntent(),
                 ),
@@ -123,10 +122,9 @@ class DeviceKeyPage extends StatelessWidget {
                 'Device ID',
                 key?.id ?? '',
                 valueKey: const ValueKey('key-id'),
-                trailing: TextBtn(
-                  'Copy',
+                trailing: Button.quiet(
+                  label: 'Copy',
                   key: const ValueKey('key-copy'),
-                  size: actionSize(context),
                   icon: Ico.copy,
                   intent: const CopyDeviceIdIntent(),
                 ),
@@ -145,10 +143,9 @@ class DeviceKeyPage extends StatelessWidget {
             description:
                 'Saves a .bpkey file locked with a passphrase you choose. The '
                 'same key works in other BubbleBuffer apps.',
-            trailing: SecondaryButton(
+            trailing: Button.secondary(
               key: const ValueKey('key-export'),
               label: 'Export…',
-              size: actionSize(context),
               icon: Ico.download,
               intent: const OpenKeyExportIntent(),
             ),
@@ -157,10 +154,9 @@ class DeviceKeyPage extends StatelessWidget {
             label: 'Import key file',
             description:
                 "Replaces this device's key. Existing pairings stop working.",
-            trailing: SecondaryButton(
+            trailing: Button.secondary(
               key: const ValueKey('key-import'),
               label: 'Import…',
-              size: actionSize(context),
               icon: Ico.folderOpen,
               intent: const OpenKeyImportIntent(),
             ),
@@ -174,10 +170,9 @@ class DeviceKeyPage extends StatelessWidget {
           const Gap(Space.md),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlineButton(
+            child: Button.danger(
               key: const ValueKey('key-regenerate'),
               label: 'Regenerate device key…',
-              danger: true,
               icon: Ico.trash,
               intent: const AskRegenerateKeyIntent(),
             ),
@@ -308,10 +303,9 @@ class _ExportDialogState extends State<_ExportDialog> {
           ),
         ],
         footer: dialogFooter([
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('export-done'),
             label: 'Done',
-            size: actionSize(context),
             intent: const DismissIntent(),
           ),
         ]),
@@ -333,29 +327,23 @@ class _ExportDialogState extends State<_ExportDialog> {
             style: ts(theme.typeScale.ui, theme.ink),
           ),
           const Gap(Space.md),
-          LabeledField(
+          Field(
             label: 'Passphrase',
             hint: 'At least 8 characters.',
-            error: _short ? 'Use at least 8 characters.' : '',
-            child: TextBox(
-              controller: _first,
-              fieldKey: const ValueKey('export-pass1'),
-              label: 'Passphrase',
-              obscure: true,
-              invalid: _short,
-            ),
+            error: _short ? 'Use at least 8 characters.' : null,
+            controller: _first,
+            fieldKey: const ValueKey('export-pass1'),
+            obscured: true,
           ),
-          LabeledField(
+          const Gap(Space.lg),
+          Field(
             label: 'Repeat the passphrase',
-            error: _differs ? 'The passphrases differ.' : '',
-            child: TextBox(
-              controller: _second,
-              fieldKey: const ValueKey('export-pass2'),
-              label: 'Repeat the passphrase',
-              obscure: true,
-              invalid: _differs,
-            ),
+            error: _differs ? 'The passphrases differ.' : null,
+            controller: _second,
+            fieldKey: const ValueKey('export-pass2'),
+            obscured: true,
           ),
+          const Gap(Space.lg),
           if (_error != null)
             Text(
               _error!,
@@ -364,15 +352,10 @@ class _ExportDialogState extends State<_ExportDialog> {
             ),
         ],
         footer: dialogFooter([
-          SecondaryButton(
-            label: 'Cancel',
-            size: actionSize(context),
-            intent: const DismissIntent(),
-          ),
-          PrimaryButton(
+          Button.secondary(label: 'Cancel', intent: const DismissIntent()),
+          Button.primary(
             key: const ValueKey('export-save'),
             label: 'Save key file',
-            size: actionSize(context),
             icon: Ico.download,
             intent: const SaveKeyFileIntent(),
           ),
@@ -463,10 +446,9 @@ class _ImportDialogState extends State<_ImportDialog> {
           ),
         ],
         footer: dialogFooter([
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('import-close'),
             label: 'Done',
-            size: actionSize(context),
             intent: const DismissIntent(),
           ),
         ]),
@@ -517,40 +499,31 @@ class _ImportDialogState extends State<_ImportDialog> {
                   ),
                 ),
                 const Gap(Space.sm),
-                SecondaryButton(
+                Button.secondary(
                   key: const ValueKey('import-choose'),
                   label: 'Choose file…',
-                  size: actionSize(context),
                   icon: Ico.folderOpen,
                   intent: const ChooseKeyFileIntent(),
                 ),
               ],
             ),
           ),
-          LabeledField(
+          Field(
             label: 'Passphrase',
-            error: _error ?? '',
-            child: TextBox(
-              controller: _pass,
-              fieldKey: const ValueKey('import-pass'),
-              label: 'Passphrase',
-              obscure: true,
-              invalid: _error != null,
-            ),
+            error: _error,
+            controller: _pass,
+            fieldKey: const ValueKey('import-pass'),
+            obscured: true,
           ),
+          const Gap(Space.lg),
         ],
         footer: dialogFooter([
-          SecondaryButton(
-            label: 'Cancel',
-            size: actionSize(context),
-            intent: const DismissIntent(),
-          ),
+          Button.secondary(label: 'Cancel', intent: const DismissIntent()),
           Opacity(
             opacity: ready ? 1 : Alpha.muted,
-            child: const OutlineButton(
+            child: const Button.danger(
               key: ValueKey('import-key'),
               label: 'Import key',
-              danger: true,
               intent: ImportKeyIntent(),
             ),
           ),
@@ -609,10 +582,9 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
           ),
         ],
         footer: dialogFooter([
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('regen-close'),
             label: 'Done',
-            size: actionSize(context),
             intent: const DismissIntent(),
           ),
         ]),
@@ -650,15 +622,10 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
           ],
         ],
         footer: dialogFooter([
-          SecondaryButton(
-            label: 'Cancel',
-            size: actionSize(context),
-            intent: const DismissIntent(),
-          ),
-          OutlineButton(
+          Button.secondary(label: 'Cancel', intent: const DismissIntent()),
+          Button.danger(
             key: const ValueKey('regen-confirm'),
             label: 'Regenerate and clear pairings',
-            danger: true,
             icon: Ico.trash,
             intent: const RegenerateKeyIntent(),
           ),

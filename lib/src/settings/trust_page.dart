@@ -86,11 +86,10 @@ class _List extends StatelessWidget {
           NoticeBox(
             key: const ValueKey('trust-list-error'),
             tone: NoticeTone.danger,
-            trailing: SecondaryButton(
+            trailing: Button.secondary(
               key: const ValueKey('trust-retry'),
               label: 'Try again',
               intent: const RetryTrustListIntent(),
-              size: actionSize(context),
             ),
             child: Text(controller.listError!),
           )
@@ -131,11 +130,10 @@ class _List extends StatelessWidget {
                     ),
                   ),
                   const Gap(Space.lg),
-                  SecondaryButton(
+                  Button.secondary(
                     key: ValueKey('trust-revoke-${row.path}'),
                     label: 'Revoke',
                     intent: RevokeTrustIntent(row.path),
-                    size: actionSize(context),
                   ),
                 ],
               ),

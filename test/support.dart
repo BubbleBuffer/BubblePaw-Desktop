@@ -176,3 +176,11 @@ class ExitedBackend implements AgentBackend {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
+
+/// The text input inside the field whose `fieldKey` is [key].
+EditableText editable(WidgetTester tester, String key) => tester.widget(
+  find.descendant(
+    of: find.byKey(ValueKey(key)),
+    matching: find.byType(EditableText),
+  ),
+);

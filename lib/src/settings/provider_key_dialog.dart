@@ -13,9 +13,7 @@ import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart' show DialogFrame, dialogFooter;
-import 'settings_widgets.dart' show actionSize;
 import 'settings_intents.dart';
-import 'text_box.dart';
 
 /// Opens the dialog for [provider]. Resolves with what the host reported
 /// after a save or a removal, or null when the person left without one.
@@ -178,19 +176,16 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
             ),
             const Gap(Space.md),
           ],
-          LabeledField(
+          Field(
             label: 'API key',
             hint: 'Stored on the host that runs this provider.',
-            error: _error ?? '',
-            child: TextBox(
-              controller: _key,
-              fieldKey: const ValueKey('key-field'),
-              label: 'API key',
-              obscure: true,
-              invalid: _error != null,
-              onSubmitted: (_) => _save(),
-            ),
+            error: _error,
+            controller: _key,
+            fieldKey: const ValueKey('key-field'),
+            obscured: true,
+            onSubmitted: (_) => _save(),
           ),
+          const Gap(Space.lg),
           if (_stored) ...[
             const Gap(Space.xxs),
             Text(
@@ -210,26 +205,23 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
         ],
         footer: dialogFooter(
           [
-            SecondaryButton(
+            Button.secondary(
               key: const ValueKey('key-cancel'),
               label: 'Cancel',
-              size: actionSize(context),
               intent: const CancelProviderKeyIntent(),
             ),
-            PrimaryButton(
+            Button.primary(
               key: const ValueKey('key-save'),
               label: _busy ? 'Saving…' : 'Save key',
-              size: actionSize(context),
               intent: const SaveProviderKeyIntent(),
             ),
           ],
           leading: _stored
               ? Align(
                   alignment: Alignment.centerLeft,
-                  child: const OutlineButton(
+                  child: const Button.danger(
                     key: ValueKey('key-remove'),
                     label: 'Remove key',
-                    danger: true,
                     intent: RemoveProviderKeyIntent(),
                   ),
                 )

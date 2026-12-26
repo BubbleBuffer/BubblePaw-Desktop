@@ -77,17 +77,15 @@ class FeedbackPage extends StatelessWidget {
       final theme = context.bb;
       final compact = sizeClassOf(context).isCompact;
       final reports = feedback.reports;
-      final send = PrimaryButton(
+      final send = Button.primary(
         key: const ValueKey('feedback-page-send'),
         label: 'Send feedback',
-        size: actionSize(context),
         icon: Ico.messageSquareText,
         intent: const SendFeedbackIntent(),
       );
-      final open = SecondaryButton(
+      final open = Button.secondary(
         key: const ValueKey('feedback-page-open'),
         label: 'Open folder',
-        size: actionSize(context),
         icon: Ico.folderOpen,
         intent: const OpenFeedbackFolderIntent(),
       );
@@ -204,10 +202,9 @@ class _Empty extends StatelessWidget {
               ),
             ),
             const Gap(Space.md),
-            PrimaryButton(
+            Button.primary(
               key: const ValueKey('feedback-empty-send'),
               label: 'Send feedback',
-              size: actionSize(context),
               icon: Ico.messageSquareText,
               intent: const SendFeedbackIntent(),
             ),
@@ -298,51 +295,45 @@ class _ReportRow extends StatelessWidget {
     );
     final actions = compact
         ? [
-            TextBtn(
-              'Open folder',
+            Button.quiet(
+              label: 'Open folder',
               key: ValueKey('feedback-open-${entry.id}'),
-              size: actionSize(context),
               icon: Ico.folderOpen,
               intent: OpenFeedbackReportIntent(entry.id),
             ),
-            TextBtn(
-              copied ? 'Copied' : 'Copy as Markdown',
+            Button.quiet(
+              label: copied ? 'Copied' : 'Copy as Markdown',
               key: ValueKey('feedback-copy-${entry.id}'),
-              size: actionSize(context),
               icon: copied ? Ico.check : Ico.copy,
               intent: CopyFeedbackReportIntent(entry.id),
             ),
-            TextBtn(
-              'Delete',
+            Button.quiet(
+              label: 'Delete',
               key: ValueKey('feedback-delete-${entry.id}'),
-              size: actionSize(context),
               icon: Ico.trash,
               intent: DeleteFeedbackReportIntent(entry.id),
             ),
           ]
         : [
-            IconBtn(
+            Button.icon(
               Ico.folderOpen,
               key: ValueKey('feedback-open-${entry.id}'),
-              size: actionSize(context),
               glyph: IconSize.md,
               semanticLabel: 'Open folder',
               tooltip: 'Open folder',
               intent: OpenFeedbackReportIntent(entry.id),
             ),
-            IconBtn(
+            Button.icon(
               copied ? Ico.check : Ico.copy,
               key: ValueKey('feedback-copy-${entry.id}'),
-              size: actionSize(context),
               glyph: IconSize.md,
               semanticLabel: copied ? 'Copied' : 'Copy as Markdown',
               tooltip: copied ? 'Copied' : 'Copy as Markdown',
               intent: CopyFeedbackReportIntent(entry.id),
             ),
-            IconBtn(
+            Button.icon(
               Ico.trash,
               key: ValueKey('feedback-delete-${entry.id}'),
-              size: actionSize(context),
               glyph: IconSize.md,
               semanticLabel: 'Delete',
               tooltip: 'Delete',

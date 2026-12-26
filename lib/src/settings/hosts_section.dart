@@ -17,7 +17,6 @@ import 'action_widgets.dart';
 import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart';
 import 'settings_widgets.dart';
-import 'text_box.dart';
 
 /// "Relay" or "Cloudflare Tunnel": how a host is reached.
 String viaName(HostVia via) =>
@@ -104,10 +103,9 @@ class _HostsSectionState extends State<HostsSection> {
     if (sure) await widget.hosts.forget(host.id);
   }
 
-  Widget _remove(BuildContext context, SavedHostEntry h) => TextBtn(
-    'Remove',
+  Widget _remove(BuildContext context, SavedHostEntry h) => Button.quiet(
+    label: 'Remove',
     key: ValueKey('host-remove-${h.id}'),
-    size: actionSize(context),
     intent: RemoveHostIntent(h.id),
   );
 
@@ -151,10 +149,9 @@ class _HostsSectionState extends State<HostsSection> {
                   ),
                 ),
               ),
-              SecondaryButton(
+              Button.secondary(
                 key: const ValueKey('hosts-add'),
                 label: 'Add a host',
-                size: actionSize(context),
                 icon: Ico.plus,
                 intent: const OpenAddHostDialogIntent(),
               ),
@@ -165,10 +162,9 @@ class _HostsSectionState extends State<HostsSection> {
             NoticeBox(
               key: const ValueKey('hosts-error'),
               tone: NoticeTone.danger,
-              trailing: SecondaryButton(
+              trailing: Button.secondary(
                 key: const ValueKey('hosts-retry'),
                 label: 'Try again',
-                size: actionSize(context),
                 icon: Ico.refresh,
                 intent: const ReloadHostsIntent(),
               ),
@@ -455,17 +451,15 @@ class _AddHostDialogState extends State<AddHostDialog> {
     final touch = context.touch;
     final scanner = linkScanner != null;
     final connect = touch && scanner
-        ? SecondaryButton(
+        ? Button.secondary(
             key: const ValueKey('add-host-connect'),
             label: 'Connect',
-            size: actionSize(context),
             expand: true,
             intent: const ConnectHostIntent(),
           )
-        : PrimaryButton(
+        : Button.primary(
             key: const ValueKey('add-host-connect'),
             label: 'Connect',
-            size: actionSize(context),
             expand: touch,
             intent: const ConnectHostIntent(),
           );
@@ -494,10 +488,9 @@ class _AddHostDialogState extends State<AddHostDialog> {
       step: 'Step 1 of 2',
       body: [
         if (scanner) ...[
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('add-host-scan'),
             label: 'Scan QR code',
-            size: actionSize(context),
             expand: touch,
             icon: Ico.scanLine,
             intent: const ScanHostCodeIntent(),
@@ -526,7 +519,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
               style: ts(theme.typeScale.ui, theme.ink),
             ),
           ),
-        LabeledField(
+        Field(
           label: touch
               ? (scanner ? 'Or paste the link' : 'Pairing link')
               : 'Pairing link from the host',
@@ -535,17 +528,13 @@ class _AddHostDialogState extends State<AddHostDialog> {
               ? null
               : 'On the host: Settings, Remote access, Share this host, Pair '
                     'a device, Copy pairing link.',
-          error: touch ? '' : _flow.error ?? '',
-          bottom: 0,
-          child: TextBox(
-            controller: _link,
-            fieldKey: const ValueKey('add-host-link'),
-            label: 'Pairing link from the host',
-            placeholder: 'Pairing link',
-            mono: true,
-            invalid: _flow.error != null,
-            onSubmitted: (v) => unawaited(_flow.connect(v)),
-          ),
+          error: touch ? null : _flow.error,
+          controller: _link,
+          fieldKey: const ValueKey('add-host-link'),
+          semanticLabel: 'Pairing link from the host',
+          placeholder: 'Pairing link',
+          mono: true,
+          onSubmitted: (v) => unawaited(_flow.connect(v)),
         ),
         // On a phone Connect sits right under its field, inside the scroll
         // body, so the keyboard never hides it.
@@ -574,10 +563,9 @@ class _AddHostDialogState extends State<AddHostDialog> {
       actions: [
         // The screen of a phone has its back button.
         if (!touch)
-          SecondaryButton(
+          Button.secondary(
             key: const ValueKey('add-host-cancel'),
             label: 'Cancel',
-            size: actionSize(context),
             intent: const CloseAddHostIntent(),
           ),
         if (!touch) connect,
@@ -633,10 +621,9 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ),
       ],
       actions: [
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('add-host-back'),
           label: 'Cancel',
-          size: actionSize(context),
           expand: context.touch,
           intent: const CancelAddHostIntent(),
         ),
@@ -672,10 +659,9 @@ class _AddHostDialogState extends State<AddHostDialog> {
         ),
       ],
       actions: [
-        PrimaryButton(
+        Button.primary(
           key: const ValueKey('add-host-done'),
           label: 'Done',
-          size: actionSize(context),
           expand: context.touch,
           intent: const CloseAddHostIntent(),
         ),

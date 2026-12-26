@@ -203,11 +203,8 @@ class RemoteRail extends StatelessWidget {
                             (_, _) => onNewChat?.call(),
                           ),
                         },
-                        child: PrimaryButton(
+                        child: Button.primary(
                           label: 'New chat',
-                          size: context.touch
-                              ? ControlSize.xxl
-                              : ControlSize.lg,
                           icon: Ico.compose,
                           intent: const RailNewChatIntent(),
                         ),

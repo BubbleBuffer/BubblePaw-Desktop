@@ -250,10 +250,9 @@ class _McpPageState extends State<McpPage> {
                   style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
                 const Gap(Space.sm),
-                const SecondaryButton(
+                const Button.secondary(
                   key: ValueKey('mcp-retry'),
                   label: 'Try again',
-                  size: ControlSize.md,
                   expand: true,
                   intent: RetryMcpLoadIntent(),
                 ),
@@ -265,11 +264,10 @@ class _McpPageState extends State<McpPage> {
         children: [
           _HeadingWithAction(
             title: 'Servers',
-            action: SecondaryButton(
+            action: Button.secondary(
               key: const ValueKey('add-server'),
               label: 'Add server',
               intent: const AddMcpServerIntent(),
-              size: actionSize(context),
               icon: Ico.plus,
             ),
           ),
@@ -441,21 +439,19 @@ class _ServerCard extends StatelessWidget {
     };
     final signIn =
         (phase == McpPhase.needsSignIn && !waiting) || phase == McpPhase.expired
-        ? PrimaryButton(
+        ? Button.primary(
             key: ValueKey('sign-in-$name'),
             label: phase == McpPhase.expired ? 'Sign in again' : 'Sign in',
             intent: SignInMcpServerIntent(name),
-            size: actionSize(context),
           )
         : null;
     final actions = <Widget>[
       StatusPill(pillText, kind: kind),
       ?signIn,
-      TextBtn(
-        'Edit',
+      Button.quiet(
+        label: 'Edit',
         key: ValueKey('server-edit-$name'),
         intent: EditMcpServerIntent(name),
-        size: actionSize(context),
       ),
       Toggle(
         key: ValueKey('toggle-server-$name'),
@@ -567,11 +563,10 @@ class _ServerCard extends StatelessWidget {
           tone: _BandTone.quiet,
           glyph: null,
           leading: const Spinner(size: IconSize.sm),
-          trailing: SecondaryButton(
+          trailing: Button.secondary(
             key: ValueKey('cancel-sign-in-$name'),
             label: 'Cancel',
             intent: CancelMcpSignInIntent(name),
-            size: actionSize(context),
           ),
           child: const Text('Waiting for sign-in in your browser'),
         ),
@@ -584,11 +579,10 @@ class _ServerCard extends StatelessWidget {
             _Band(
               tone: _BandTone.quiet,
               glyph: Ico.circleCheck,
-              trailing: SecondaryButton(
+              trailing: Button.secondary(
                 key: ValueKey('sign-out-$name'),
                 label: 'Sign out',
                 intent: SignOutMcpServerIntent(name),
-                size: actionSize(context),
               ),
               child: const Text('Signed in'),
             ),

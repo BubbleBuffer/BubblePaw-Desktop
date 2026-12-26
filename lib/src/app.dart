@@ -409,17 +409,15 @@ class _AppShellState extends State<AppShell> {
             'BubblePaw starts without the host while "Start the host when '
             'BubblePaw starts" is off. Chats are unavailable until it runs.',
         actions: [
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('notice-start'),
             label: 'Start the host',
-            size: ControlSize.lg,
             icon: Ico.turnInto,
             intent: const RestartHostIntent(),
           ),
-          SecondaryButton(
+          Button.secondary(
             key: const ValueKey('notice-settings'),
             label: 'Settings',
-            size: ControlSize.lg,
             intent: const OpenSettingsIntent(),
           ),
         ],
@@ -434,17 +432,15 @@ class _AppShellState extends State<AppShell> {
         title: controller.failure!.title,
         message: controller.failure!.message,
         actions: [
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('notice-restart'),
             label: 'Restart',
-            size: ControlSize.lg,
             icon: Ico.turnInto,
             intent: const RestartHostIntent(),
           ),
-          SecondaryButton(
+          Button.secondary(
             key: const ValueKey('notice-settings'),
             label: 'Settings',
-            size: ControlSize.lg,
             intent: const OpenSettingsIntent(),
           ),
         ],
