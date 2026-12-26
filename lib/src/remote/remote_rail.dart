@@ -186,44 +186,46 @@ class RemoteRail extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, Space.xs),
-          // The chip gives way before the button does: 112 wide at most.
-          child: LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                Expanded(
-                  child: KeyedSubtree(
-                    key: const ValueKey('remote-new-chat'),
-                    child: Actions(
-                      actions: {
-                        RailNewChatIntent: IntentAction<RailNewChatIntent>(
-                          (_, _) => onNewChat?.call(),
+        // A device that may only read starts no chats.
+        if (onNewChat != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, Space.xs),
+            // The chip gives way before the button does: 112 wide at most.
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: const ValueKey('remote-new-chat'),
+                      child: Actions(
+                        actions: {
+                          RailNewChatIntent: IntentAction<RailNewChatIntent>(
+                            (_, _) => onNewChat?.call(),
+                          ),
+                        },
+                        child: PrimaryButton(
+                          label: 'New chat',
+                          size: context.touch
+                              ? ControlSize.xxl
+                              : ControlSize.lg,
+                          icon: Ico.compose,
+                          intent: const RailNewChatIntent(),
                         ),
-                      },
-                      child: PrimaryButton(
-                        label: 'New chat',
-                        size: context.touch ? ControlSize.xxl : ControlSize.lg,
-                        icon: Ico.compose,
-                        intent: const RailNewChatIntent(),
                       ),
                     ),
                   ),
-                ),
-                const Gap(Space.xs),
-                _PickerChip(
-                  name: _pickedName(),
-                  open: pickerOpen,
-                  width: (box.maxWidth - RailSizes.newChatMin - Space.xs).clamp(
-                    RailSizes.chipMin,
-                    RailSizes.chipMax,
+                  const Gap(Space.xs),
+                  _PickerChip(
+                    name: _pickedName(),
+                    open: pickerOpen,
+                    width: (box.maxWidth - RailSizes.newChatMin - Space.xs)
+                        .clamp(RailSizes.chipMin, RailSizes.chipMax),
+                    onTap: onTogglePicker,
                   ),
-                  onTap: onTogglePicker,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         if (search != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, Space.xs),
@@ -613,12 +615,13 @@ class _GroupHead extends StatelessWidget {
               ),
             ),
           ),
-          _RailIconButton(
-            key: ValueKey('project-new-chat-${group.key}'),
-            glyph: Ico.plus,
-            label: 'New chat in ${group.name}',
-            onTap: onNewChat,
-          ),
+          if (onNewChat != null)
+            _RailIconButton(
+              key: ValueKey('project-new-chat-${group.key}'),
+              glyph: Ico.plus,
+              label: 'New chat in ${group.name}',
+              onTap: onNewChat,
+            ),
         ],
       ),
     );

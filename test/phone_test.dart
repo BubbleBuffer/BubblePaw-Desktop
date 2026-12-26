@@ -260,6 +260,11 @@ void main() {
           PreferredLaunchMode.externalApplication,
         ),
       ]);
+      await expectLater(
+        phoneServices.open(Uri.parse('intent://pair#Intent;end')),
+        throwsStateError,
+      );
+      expect(browser.opened, hasLength(1));
     });
 
     for (final (outcome, answer) in [

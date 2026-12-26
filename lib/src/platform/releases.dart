@@ -7,11 +7,14 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'key_files.dart';
+import 'safe_link.dart';
 
 /// Opens [url] in the person's browser, on Windows and Linux. The phone uses
-/// phone_services.dart.
+/// phone_services.dart. Throws for an address [safeLink] refuses.
 Future<void> openLink(Uri url) async {
-  final target = url.toString();
+  final safe = safeLink(url);
+  if (safe == null) throw StateError('Not a web or mail address.');
+  final target = safe.toString();
   if (Platform.isWindows) {
     await Process.start('rundll32', ['url.dll,FileProtocolHandler', target]);
   } else {
