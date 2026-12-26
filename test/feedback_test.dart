@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bb_app/bb_app.dart' show redacted;
 import 'package:bb_ui/chat_model.dart';
 import 'package:bubblepaw_desktop/src/feedback/feedback_controller.dart';
 import 'package:bubblepaw_desktop/src/feedback/feedback_store.dart';
@@ -80,29 +81,6 @@ void main() {
         redact('/home/username/x', home: '/home/user'),
         '/home/username/x',
       );
-    });
-
-    test('counts the marks', () {
-      expect(redactedCount('a $redacted b $redacted'), 2);
-      expect(redactedCount('none'), 0);
-    });
-  });
-
-  group('log buffer', () {
-    test('keeps the last 200 lines per channel and the last 20 errors', () {
-      final log = LogBuffer();
-      for (var i = 0; i < 230; i++) {
-        log.desktop('d$i');
-        log.host('h$i');
-      }
-      for (var i = 0; i < 25; i++) {
-        log.addError('e$i', StackTrace.current, source: 'test');
-      }
-      expect(log.desktopLines, hasLength(200));
-      expect(log.desktopLines.first.text, 'd30');
-      expect(log.hostLines.last.text, 'h229');
-      expect(log.errors, hasLength(20));
-      expect(log.errors.first.error, 'e5');
     });
   });
 

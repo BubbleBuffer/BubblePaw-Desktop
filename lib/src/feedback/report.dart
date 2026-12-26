@@ -2,6 +2,7 @@
 // chat excerpt (chat.md) and the folder name. Pure, so tests run without a
 // window or a host. Everything that leaves this file has passed [redact].
 
+import 'package:bb_app/bb_app.dart' show LogLine;
 import 'package:bb_ui/chat_model.dart';
 
 import 'log_buffer.dart';

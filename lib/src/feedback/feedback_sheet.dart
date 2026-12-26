@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:bb_app/bb_app.dart' show redactionMark;
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -16,7 +17,6 @@ import '../app_tokens.dart';
 import 'feedback_controller.dart';
 import 'feedback_intents.dart';
 import 'feedback_widgets.dart';
-import 'redact.dart';
 
 /// The window as a PNG, taken before the sheet opens.
 class WindowShot {
@@ -201,8 +201,8 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     final chat = _attachChat ? _chat : null;
     final chatText = chat == null ? '' : controller.chatMarkdown(chat);
     final diagLines = _diagnostics.split('\n').length;
-    final diagCount = redactedCount(_diagnostics);
-    final chatCount = redactedCount(chatText);
+    final diagCount = redactionMark.allMatches(_diagnostics).length;
+    final chatCount = redactionMark.allMatches(chatText).length;
     return Actions(
       actions: _actions(),
       child: Semantics(

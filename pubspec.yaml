@@ -9,8 +9,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The kit: widgets, theme and the agent chat. bb_ui_testing below and the
-  # bb_lints plugin in analysis_options.yaml use the same tag.
+  # The kit: widgets, theme and the agent chat, and the parts besides the UI
+  # (redaction, the log buffer, error hooks, the shake rule). bb_ui_testing
+  # below and the bb_lints plugin in analysis_options.yaml use the same tag.
+  bb_app:
+    git:
+      url: https://github.com/BubbleBuffer/bb-ui
+      ref: v0.38.0
+      path: packages/bb_app
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
@@ -18,7 +24,7 @@ dependencies:
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
-  # The phone's shake gesture (user accelerometer); Android and iOS only, so
+  # The phone's shake gesture (accelerometer); Android and iOS only, so
   # only lib/src/feedback/shake_sensor.dart, imported by main_phone.dart, uses it.
   sensors_plus: ^7.1.1
   file_selector: ^1.1.0
