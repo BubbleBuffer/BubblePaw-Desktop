@@ -19,6 +19,7 @@ use bubblepaw_sdk::remote::{
 use flutter_rust_bridge::frb;
 
 use super::remote::{KeyChange, KeyInfo};
+use crate::key_export::protected_key_file;
 
 /// What kind of failure a [`HostLinkError`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -346,19 +347,17 @@ pub async fn device_key_info(data_dir: String) -> Result<KeyInfo, HostLinkError>
         .map_err(HostLinkError::other)
 }
 
-/// Writes the key to `dest` (which must not exist), protected by `passphrase`.
+/// The contents of a key file with this device's key, protected by
+/// `passphrase`. Nothing is written: the app saves them.
 pub async fn export_device_key(
     data_dir: String,
-    dest: String,
     passphrase: String,
-) -> Result<(), HostLinkError> {
+) -> Result<Vec<u8>, HostLinkError> {
     let key_file = paths(&data_dir).key_file;
-    tokio::task::spawn_blocking(move || {
-        remote::export_device_key(&key_file, Path::new(&dest), &passphrase)
-    })
-    .await
-    .map_err(HostLinkError::other)?
-    .map_err(HostLinkError::other)
+    tokio::task::spawn_blocking(move || protected_key_file(&key_file, &passphrase))
+        .await
+        .map_err(HostLinkError::other)?
+        .map_err(HostLinkError::other)
 }
 
 /// Replaces the key with the one in `src`. A different key clears every

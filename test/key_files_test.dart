@@ -1,6 +1,9 @@
 // Where an exported key file goes: the Downloads folder of the platform, and
 // a name that never replaces an existing file.
 
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:bubblepaw_desktop/src/platform/key_files.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,6 +48,21 @@ XDG_DOWNLOAD_DIR="\$HOME/Files"
       );
       expect(downloadsPath(windows: false, env: {}), isNull);
     });
+  });
+
+  test('writeKeyFile writes the contents to a new private file', () async {
+    final folder = await Directory.systemTemp.createTemp('key-files');
+    addTearDown(() => folder.delete(recursive: true));
+    final first = await writeKeyFile(folder.path, 'k.bpkey', Uint8List(3));
+    final contents = Uint8List.fromList([1, 2, 3, 250]);
+    final second = await writeKeyFile(folder.path, 'k.bpkey', contents);
+    expect(first, '${folder.path}${Platform.pathSeparator}k.bpkey');
+    expect(second, '${folder.path}${Platform.pathSeparator}k (2).bpkey');
+    expect(await File(first).readAsBytes(), Uint8List(3));
+    expect(await File(second).readAsBytes(), contents);
+    if (!Platform.isWindows) {
+      expect((await File(second).stat()).mode & 0x1ff, 0x180); // 0600
+    }
   });
 
   group('freeKeyFileName', () {

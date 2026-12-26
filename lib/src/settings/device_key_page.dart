@@ -252,19 +252,21 @@ class _ExportDialogState extends State<_ExportDialog> {
       _error = null;
     });
     try {
-      final path = await widget.services.saveKeyFile(name);
+      final contents = await widget.remote.exportKey(_first.text);
+      // The dialog was closed meanwhile: nothing is saved.
+      if (!mounted) return;
+      final path = await widget.services.saveKeyFile(name, contents);
       if (path == null || !mounted) {
         if (mounted) setState(() => _busy = false);
         return;
       }
-      await widget.remote.exportKey(path, _first.text);
-      if (mounted) setState(() => _savedAs = path);
+      setState(() => _savedAs = path);
     } on KeyFileException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } on Object {
       if (mounted) {
         setState(
-          () => _error = widget.services.savesKeyToDownloads
+          () => _error = widget.services.keyFileInDownloads
               ? 'Could not save the key file to Downloads. Check that the '
                     'folder can be written to.'
               : 'Could not save the key file. Choose a file name that does '
@@ -287,8 +289,11 @@ class _ExportDialogState extends State<_ExportDialog> {
             key: const ValueKey('export-saved'),
             tone: NoticeTone.good,
             child: Text(
-              'Saved ${saved.split(RegExp(r'[\\/]')).last}'
-              '${widget.services.savesKeyToDownloads ? ' to Downloads' : ''}.',
+              // A phone's save dialog lets the person rename the file and
+              // does not say what it became.
+              widget.services.keyFileInDownloads
+                  ? 'Saved ${saved.split(RegExp(r'[\\/]')).last} to Downloads.'
+                  : 'Saved the key file.',
             ),
           ),
           const Gap(Space.md),

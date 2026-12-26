@@ -312,9 +312,10 @@ impl RemoteShare {
         self.inner.key_info()
     }
 
-    /// Writes the key to `dest` (which must not exist), protected by `passphrase`.
-    pub async fn export_key(&self, dest: String, passphrase: String) -> Result<(), ShareError> {
-        self.inner.export_key(dest, passphrase).await
+    /// The contents of a key file with this device's key, protected by
+    /// `passphrase`. Nothing is written: the app saves them.
+    pub async fn export_key(&self, passphrase: String) -> Result<Vec<u8>, ShareError> {
+        self.inner.export_key(passphrase).await
     }
 
     /// Replaces the key with the one in `src`. Stops sharing first and leaves

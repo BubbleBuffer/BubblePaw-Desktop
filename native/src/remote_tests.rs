@@ -512,23 +512,10 @@ async fn the_device_key_exports_imports_and_regenerates() {
     assert_eq!(key.fingerprint.len(), 64);
 
     let exported = f.root.path().join("exported.bpkey");
-    assert!(f
-        .share
-        .export_key(exported.display().to_string(), String::new())
-        .await
-        .is_err());
-    f.share
-        .export_key(exported.display().to_string(), "pass phrase".into())
-        .await
-        .unwrap();
-    assert!(
-        f.share
-            .export_key(exported.display().to_string(), "pass phrase".into())
-            .await
-            .is_err(),
-        "an existing file is not overwritten"
-    );
-    let text = std::fs::read_to_string(&exported).unwrap();
+    assert!(f.share.export_key(String::new()).await.is_err());
+    let contents = f.share.export_key("pass phrase".into()).await.unwrap();
+    std::fs::write(&exported, &contents).unwrap();
+    let text = String::from_utf8(contents).unwrap();
     assert!(!text.contains("pass phrase"));
 
     // Into a fresh data dir: a wrong passphrase changes nothing, the right

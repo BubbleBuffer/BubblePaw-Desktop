@@ -55,6 +55,7 @@ class FeedbackController extends ChangeNotifier {
     Directory dataFolder, {
     required HostController host,
     LogBuffer? log,
+    Future<void> Function(String path)? openFolderAt = openFolder,
   }) => FeedbackController(
     storage: FileFeedbackStorage.inside(dataFolder),
     host: host,
@@ -62,6 +63,7 @@ class FeedbackController extends ChangeNotifier {
     home: homeFolder(Platform.environment),
     operatingSystem:
         '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+    openFolderAt: openFolderAt,
   );
 
   final FeedbackStorage storage;
@@ -77,8 +79,9 @@ class FeedbackController extends ChangeNotifier {
   /// Puts text on the clipboard; tests replace it.
   final Future<void> Function(String text) copyText;
 
-  /// Opens a folder in the file manager; tests replace it.
-  final Future<void> Function(String path) openFolderAt;
+  /// Opens a folder in the file manager; tests replace it. Null where there is
+  /// none to open it in (the phone): "Open folder" is not shown then.
+  final Future<void> Function(String path)? openFolderAt;
   final DateTime Function() _now;
 
   List<FeedbackEntry> _reports = const [];
@@ -253,6 +256,8 @@ class FeedbackController extends ChangeNotifier {
 
   /// Opens the reports folder, or one report's folder.
   Future<void> open([String? id]) async {
+    final openFolderAt = this.openFolderAt;
+    if (openFolderAt == null) return;
     try {
       final path = storage.folder(id);
       await Directory(path).create(recursive: true);

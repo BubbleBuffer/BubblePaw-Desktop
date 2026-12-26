@@ -7,6 +7,7 @@ import 'package:bubblepaw_desktop/src/platform/key_files.dart';
 import 'package:bubblepaw_desktop/src/platform/releases.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_access.dart';
+import 'package:flutter/services.dart' show Uint8List;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,8 +32,7 @@ Future<void> _openRemote(
   FakeHostSettings? settings,
   List<String>? copied,
   List<Uri>? opened,
-  Future<String?> Function(String name)? saveKeyFile,
-  bool? keyFileInDownloads,
+  Future<String?> Function(String name, Uint8List contents)? saveKeyFile,
   Future<String?> Function()? pickCloudflared,
 }) async {
   final host = settings ?? FakeHostSettings();
@@ -46,8 +46,7 @@ Future<void> _openRemote(
     services: PlatformServices(
       copy: (text) async => copied?.add(text),
       open: (url) async => opened?.add(url),
-      saveKeyFile: saveKeyFile ?? (name) async => '/tmp/$name',
-      keyFileInDownloads: keyFileInDownloads,
+      saveKeyFile: saveKeyFile ?? (name, _) async => '/tmp/$name',
       pickKeyFile: () async => '/tmp/key.bpkey',
       pickCloudflared: pickCloudflared ?? () async => null,
     ),
@@ -342,9 +341,9 @@ void main() {
       await _openRemote(
         tester,
         access,
-        keyFileInDownloads: true,
-        saveKeyFile: (name) async {
+        saveKeyFile: (name, contents) async {
           asked.add(name);
+          expect(contents, access.exportedFile);
           return '/home/maya/Downloads/$name';
         },
       );
@@ -354,10 +353,7 @@ void main() {
       await _type(tester, 'export-pass2', 'long enough');
       await _tap(tester, 'export-save');
       expect(asked, ['bubblepaw-D3SK-7XQ2.bpkey']);
-      expect(
-        access.calls,
-        contains('export:/home/maya/Downloads/bubblepaw-D3SK-7XQ2.bpkey'),
-      );
+      expect(access.exported, 'long enough');
       expect(find.text('Key file saved'), findsOneWidget);
       expect(
         find.text('Saved bubblepaw-D3SK-7XQ2.bpkey to Downloads.'),
@@ -372,8 +368,7 @@ void main() {
       await _openRemote(
         tester,
         access,
-        keyFileInDownloads: true,
-        saveKeyFile: (name) async => throw const KeyFileException(
+        saveKeyFile: (_, _) async => throw const KeyFileException(
           'Could not find the Downloads folder. The key file was not saved.',
         ),
       );
@@ -382,7 +377,6 @@ void main() {
       await _type(tester, 'export-pass1', 'long enough');
       await _type(tester, 'export-pass2', 'long enough');
       await _tap(tester, 'export-save');
-      expect(access.exported, isNull);
       expect(find.byKey(const ValueKey('export-saved')), findsNothing);
       expect(
         find.text(

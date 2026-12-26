@@ -8,10 +8,13 @@ import 'package:flutter/widgets.dart';
 import 'screen_intents.dart';
 
 class SavedNotice extends StatelessWidget {
-  const SavedNotice({super.key, required this.id});
+  const SavedNotice({super.key, required this.id, this.canOpen = true});
 
   /// The folder name of the saved report.
   final String id;
+
+  /// Whether the folder can be opened from here (not on a phone).
+  final bool canOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +52,12 @@ class SavedNotice extends StatelessWidget {
                 ),
               ),
               const Gap(Space.md),
-              TextBtn(
-                'Open folder',
-                key: const ValueKey('feedback-saved-open'),
-                intent: const OpenSavedFeedbackIntent(),
-              ),
+              if (canOpen)
+                TextBtn(
+                  'Open folder',
+                  key: const ValueKey('feedback-saved-open'),
+                  intent: const OpenSavedFeedbackIntent(),
+                ),
               TextBtn(
                 'Dismiss',
                 key: const ValueKey('feedback-saved-dismiss'),

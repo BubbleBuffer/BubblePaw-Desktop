@@ -4,6 +4,7 @@
 // same RemoteController.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../rust/api/hosts.dart' as native;
 import 'remote_access.dart';
@@ -26,12 +27,9 @@ class PhoneRemoteAccess implements RemoteAccess {
       _key(() => native.deviceKeyInfo(dataDir: dataDirectory));
 
   @override
-  Future<void> exportKey(String dest, String passphrase) => _key(
-    () => native.exportDeviceKey(
-      dataDir: dataDirectory,
-      dest: dest,
-      passphrase: passphrase,
-    ),
+  Future<Uint8List> exportKey(String passphrase) => _key(
+    () =>
+        native.exportDeviceKey(dataDir: dataDirectory, passphrase: passphrase),
   );
 
   @override

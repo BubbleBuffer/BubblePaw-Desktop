@@ -82,7 +82,7 @@ Future<FakeRemoteAccess> _pairDialog(WidgetTester tester) async {
     ).controller(prefs: const AppPrefs(shareAtStart: false)),
     services: PlatformServices(
       copy: (text) async {},
-      saveKeyFile: (name) async => '/tmp/$name',
+      saveKeyFile: (name, _) async => '/tmp/$name',
       pickKeyFile: () async => '/tmp/key.bpkey',
     ),
   );

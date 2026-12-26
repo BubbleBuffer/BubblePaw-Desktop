@@ -64,7 +64,7 @@ Future<(HostController, FakeHostLinks, FakeRemoteAccess, _Started)> _open(
     controller,
     services: PlatformServices(
       copy: (text) async {},
-      saveKeyFile: (name) async => '/tmp/$name',
+      saveKeyFile: (name, _) async => '/tmp/$name',
       pickKeyFile: () async => '/tmp/key.bpkey',
     ),
   );

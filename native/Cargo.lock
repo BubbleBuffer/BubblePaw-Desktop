@@ -584,6 +584,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-tungstenite",
+ "zeroize",
 ]
 
 [[package]]

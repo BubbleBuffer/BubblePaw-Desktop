@@ -567,8 +567,8 @@ class RemoteController extends ChangeNotifier {
 
   // --------------------------------------------------------------------- key
 
-  Future<void> exportKey(String dest, String passphrase) =>
-      access.exportKey(dest, passphrase);
+  Future<Uint8List> exportKey(String passphrase) =>
+      access.exportKey(passphrase);
 
   /// Replaces the key with the one in [src]. Sharing is left stopped; it
   /// starts again when it was on.

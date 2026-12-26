@@ -2,6 +2,7 @@
 // adapters, so the pages stay free of plugins and tests pass fakes.
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -15,10 +16,6 @@ class KeyFileException implements Exception {
   @override
   String toString() => message;
 }
-
-/// Whether exported key files go straight to Downloads here: on desktop they
-/// do; a phone has no such folder and keeps the picker.
-bool get keyFilesGoToDownloads => !(Platform.isAndroid || Platform.isIOS);
 
 /// The Downloads folder for a person at [home], or null when unknown.
 ///
@@ -67,10 +64,13 @@ Future<String?> freeKeyFileName(
   return null;
 }
 
-/// Where an exported key file goes: a new file named like [suggestedName] in
-/// the Downloads folder. An existing file is never replaced. Throws
-/// [KeyFileException] when the folder is missing or cannot be written to.
-Future<String> saveKeyFileToDownloads(String suggestedName) async {
+/// Saves an exported key file as a new file named like [suggestedName] in the
+/// Downloads folder and returns its path. Throws [KeyFileException] when the
+/// folder is missing.
+Future<String> saveKeyFileToDownloads(
+  String suggestedName,
+  Uint8List contents,
+) async {
   String? userDirs;
   final home = Platform.environment['HOME'];
   if (!Platform.isWindows && home != null) {
@@ -90,6 +90,18 @@ Future<String> saveKeyFileToDownloads(String suggestedName) async {
       'Could not find the Downloads folder. The key file was not saved.',
     );
   }
+  return writeKeyFile(folder, suggestedName, contents);
+}
+
+/// Writes [contents] to a new file named like [suggestedName] in [folder] and
+/// returns its path. An existing file is never replaced, only the owner can
+/// read the file (on Windows the folder's permissions apply), and a failed
+/// write leaves nothing behind.
+Future<String> writeKeyFile(
+  String folder,
+  String suggestedName,
+  Uint8List contents,
+) async {
   final sep = Platform.isWindows ? r'\' : '/';
   final name = await freeKeyFileName(
     suggestedName,
@@ -103,25 +115,21 @@ Future<String> saveKeyFileToDownloads(String suggestedName) async {
       'The key file was not saved.',
     );
   }
-  return '$folder$sep$name';
-}
-
-/// The default save step: Downloads on desktop, the picker on a phone.
-Future<String?> saveKeyFileDefault(String suggestedName) =>
-    keyFilesGoToDownloads
-    ? saveKeyFileToDownloads(suggestedName)
-    : saveKeyFilePath(suggestedName);
-
-/// Asks where to save the key file; null when the person cancels.
-Future<String?> saveKeyFilePath(String suggestedName) async {
-  final location = await getSaveLocation(
-    suggestedName: suggestedName,
-    acceptedTypeGroups: const [
-      XTypeGroup(label: 'BubblePaw device key', extensions: ['bpkey']),
-    ],
-    confirmButtonText: 'Save',
-  );
-  return location?.path;
+  final file = File('$folder$sep$name');
+  await file.create(exclusive: true);
+  try {
+    if (!Platform.isWindows) {
+      final chmod = await Process.run('chmod', ['600', file.path]);
+      if (chmod.exitCode != 0) {
+        throw FileSystemException('could not protect the file', file.path);
+      }
+    }
+    await file.writeAsBytes(contents, flush: true);
+  } on Object {
+    await file.delete();
+    rethrow;
+  }
+  return file.path;
 }
 
 /// Asks for a key file to import; null when the person cancels.

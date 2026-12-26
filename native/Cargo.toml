@@ -20,8 +20,11 @@ anyhow = "1"
 flutter_rust_bridge = "=2.13.0"
 # The Core release Desktop embeds. Keep CORE_VERSION in src/lib.rs in step.
 bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.19.1", default-features = false }
+# The key file format, for exporting the device key as contents (key_export.rs).
+bubblepaw-remote = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.19.1" }
 serde_json = "1"
 tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+zeroize = "1"
 
 # What Core's relay client needs for wss:// on the phone. Android keeps no
 # certificates where rustls-native-certs looks, so the bundled Mozilla roots are
@@ -32,7 +35,6 @@ tokio-tungstenite = { version = "0.30", default-features = false, features = ["r
 
 [dev-dependencies]
 tempfile = "3"
-bubblepaw-remote = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.19.1" }
 # The host side of the remote-only tests; it turns the SDK's `host` feature on
 # for test builds only.
 bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.19.1", features = ["host"] }

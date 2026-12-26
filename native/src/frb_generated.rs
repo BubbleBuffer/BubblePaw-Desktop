@@ -1464,7 +1464,6 @@ fn wire__crate__api__remote__RemoteShare_export_key_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteShare>,
             >>::sse_decode(&mut deserializer);
-            let api_dest = <String>::sse_decode(&mut deserializer);
             let api_passphrase = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -1489,7 +1488,6 @@ fn wire__crate__api__remote__RemoteShare_export_key_impl(
                         let api_that_guard = api_that_guard.unwrap();
                         let output_ok = crate::api::remote::RemoteShare::export_key(
                             &*api_that_guard,
-                            api_dest,
                             api_passphrase,
                         )
                         .await?;
@@ -2676,18 +2674,14 @@ fn wire__crate__api__hosts__export_device_key_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_data_dir = <String>::sse_decode(&mut deserializer);
-            let api_dest = <String>::sse_decode(&mut deserializer);
             let api_passphrase = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::hosts::HostLinkError>(
                     (move || async move {
-                        let output_ok = crate::api::hosts::export_device_key(
-                            api_data_dir,
-                            api_dest,
-                            api_passphrase,
-                        )
-                        .await?;
+                        let output_ok =
+                            crate::api::hosts::export_device_key(api_data_dir, api_passphrase)
+                                .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,

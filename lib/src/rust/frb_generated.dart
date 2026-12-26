@@ -167,9 +167,8 @@ abstract class RustLibApi extends BaseApi {
     required RemoteShare that,
   });
 
-  Future<void> crateApiRemoteRemoteShareExportKey({
+  Future<Uint8List> crateApiRemoteRemoteShareExportKey({
     required RemoteShare that,
-    required String dest,
     required String passphrase,
   });
 
@@ -260,9 +259,8 @@ abstract class RustLibApi extends BaseApi {
 
   Future<KeyInfo> crateApiHostsDeviceKeyInfo({required String dataDir});
 
-  Future<void> crateApiHostsExportDeviceKey({
+  Future<Uint8List> crateApiHostsExportDeviceKey({
     required String dataDir,
-    required String dest,
     required String passphrase,
   });
 
@@ -1229,9 +1227,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "RemoteShare_devices", argNames: ["that"]);
 
   @override
-  Future<void> crateApiRemoteRemoteShareExportKey({
+  Future<Uint8List> crateApiRemoteRemoteShareExportKey({
     required RemoteShare that,
-    required String dest,
     required String passphrase,
   }) {
     return handler.executeNormal(
@@ -1242,7 +1239,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          sse_encode_String(dest, serializer);
           sse_encode_String(passphrase, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -1252,11 +1248,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
           decodeErrorData: sse_decode_share_error,
         ),
         constMeta: kCrateApiRemoteRemoteShareExportKeyConstMeta,
-        argValues: [that, dest, passphrase],
+        argValues: [that, passphrase],
         apiImpl: this,
       ),
     );
@@ -1265,7 +1261,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiRemoteRemoteShareExportKeyConstMeta =>
       const TaskConstMeta(
         debugName: "RemoteShare_export_key",
-        argNames: ["that", "dest", "passphrase"],
+        argNames: ["that", "passphrase"],
       );
 
   @override
@@ -2016,9 +2012,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "device_key_info", argNames: ["dataDir"]);
 
   @override
-  Future<void> crateApiHostsExportDeviceKey({
+  Future<Uint8List> crateApiHostsExportDeviceKey({
     required String dataDir,
-    required String dest,
     required String passphrase,
   }) {
     return handler.executeNormal(
@@ -2026,7 +2021,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dataDir, serializer);
-          sse_encode_String(dest, serializer);
           sse_encode_String(passphrase, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -2036,11 +2030,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
           decodeErrorData: sse_decode_host_link_error,
         ),
         constMeta: kCrateApiHostsExportDeviceKeyConstMeta,
-        argValues: [dataDir, dest, passphrase],
+        argValues: [dataDir, passphrase],
         apiImpl: this,
       ),
     );
@@ -2049,7 +2043,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiHostsExportDeviceKeyConstMeta =>
       const TaskConstMeta(
         debugName: "export_device_key",
-        argNames: ["dataDir", "dest", "passphrase"],
+        argNames: ["dataDir", "passphrase"],
       );
 
   @override
@@ -4528,13 +4522,12 @@ class RemoteShareImpl extends RustOpaque implements RemoteShare {
   Future<List<DeviceEntry>> devices() =>
       RustLib.instance.api.crateApiRemoteRemoteShareDevices(that: this);
 
-  /// Writes the key to `dest` (which must not exist), protected by `passphrase`.
-  Future<void> exportKey({required String dest, required String passphrase}) =>
-      RustLib.instance.api.crateApiRemoteRemoteShareExportKey(
-        that: this,
-        dest: dest,
-        passphrase: passphrase,
-      );
+  /// The contents of a key file with this device's key, protected by
+  /// `passphrase`. Nothing is written: the app saves them.
+  Future<Uint8List> exportKey({required String passphrase}) => RustLib
+      .instance
+      .api
+      .crateApiRemoteRemoteShareExportKey(that: this, passphrase: passphrase);
 
   Future<void> forgetCloudflareToken() => RustLib.instance.api
       .crateApiRemoteRemoteShareForgetCloudflareToken(that: this);

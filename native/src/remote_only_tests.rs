@@ -79,6 +79,26 @@ async fn the_remote_only_crate_pairs_with_and_opens_a_host_through_a_relay() {
         .id
         .is_empty());
 
+    // The exported contents are a protected key file: another device imports it
+    // with the passphrase and gets the same ID.
+    let own = hosts::device_key_info(phone.clone()).await.unwrap();
+    let contents = hosts::export_device_key(phone.clone(), "pass phrase".into())
+        .await
+        .unwrap();
+    let file = root.path().join("exported.bpkey");
+    std::fs::write(&file, contents).unwrap();
+    let (other, file) = (root.path().join("other"), file.display().to_string());
+    let other = other.display().to_string();
+    assert!(
+        hosts::import_device_key(other.clone(), file.clone(), "wrong".into())
+            .await
+            .is_err()
+    );
+    let change = hosts::import_device_key(other, file, "pass phrase".into())
+        .await
+        .unwrap();
+    assert_eq!(change.id, own.id);
+
     let session = BubblePawHost::connect_saved(phone.clone(), entry.id.clone())
         .await
         .unwrap();
