@@ -1,5 +1,4 @@
 # Widget builds still uncovered by Linux widget tests, journeys and goldens.
 RailMoreRow
-_ImportDialog
 _NoHost
 _QrScanPage
