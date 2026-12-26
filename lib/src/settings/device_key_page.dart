@@ -503,7 +503,9 @@ class _ImportDialogState extends State<_ImportDialog> {
               children: [
                 Expanded(
                   child: Text(
-                    _file ?? 'No file chosen',
+                    // The name only: a phone keeps the picked file in a folder
+                    // of the app's own.
+                    _file?.split(RegExp(r'[\\/]')).last ?? 'No file chosen',
                     key: const ValueKey('import-file'),
                     overflow: TextOverflow.ellipsis,
                     style: ts(
