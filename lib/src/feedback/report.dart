@@ -1,12 +1,12 @@
 // The feedback report as plain text: the diagnostics block, report.md, the
 // chat excerpt (chat.md) and the folder name. Pure, so tests run without a
-// window or a host. Everything that leaves this file has passed [redact].
+// window or a host. Everything that leaves this file has passed
+// [redactText], with paths kept so stack lines stay readable.
 
-import 'package:bb_app/bb_app.dart' show LogLine;
+import 'package:bb_app/bb_app.dart' show LogLine, redactText;
 import 'package:bb_ui/chat_model.dart';
 
 import 'log_buffer.dart';
-import 'redact.dart';
 
 /// Log lines kept per block.
 const maxLogLines = 200;
@@ -107,7 +107,7 @@ String buildDiagnostics(DiagnosticsFacts facts, LogBuffer log, {String? home}) {
     if (log.hostLines.isEmpty) 'none',
     for (final l in tail(log.hostLines)) line(l),
   ].join('\n');
-  return redact(text, home: home);
+  return redactText(text, home: home, keepPaths: true);
 }
 
 String _stamp(DateTime time) {
@@ -139,7 +139,7 @@ String buildReportMarkdown({
   return [
     '# Feedback ${reportStamp(reportId(time))}',
     '',
-    redact(text.trim(), home: home),
+    redactText(text.trim(), home: home, keepPaths: true),
     '',
     '## Attached',
     if (attached.isEmpty) 'Nothing else.' else ...attached,
@@ -294,7 +294,9 @@ String buildChatMarkdown({
 
   final indent = ' ' * 18;
   String body(String text) {
-    var t = text.trim();
+    // Each message by itself and before it is cut: JSON that does not close
+    // would hide all messages after it, too.
+    var t = redactText(text.trim(), home: home, keepPaths: true);
     if (t.length > _maxMessageChars) {
       t = '${t.substring(0, _maxMessageChars)} [truncated]';
     }
@@ -312,5 +314,5 @@ String buildChatMarkdown({
     for (final l in last)
       '${l.role.padRight(10)} ${when(l.time)}  ${l.id}  ${body(l.text)}',
   ].join('\n');
-  return '${redact(text, home: home)}\n';
+  return '${redactText(text, home: home, keepPaths: true)}\n';
 }
