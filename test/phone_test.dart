@@ -239,6 +239,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(cat(tester).state, 'rest');
     });
+
+    testWidgets('has a tail and ears that wobble instead', (tester) async {
+      await _open(tester);
+      final box = tester.getRect(find.byType(MotionArtView));
+      for (final spot in const [Offset(169, 140), Offset(56, 36)]) {
+        final hand = await tester.startGesture(
+          box.topLeft + spot * (box.height / 200),
+        );
+        await tester.pump(kLongPressTimeout);
+        await tester.pump(const Duration(seconds: 1));
+        expect(cat(tester).state, 'rest');
+        await hand.up();
+        await tester.pump();
+      }
+    });
   });
 
   group('Phone, saved hosts', () {

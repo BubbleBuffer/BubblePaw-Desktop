@@ -1,6 +1,6 @@
 // The house cats. Bubbles keeps light mode company and Baron dark mode, unless
 // Settings picks one. They breathe, react to a tap, and close their eyes while
-// they are petted (held).
+// they are petted (held). A touch on the tail or an ear makes it wobble instead.
 
 import 'dart:async';
 import 'dart:convert';
@@ -47,10 +47,17 @@ class _MascotViewState extends State<MascotView> {
   /// How long a cat goes on enjoying it after the hand is gone.
   static const _afterglow = Duration(milliseconds: 900);
 
+  /// Between two nudges while the tail or an ear is held.
+  static const _tickles = Duration(milliseconds: 620);
+
   final _controller = MotionArtController();
   Mascot? _mascot;
   bool _petted = false;
   Timer? _calm;
+
+  /// Where the hand came down, when that is on the tail or an ear.
+  MotionArtTouch? _wobbly;
+  Timer? _tickle;
 
   @override
   void didChangeDependencies() {
@@ -67,6 +74,7 @@ class _MascotViewState extends State<MascotView> {
   @override
   void dispose() {
     _calm?.cancel();
+    _tickle?.cancel();
     super.dispose();
   }
 
@@ -84,12 +92,34 @@ class _MascotViewState extends State<MascotView> {
     if (mounted) setState(() {});
   }
 
+  void _touched(MotionArtTouch touch) {
+    _wobbly = touch.chain == null ? null : touch;
+    _poke(1);
+  }
+
+  void _poke(double force) {
+    if (_wobbly case MotionArtTouch(:final chain?, :final position)) {
+      _controller.poke(chain, position.dx, position.dy, force);
+    }
+  }
+
+  void _tapped() {
+    if (_wobbly == null) _controller.play('tap');
+    _wobbly = null;
+  }
+
   void _pet() {
+    if (_wobbly != null) {
+      _tickle = Timer.periodic(_tickles, (_) => _poke(0.45));
+      return;
+    }
     _calm?.cancel();
     setState(() => _petted = true);
   }
 
   void _letGo() {
+    _tickle?.cancel();
+    _wobbly = null;
     if (!_petted) return;
     _calm?.cancel();
     _calm = Timer(_afterglow, () => setState(() => _petted = false));
@@ -103,7 +133,7 @@ class _MascotViewState extends State<MascotView> {
     return Align(
       heightFactor: 1,
       child: GestureDetector(
-        onTap: () => _controller.play('tap'),
+        onTap: _tapped,
         onLongPressStart: (_) => _pet(),
         onLongPressEnd: (_) => _letGo(),
         onLongPressCancel: _letGo,
@@ -112,6 +142,7 @@ class _MascotViewState extends State<MascotView> {
           state: _petted ? 'petted' : 'rest',
           loop: 'idle',
           controller: _controller,
+          onTouch: _touched,
           height: widget.height,
           semanticLabel: mascot.label,
         ),
