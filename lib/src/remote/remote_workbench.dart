@@ -37,6 +37,7 @@ class RemoteWorkbench extends StatefulWidget {
     this.onSettings,
     this.onSwitchHost,
     this.transcriptActions = const TranscriptActions(),
+    this.emptyPicture,
     this.onReviewApproval,
     this.workspaceController,
     this.barColor,
@@ -69,6 +70,10 @@ class RemoteWorkbench extends StatefulWidget {
   final VoidCallback? onSettings;
   final VoidCallback? onSwitchHost;
   final TranscriptActions transcriptActions;
+
+  /// Above the words of an empty chat list, or of one that could not be read
+  /// (`failed`), as `AgentWorkbench.emptyPicture`.
+  final Widget Function(BuildContext context, bool failed)? emptyPicture;
   final ValueChanged<Approval>? onReviewApproval;
 
   /// The layout of the workspace that holds the Context pane; null for none
@@ -594,6 +599,10 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (widget.emptyPicture case final picture?) ...[
+              Flexible(child: picture(context, _listError != null)),
+              const Gap(Space.lg),
+            ],
             Text(
               _listError ?? 'No chats yet',
               style: ts(t.typeScale.ui, t.muted, weight: Weight.regular),

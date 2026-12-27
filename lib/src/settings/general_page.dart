@@ -77,21 +77,19 @@ Surface generalSurface(HostController controller, {bool phone = false}) {
               style: ChoiceStyle.segmented,
             ),
           ),
-          // The phone's home is where the mascot lives.
-          if (phone)
-            RowNode(
-              label: 'Mascot',
-              trailing: ChoiceNode(
-                id: 'mascot',
-                value: prefs.mascot.name,
-                options: const [
-                  ChoiceOption(value: 'automatic', label: 'Automatic'),
-                  ChoiceOption(value: 'bubbles', label: 'Bubbles'),
-                  ChoiceOption(value: 'baron', label: 'Baron'),
-                ],
-                style: ChoiceStyle.segmented,
-              ),
+          RowNode(
+            label: 'Mascot',
+            trailing: ChoiceNode(
+              id: 'mascot',
+              value: prefs.mascot.name,
+              options: const [
+                ChoiceOption(value: 'automatic', label: 'Auto'),
+                ChoiceOption(value: 'bubbles', label: 'Bubbles'),
+                ChoiceOption(value: 'baron', label: 'Baron'),
+              ],
+              style: ChoiceStyle.segmented,
             ),
+          ),
         ],
       ),
       if (!phone) ...[

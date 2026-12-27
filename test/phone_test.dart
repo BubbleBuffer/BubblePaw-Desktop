@@ -197,13 +197,18 @@ void main() {
   group('Phone, the mascot', () {
     void shows(WidgetTester tester, Mascot? cat, String name) {
       final view = tester.widget<MascotView>(find.byType(MascotView));
-      expect((view.mascot, view.semanticLabel), (cat, name));
+      expect(view.mascot, cat);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
     }
 
     testWidgets('follows the theme until Settings picks a cat', (tester) async {
       final (controller, _, _) = await _open(tester);
       // Null is the one that fits the theme.
       shows(tester, null, 'Bubbles');
+      expect(
+        tester.widget<MascotView>(find.byType(MascotView)).pose,
+        MascotPose.waving,
+      );
       await controller.updatePrefs(const AppPrefs(mascot: MascotSetting.baron));
       await settle(tester);
       shows(tester, Mascot.baron, 'Baron');

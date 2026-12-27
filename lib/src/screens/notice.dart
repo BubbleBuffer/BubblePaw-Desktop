@@ -10,11 +10,15 @@ class Notice extends StatelessWidget {
     required this.title,
     required this.message,
     this.actions = const [],
+    this.picture,
   });
 
   final String title;
   final String message;
   final List<Widget> actions;
+
+  /// Above the title.
+  final Widget? picture;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,7 @@ class Notice extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (picture != null) ...[picture!, const Gap(Space.lg)],
                   Text(
                     title,
                     style: ts(
