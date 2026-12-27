@@ -208,10 +208,7 @@ void main() {
 
       // The test app is always light, so dark is checked on the rule itself.
       expect(cat(tester).semanticLabel, 'Bubbles');
-      expect(
-        Mascot.of(MascotSetting.automatic, Brightness.dark),
-        Mascot.baron,
-      );
+      expect(Mascot.of(MascotSetting.automatic, Brightness.dark), Mascot.baron);
       await pick(const AppPrefs(mascot: MascotSetting.baron), 'Baron');
       expect(
         AppPrefs.fromJson(controller.prefs.toJson()).mascot,

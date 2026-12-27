@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:bb_ui/bb_ui.dart';
+import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/motion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
