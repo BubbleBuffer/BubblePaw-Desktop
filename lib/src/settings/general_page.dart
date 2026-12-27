@@ -83,7 +83,7 @@ Surface generalSurface(HostController controller, {bool phone = false}) {
               id: 'mascot',
               value: prefs.mascot.name,
               options: const [
-                ChoiceOption(value: 'automatic', label: 'Automatic'),
+                ChoiceOption(value: 'automatic', label: 'Auto'),
                 ChoiceOption(value: 'bubbles', label: 'Bubbles'),
                 ChoiceOption(value: 'baron', label: 'Baron'),
               ],

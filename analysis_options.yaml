@@ -15,5 +15,5 @@ plugins:
   bb_lints:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: db7a9486cf6ccf3e6fce5253dd94685c89c0da21
+      ref: v0.44.0
       path: packages/bb_lints
