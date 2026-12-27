@@ -4,13 +4,13 @@
 
 import 'dart:async';
 
+import 'package:bb_mascots/bb_mascots.dart';
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../preferences.dart';
-import 'mascot.dart';
 import 'screen_intents.dart';
 import 'workspace_menu.dart';
 
@@ -48,6 +48,12 @@ class PhoneHome extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.bb;
     final menu = hostMenu;
+    // Null is the one that fits the theme.
+    final cat = switch (mascot) {
+      MascotSetting.automatic => null,
+      MascotSetting.bubbles => Mascot.bubbles,
+      MascotSetting.baron => Mascot.baron,
+    };
     final title = opening
         ? 'Opening the host'
         : hasHosts
@@ -156,10 +162,20 @@ class PhoneHome extends StatelessWidget {
                     children: [
                       // Gives way first when the screen is short.
                       Flexible(
-                        child: MascotView(
-                          key: const ValueKey('phone-home-mascot'),
-                          setting: mascot,
-                          height: MascotSizes.home,
+                        child: Align(
+                          heightFactor: 1,
+                          child: MascotView(
+                            key: const ValueKey('phone-home-mascot'),
+                            mascot: cat,
+                            size: MascotSizes.home,
+                            semanticLabel: switch (cat ??
+                                Mascot.fitting(
+                                  dark: theme.brightness == Brightness.dark,
+                                )) {
+                              Mascot.bubbles => 'Bubbles',
+                              Mascot.baron => 'Baron',
+                            },
+                          ),
                         ),
                       ),
                       const Gap(Space.lg),
