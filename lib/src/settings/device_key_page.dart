@@ -19,7 +19,6 @@ import 'remote_dialog_intents.dart';
 import 'remote_dialogs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-import 'labeled_field.dart';
 
 class DeviceKeyPage extends StatelessWidget {
   const DeviceKeyPage({
@@ -485,7 +484,7 @@ class _ImportDialogState extends State<_ImportDialog> {
             ),
           ),
           const Gap(Space.lg),
-          LabeledField(
+          Labelled(
             label: 'Key file',
             child: Row(
               children: [
@@ -514,6 +513,7 @@ class _ImportDialogState extends State<_ImportDialog> {
               ],
             ),
           ),
+          const Gap(Space.lg),
           Field(
             label: 'Passphrase',
             error: _error,

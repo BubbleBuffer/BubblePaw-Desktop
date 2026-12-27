@@ -519,27 +519,19 @@ class _AddHostDialogState extends State<AddHostDialog> {
               style: ts(theme.typeScale.ui, theme.ink),
             ),
           ),
-        // Above the field and not its hint: an error takes the hint's place, and
-        // an expired code is when these steps are needed. On a phone they are on
-        // the host's own screen.
-        if (!touch)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.md),
-            child: Text(
-              'On the host: Settings, Remote access, Share this host, Pair a '
-              'device, Copy pairing link.',
-              style: ts(
-                theme.typeScale.uiSmall,
-                theme.muted,
-                weight: Weight.regular,
-              ),
-            ),
-          ),
         Field(
           label: touch
               ? (scanner ? 'Or paste the link' : 'Pairing link')
               : 'Pairing link from the host',
+          // On a phone the steps are on the host's own screen. They stay beside
+          // an error: an expired code is when they are needed.
+          hint: touch
+              ? null
+              : 'On the host: Settings, Remote access, Share this host, Pair a '
+                    'device, Copy pairing link.',
+          keepHint: true,
           error: touch ? null : _flow.error,
+          invalid: _flow.error != null,
           controller: _link,
           fieldKey: const ValueKey('add-host-link'),
           semanticLabel: 'Pairing link from the host',

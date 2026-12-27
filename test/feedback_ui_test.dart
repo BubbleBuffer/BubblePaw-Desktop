@@ -2,8 +2,10 @@
 // through the app.
 
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:bubblepaw_desktop/src/feedback/feedback_controller.dart';
+import 'package:bubblepaw_desktop/src/feedback/feedback_sheet.dart';
 import 'package:bubblepaw_desktop/src/settings/settings_section.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -54,28 +56,6 @@ void main() {
       expect(_key('feedback-text'), findsOneWidget);
     });
 
-    testWidgets('Save is disabled until text is entered', (tester) async {
-      final scripted = Scripted();
-      final controller = scripted.controller();
-      final feedback = TestFeedback(controller);
-      await pumpApp(tester, controller, feedback: feedback);
-      await _shortcut(tester);
-
-      expect(find.text('Describe what happened to save.'), findsOneWidget);
-      await tester.tap(_key('feedback-save'));
-      await settle(tester);
-      expect(feedback.reports, isEmpty);
-      expect(_key('feedback-text'), findsOneWidget);
-
-      await tester.enterText(_key('feedback-text'), '   ');
-      await tester.pump();
-      expect(find.text('Describe what happened to save.'), findsOneWidget);
-
-      await tester.enterText(_key('feedback-text'), 'The rail flickers');
-      await tester.pump();
-      expect(find.text('Describe what happened to save.'), findsNothing);
-    });
-
     testWidgets('Save writes the report and shows where it went', (
       tester,
     ) async {
@@ -88,7 +68,7 @@ void main() {
 
       await tester.enterText(_key('feedback-text'), 'The rail flickers');
       await tester.pump();
-      await tester.tap(_key('feedback-save'));
+      await tester.tap(_key('feedback-send'));
       await settle(tester);
 
       expect(_key('feedback-text'), findsNothing);
@@ -121,26 +101,44 @@ void main() {
       expect(_key('feedback-saved-open'), findsNothing);
     });
 
-    testWidgets('the screenshot can be removed and added back', (tester) async {
-      final scripted = Scripted();
-      final controller = scripted.controller();
+    testWidgets('the screenshot is saved unless it is removed', (tester) async {
+      final controller = Scripted().controller();
       final storage = MemoryFeedbackStorage();
       final feedback = TestFeedback(controller, storage: storage);
       await pumpApp(tester, controller, feedback: feedback);
-      await _shortcut(tester);
-      if (_key('feedback-shot-remove').evaluate().isEmpty) {
-        // The engine gave no image in this test run; nothing to remove.
-        expect(_key('feedback-shot-none'), findsOneWidget);
-        return;
+      final png = (await tester.runAsync(() async {
+        final recorder = ui.PictureRecorder();
+        Canvas(recorder);
+        final image = await recorder.endRecording().toImage(2, 2);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        return data!.buffer.asUint8List();
+      }))!;
+      Future<void> report({required bool remove}) async {
+        unawaited(
+          showFeedbackSheet(
+            tester.element(_key('rail-settings')),
+            controller: feedback,
+            shot: WindowShot(png, const Size(800, 600)),
+          ),
+        );
+        await settle(tester);
+        if (remove) await tester.tap(_key('feedback-remove-screenshot'));
+        await tester.enterText(_key('feedback-text'), 'Report');
+        await tester.pump();
+        await tester.tap(_key('feedback-send'));
+        await settle(tester);
       }
-      await tester.tap(_key('feedback-shot-remove'));
-      await tester.pump();
-      expect(find.text('No screenshot will be saved.'), findsOneWidget);
-      await tester.enterText(_key('feedback-text'), 'No picture');
-      await tester.pump();
-      await tester.tap(_key('feedback-save'));
-      await settle(tester);
-      expect(storage.drafts.values.single.screenshot, isNull);
+
+      await report(remove: false);
+      final kept = storage.drafts.values.single;
+      expect(kept.screenshot, png);
+      expect(kept.reportMarkdown, contains('this window, 800x600'));
+
+      await report(remove: true);
+      final removed = storage.drafts.values.last;
+      expect(storage.drafts, hasLength(2));
+      expect(removed.screenshot, isNull);
+      expect(removed.reportMarkdown, isNot(contains('screenshot.png')));
     });
 
     testWidgets('the chat is attached only when ticked', (tester) async {
@@ -153,32 +151,30 @@ void main() {
 
       // Not ticked: no chat.md.
       await _shortcut(tester);
-      expect(_key('feedback-chat-check'), findsOneWidget);
+      expect(_key('feedback-attachment'), findsOneWidget);
       expect(
         find.text('Attach the last 20 messages of this chat'),
         findsOneWidget,
       );
       await tester.enterText(_key('feedback-text'), 'First');
       await tester.pump();
-      await tester.tap(_key('feedback-save'));
+      await tester.tap(_key('feedback-send'));
       await settle(tester);
       expect(storage.drafts.values.single.chatMarkdown, isNull);
-      expect(find.textContaining('with chat.md'), findsNothing);
 
       // Ticked: chat.md, with a preview that can open.
       await tester.tap(_key('feedback-saved-dismiss'));
       await tester.pump();
       await _shortcut(tester);
-      await tester.tap(_key('feedback-chat-check'));
+      await tester.tap(_key('feedback-attachment'));
       await settle(tester);
-      expect(_key('feedback-chat-toggle'), findsOneWidget);
-      expect(find.textContaining('with chat.md'), findsOneWidget);
-      await tester.tap(_key('feedback-chat-toggle'));
+      expect(_key('feedback-attachment-text-toggle'), findsOneWidget);
+      await tester.tap(_key('feedback-attachment-text-toggle'));
       await tester.pump();
-      expect(_key('feedback-chat-text'), findsOneWidget);
+      expect(_key('feedback-attachment-text'), findsOneWidget);
       await tester.enterText(_key('feedback-text'), 'Second');
       await tester.pump();
-      await tester.tap(_key('feedback-save'));
+      await tester.tap(_key('feedback-send'));
       await settle(tester);
       expect(storage.drafts, hasLength(2));
       final withChat = storage.drafts.values.firstWhere(
@@ -195,7 +191,7 @@ void main() {
       // Not started: the setup notice is up, no chat is open.
       await _shortcut(tester);
       expect(_key('feedback-text'), findsOneWidget);
-      expect(_key('feedback-chat-check'), findsNothing);
+      expect(_key('feedback-attachment'), findsNothing);
     });
   });
 

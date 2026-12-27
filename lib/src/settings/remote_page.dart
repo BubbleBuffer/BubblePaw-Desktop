@@ -22,7 +22,6 @@ import 'hosts_section.dart';
 import 'remote_dialogs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-import 'labeled_field.dart';
 
 class RemotePage extends StatefulWidget {
   const RemotePage({
@@ -589,10 +588,9 @@ class _RemotePageState extends State<RemotePage> {
               ],
             ),
             const Gap(Space.md),
-            if (zones.isNotEmpty)
-              LabeledField(
+            if (zones.isNotEmpty) ...[
+              Labelled(
                 label: 'Zone',
-                bottom: Space.md,
                 child: SegmentedChoice<String>(
                   idPrefix: 'zone',
                   options: zones,
@@ -604,6 +602,8 @@ class _RemotePageState extends State<RemotePage> {
                   },
                 ),
               ),
+              const Gap(Space.md),
+            ],
             Field(
               label: 'Hostname',
               hint: _hostname.text.trim().isEmpty || _zone == null

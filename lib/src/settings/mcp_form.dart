@@ -15,7 +15,6 @@ import 'mcp_servers.dart';
 import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-import 'labeled_field.dart';
 
 /// How the dialog ended.
 class McpFormResult {
@@ -372,7 +371,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                       readOnly: _editing,
                     ),
                     const Gap(Space.lg),
-                    LabeledField(
+                    Labelled(
                       label: 'Type',
                       child: Align(
                         alignment: Alignment.centerLeft,
@@ -386,6 +385,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                         ),
                       ),
                     ),
+                    const Gap(Space.lg),
                     if (_form.kind == McpKind.command)
                       ..._commandFields(errors)
                     else
@@ -477,12 +477,9 @@ class _McpServerDialogState extends State<McpServerDialog> {
       Field(
         label: 'Arguments',
         hint: 'Separated by spaces.',
-        // An error takes the hint's place, and the host's own reason does not
-        // say how arguments are written.
-        error: switch (_refused['args']) {
-          null => null,
-          final reason => '$reason\nSeparated by spaces.',
-        },
+        // The host's own reason does not say how arguments are written.
+        keepHint: true,
+        error: _refused['args'],
         controller: _args,
         fieldKey: const ValueKey('srv-args'),
         placeholder: '-y @modelcontextprotocol/server-filesystem .',
@@ -499,12 +496,13 @@ class _McpServerDialogState extends State<McpServerDialog> {
         mono: true,
       ),
       const Gap(Space.lg),
-      LabeledField(
+      Labelled(
         label: 'Environment variables',
         hint:
             'Values are hidden. Choose From env var to read the value from a '
             'variable instead.',
-        error: _refused['env'] ?? '',
+        keepHint: true,
+        error: _refused['env'],
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -549,7 +547,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
         mono: true,
       ),
       const Gap(Space.lg),
-      LabeledField(
+      Labelled(
         label: 'Authentication',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,11 +581,12 @@ class _McpServerDialogState extends State<McpServerDialog> {
           ],
         ),
       ),
-      if (_form.auth == McpAuth.token)
-        LabeledField(
+      const Gap(Space.lg),
+      if (_form.auth == McpAuth.token) ...[
+        Labelled(
           label: 'Token',
           hint: 'Sent in the Authorization header. Hidden.',
-          error: _refused['token'] ?? '',
+          error: _refused['token'],
           child: _EntryRow(
             key: ObjectKey(_form.token),
             id: 'token',
@@ -599,12 +598,15 @@ class _McpServerDialogState extends State<McpServerDialog> {
             label: 'the token',
           ),
         ),
-      LabeledField(
+        const Gap(Space.lg),
+      ],
+      Labelled(
         label: 'Headers',
         hint:
             'Values are hidden. Choose From env var to read the value from a '
             'variable instead.',
-        error: _refused['headers'] ?? '',
+        keepHint: true,
+        error: _refused['headers'],
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -716,6 +718,7 @@ class _EntryRow extends StatelessWidget {
         options: EntrySource.values,
         labelOf: (s) => s == EntrySource.value ? 'Value' : 'From env var',
         title: 'Source of $label',
+        size: context.blockSize,
         intent: (s) => SetEntrySourceIntent(entry, s),
       ),
     );
@@ -725,7 +728,7 @@ class _EntryRow extends StatelessWidget {
             Ico.close,
             key: ValueKey('$id-remove'),
             // As tall as the fields it stands beside.
-            size: context.touch ? ControlSize.xxl : ControlSize.lg,
+            size: context.blockSize,
             semanticLabel: 'Remove $label',
             intent: RemoveEntryIntent(entry),
           );
