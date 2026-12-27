@@ -18,22 +18,20 @@ open does nothing (`FeedbackController.sheetOpen`).
 `AppShell` wraps the whole screen in a `RepaintBoundary`. Before the sheet opens,
 `captureWindow` (`lib/src/feedback/feedback_sheet.dart`) renders it to a PNG, so the
 picture shows the window as it was and not the sheet. The capture gives up after 3 s;
-the sheet then says no screenshot was available. The person can remove the screenshot
+the sheet then has none. The person can remove the screenshot
 in the sheet and add it back.
 
 ## The sheet
 
-`lib/src/feedback/feedback_sheet.dart`, 560 px wide:
+The kit's `showFeedbackSheet` (`package:bb_ui/feedback_sheet.dart`), opened by
+`lib/src/feedback/feedback_sheet.dart`: a dialog, or a bottom sheet in a narrow window.
+**Save is disabled until there is text or a screenshot.** "Diagnostics" opens to the exact
+text saved in `report.md`, each `[redacted]` marked.
 
-- **What happened?** A multi-line field. **Save is disabled until text is entered**; the
-  footer says "Describe what happened to save." until then.
-- **Screenshot**: thumbnail, `screenshot.png`, window size, remove / add back.
-- **Diagnostics**: collapsed, "N lines, M values redacted". Opened, it shows the exact
-  text saved in `report.md`, each `[redacted]` marked.
-- **Attach the last 20 messages of this chat**: shown only when a chat is open, off by
-  default. Ticking it loads the chat from the host and shows a collapsed "Chat messages"
-  preview of the exact text saved in `chat.md`. If the host does not return the chat, the
-  box is unticked and says so.
+**Attach the last 20 messages of this chat** is shown only when a chat is open, and is off
+by default. Ticking it loads the chat from the host and adds a folded "Chat messages" with
+the exact text saved in `chat.md`. If the host does not return the chat, the box stays
+empty and says so.
 
 ## What is saved
 
@@ -99,7 +97,7 @@ it, and the feedback code reads only that and `loadChatForFeedback`. No kit chan
 
 `lib/src/settings/feedback_page.dart`: the path, **Open folder** and **Send feedback**,
 and the saved reports, newest first. Each row has the date, Screenshot / Chat markers,
-the first line, and Open folder, Copy as Markdown (copies `report.md`) and Delete. Delete
+the first line ("Screenshot" for a report without text), and Open folder, Copy as Markdown (copies `report.md`) and Delete. Delete
 asks first and names the files it removes. With none saved the page says "No feedback
 saved". At compact width the row actions are labelled buttons.
 
@@ -108,8 +106,8 @@ saved". At compact width the row actions are labelled buttons.
 - `test/feedback_test.dart`: redaction, diagnostics, `report.md`
   and `chat.md` text, the files a save writes (and does not write), list read-back and
   delete, chat tracking in `GuardedBackend`, the host log.
-- `test/feedback_ui_test.dart`: Ctrl+Shift+F, a shake event, Save disabled when empty, a save, the
-  screenshot toggle, the chat box (file written only when ticked), the Feedback page.
+- `test/feedback_ui_test.dart`: Ctrl+Shift+F, a shake event, a save, the
+  screenshot (saved unless removed), the chat box (file written only when ticked), the Feedback page.
 - `test/golden_test.dart`: the sheet (empty, written with diagnostics open, chat
   attached with preview), the saved confirmation, and the Feedback page (with reports
   and empty).

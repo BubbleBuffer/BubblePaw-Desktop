@@ -14,7 +14,6 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
-import 'labeled_field.dart';
 import 'mcp_tools_intents.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
@@ -575,10 +574,9 @@ class _ToolsPageState extends State<ToolsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (builtin)
-          LabeledField(
+          Labelled(
             label: 'Name',
             hint: 'Built-in toolsets can’t be renamed or deleted.',
-            bottom: 0,
             child: Opacity(
               opacity: Alpha.muted,
               child: Text(

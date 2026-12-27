@@ -418,7 +418,9 @@ void _feedbackGoldens(Map<String, Size> sizes, Map<String, Brightness> themes) {
           );
           await tester.pump();
           FocusManager.instance.primaryFocus?.unfocus();
-          await tester.tap(find.byKey(const ValueKey('feedback-diag-toggle')));
+          await tester.tap(
+            find.byKey(const ValueKey('feedback-details-toggle')),
+          );
           await settle(tester);
         },
         'feedback_sheet_chat': (tester, feedback) async {
@@ -430,14 +432,16 @@ void _feedbackGoldens(Map<String, Size> sizes, Map<String, Brightness> themes) {
           await tester.pump();
           FocusManager.instance.primaryFocus?.unfocus();
           await tester.ensureVisible(
-            find.byKey(const ValueKey('feedback-chat-check')),
+            find.byKey(const ValueKey('feedback-attachment')),
           );
-          await tester.tap(find.byKey(const ValueKey('feedback-chat-check')));
+          await tester.tap(find.byKey(const ValueKey('feedback-attachment')));
           await settle(tester);
           await tester.ensureVisible(
-            find.byKey(const ValueKey('feedback-chat-toggle')),
+            find.byKey(const ValueKey('feedback-attachment-text-toggle')),
           );
-          await tester.tap(find.byKey(const ValueKey('feedback-chat-toggle')));
+          await tester.tap(
+            find.byKey(const ValueKey('feedback-attachment-text-toggle')),
+          );
           await settle(tester);
         },
         'feedback_saved': (tester, feedback) async {

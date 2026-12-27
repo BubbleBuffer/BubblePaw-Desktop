@@ -286,7 +286,7 @@ class _ReportRow extends StatelessWidget {
         meta,
         const Gap(Space.hair),
         Text(
-          entry.firstLine,
+          entry.firstLine.isEmpty ? 'Screenshot' : entry.firstLine,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: ts(theme.typeScale.ui, theme.ink),

@@ -9,7 +9,6 @@ import 'dart:ui' show Color;
 /// The largest size of each modal panel (`showModalPanel`'s width and
 /// height; the panel shrinks to the window).
 abstract final class Panels {
-  static const feedback = (width: 560.0, height: 760.0);
   static const mcpServer = (width: 520.0, height: 760.0);
   static const addHost = (width: 480.0, height: 560.0);
   static const pairDevice = (width: 480.0, height: 640.0);
@@ -52,19 +51,6 @@ abstract final class SettingsSizes {
   /// The pairing QR code: in a dialog, and larger at compact width where it
   /// sits alone.
   static const double qr = 148, qrCompact = 160;
-}
-
-/// Sizes particular to the feedback sheet.
-abstract final class FeedbackSizes {
-  /// A checkbox of the sheet's include list.
-  static const double checkBox = 18;
-
-  /// The screenshot's thumbnail width, and its height when the shot has no
-  /// size.
-  static const double shotWidth = 192, shotFallbackHeight = 120;
-
-  /// A code block's height when the caller sets none.
-  static const double codeBlock = 220;
 }
 
 /// The remote rail: the host row, the New chat row and its project picker.
