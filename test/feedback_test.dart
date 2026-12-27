@@ -10,7 +10,6 @@ import 'package:bb_ui/chat_model.dart';
 import 'package:bubblepaw_desktop/src/feedback/feedback_controller.dart';
 import 'package:bubblepaw_desktop/src/feedback/feedback_store.dart';
 import 'package:bubblepaw_desktop/src/feedback/log_buffer.dart';
-import 'package:bubblepaw_desktop/src/feedback/redact.dart';
 import 'package:bubblepaw_desktop/src/feedback/report.dart';
 import 'package:bubblepaw_desktop/src/guarded_backend.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
@@ -24,66 +23,7 @@ import 'fakes.dart';
 import 'scenes.dart';
 import 'support.dart';
 
-const _hex64 =
-    '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-
 void main() {
-  group('redact', () {
-    test('takes bearer values out', () {
-      expect(
-        redact('Authorization: Bearer abc.DEF-123_x end'),
-        'Authorization: Bearer $redacted end',
-      );
-    });
-
-    test('takes token, key, secret and password URL parameters out', () {
-      final out = redact(
-        'GET /x?token=aaa&name=ok&api_key=bbb&client-secret=ccc&password=ddd '
-        'then ?apikey=eee',
-      );
-      expect(out, contains('token=$redacted'));
-      expect(out, contains('name=ok'));
-      expect(out, contains('api_key=$redacted'));
-      expect(out, contains('client-secret=$redacted'));
-      expect(out, contains('password=$redacted'));
-      expect(out, contains('apikey=$redacted'));
-      expect(out, isNot(contains('aaa')));
-      expect(out, isNot(contains('ddd')));
-    });
-
-    test('takes hex runs of 64 or more characters out, and leaves shorter', () {
-      expect(redact('hash $_hex64 done'), 'hash $redacted done');
-      expect(redact('hash ${_hex64}ff done'), 'hash $redacted done');
-      expect(redact('sha 0123456789abcdef'), 'sha 0123456789abcdef');
-    });
-
-    test('takes pairing keys out', () {
-      expect(
-        redact('pairing key: Zk3-9fQ2mXp now'),
-        isNot(contains('Zk3-9fQ2mXp')),
-      );
-      expect(redact('pairing key Zk39fQ2mXp'), contains(redacted));
-    });
-
-    test('writes the home folder as ~ with either slash', () {
-      expect(
-        redact('/home/user/project/a.dart', home: '/home/user'),
-        '~/project/a.dart',
-      );
-      expect(
-        redact(
-          r'C:\Users\Admin\proj and C:/Users/Admin/proj',
-          home: r'C:\Users\Admin',
-        ),
-        r'~\proj and ~/proj',
-      );
-      expect(
-        redact('/home/username/x', home: '/home/user'),
-        '/home/username/x',
-      );
-    });
-  });
-
   group('diagnostics', () {
     test('the core line says embedded, attached or scripted', () async {
       Future<String> coreLine(HostController host) async {
@@ -182,6 +122,19 @@ void main() {
       expect(md, isNot(contains('/home/user')));
     });
 
+    test('JSON that does not close hides nothing of the next message', () {
+      final md = buildChatMarkdown(
+        chatId: 'c_1',
+        title: 'T',
+        lines: const [
+          ChatLine('user', null, 'm1', '{"keys": ["abc123",'),
+          ChatLine('assistant', null, 'm2', 'it needs a bracket'),
+        ],
+      );
+      expect(md, isNot(contains('abc123')));
+      expect(md, contains('m2  it needs a bracket'));
+    });
+
     test('every line carries the id of its transcript item', () {
       const ulid = '01JD4Z8K3Q7X5N2M9R6T0V1WAB';
       final items = <TranscriptItem>[
@@ -265,12 +218,12 @@ void main() {
       final time = DateTime(2026, 10, 29, 22, 14, 5);
       final plain = buildReportMarkdown(
         time: time,
-        text: 'It crashed at /home/user/p',
+        text: 'It crashed at /home/user/p with ?token=abc123',
         diagnostics: 'Desktop 0.1.0',
         home: '/home/user',
       );
       expect(plain, startsWith('# Feedback 2026-10-29 22:14'));
-      expect(plain, contains('It crashed at ~/p'));
+      expect(plain, contains('It crashed at ~/p with ?token=$redacted'));
       expect(plain, isNot(contains('chat.md')));
       expect(plain, isNot(contains('screenshot.png')));
       final full = buildReportMarkdown(

@@ -49,7 +49,7 @@ app-support folder). Two saves in the same second get a `-2` suffix.
 
 `report.md` has the person's text, a list of attached files, and the diagnostics block.
 `chat.md` has the last 20 messages oldest first: role, time, id and text (`role  time  id  text`; a continuation line of a multi-line text is indented under the id column); a tool call or a
-file edit is one line. The id is the transcript item's id: for a user or assistant message the host's message id (the one `session.rewind` takes as `message_id`), for a tool line the tool call id, for a file edit its own id; a reply still streaming has the synthetic `bubblepaw:reply:<run id>`. A line under the `Last N messages` line says so. Ids pass through the redactor unchanged (it only takes 64 or more hex characters). Under the `Chat` line a `Full chat` line gives the file that holds
+file edit is one line. The id is the transcript item's id: for a user or assistant message the host's message id (the one `session.rewind` takes as `message_id`), for a tool line the tool call id, for a file edit its own id; a reply still streaming has the synthetic `bubblepaw:reply:<run id>`. A line under the `Last N messages` line says so. Ids stay readable, except one so long that the redactor takes it for a key. Under the `Chat` line a `Full chat` line gives the file that holds
 the whole chat on the reporter's computer, `<Core data folder>/chats/<chat id>.db` (Core's
 layout). A chat whose snapshot says it is archived gets `<chat id>.db.zst`. The line is left
 out when the chat is on a remote host (the host API returns no path), and when the chat has a
@@ -81,16 +81,12 @@ needs an agent-kit API that does not exist yet; when it does, it replaces this b
 
 ## Redaction
 
-`redact` (`lib/src/feedback/redact.dart`), adapted from Scratch's
-`app/lib/feedback/report.dart`. It replaces with `[redacted]`:
-
-- `Bearer <value>`
-- URL parameters whose name contains token, key, secret or password
-- hex runs of 64 or more characters
-- pairing keys
-
-and writes the home folder as `~` (either slash direction, whole path segments only).
-The person's own text, the diagnostics and `chat.md` all pass through it.
+`redactText` of bb-ui's `bb_app`, called in `lib/src/feedback/report.dart`. The person's own
+text, the diagnostics and `chat.md` all pass through it, and the logs a first time on the way
+in. It replaces the values of URL parameters, `name=value` pairs and JSON fields with a
+sensitive name (token, key, secret, password and the like), `Bearer` and `Authorization`
+values and pairing keys with `[redacted]`, as well as hex runs of 64 or more characters.
+Other long opaque runs become `[redacted-blob]`. The home folder shows as `~`.
 
 ## The open chat
 

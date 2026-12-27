@@ -39,7 +39,7 @@ reviews:
     - path: "lib/src/feedback/**"
       instructions: >-
         Feedback is local-only; nothing is sent over the network.
-        User text, diagnostics and chat exports all pass through redact().
+        User text, diagnostics and chat exports all pass through bb_app's redactText().
         Chat is attached only after opt-in and is limited to the last 20 messages.
         Capture the window before opening the sheet.
         A removed screenshot is not written to disk.
