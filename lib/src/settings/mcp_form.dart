@@ -390,6 +390,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                       ..._commandFields(errors)
                     else
                       ..._urlFields(errors),
+                    const Gap(Space.lg),
                     Field(
                       label: 'Request timeout',
                       hint: 'Seconds.',
@@ -682,7 +683,6 @@ class _EntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.bb;
     final compact = sizeClassOf(context).isCompact;
     final byValue = entry.source == EntrySource.value;
     final name = Field(
@@ -706,21 +706,14 @@ class _EntryRow extends StatelessWidget {
       obscured: byValue,
       error: _orNull(error.value) ?? _orNull(refused ?? ''),
     );
-    final source = DecoratedBox(
-      decoration: BlockDecoration(
-        border: Border.all(color: theme.thread),
-        borderRadius: BorderRadius.circular(Radii.md),
-        color: theme.surface2,
-      ),
-      child: SelectButton<EntrySource>(
-        key: ValueKey('$id-source'),
-        value: entry.source,
-        options: EntrySource.values,
-        labelOf: (s) => s == EntrySource.value ? 'Value' : 'From env var',
-        title: 'Source of $label',
-        size: context.blockSize,
-        intent: (s) => SetEntrySourceIntent(entry, s),
-      ),
+    final source = SelectButton<EntrySource>(
+      key: ValueKey('$id-source'),
+      value: entry.source,
+      options: EntrySource.values,
+      labelOf: (s) => s == EntrySource.value ? 'Value' : 'From env var',
+      title: 'Source of $label',
+      size: context.blockSize,
+      intent: (s) => SetEntrySourceIntent(entry, s),
     );
     final remove = !removable
         ? const SizedBox.shrink()
@@ -733,7 +726,8 @@ class _EntryRow extends StatelessWidget {
             intent: RemoveEntryIntent(entry),
           );
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.md),
+      // Room for the next row; the token is the only one of its kind.
+      padding: EdgeInsets.only(bottom: named ? Space.md : 0),
       child: compact && named
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
