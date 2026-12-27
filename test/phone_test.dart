@@ -6,6 +6,7 @@ import 'package:bb_files/bb_files.dart';
 import 'package:bb_files/testing.dart';
 import 'package:bb_ui/chat_fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
+import 'package:bb_ui/motion.dart' show MotionArtView;
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/platform/phone_services.dart';
@@ -14,7 +15,9 @@ import 'package:bubblepaw_desktop/src/remote/host_links.dart';
 import 'package:bubblepaw_desktop/src/remote/link_scanner.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
     show RemoteBackend;
+import 'package:bubblepaw_desktop/src/screens/mascot.dart' show Mascot;
 import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,6 +191,53 @@ void main() {
       expect(controller.phase, HostPhase.running);
       await _tap(tester, 'phone-host-button');
       expect(find.text('This computer'), findsNothing);
+    });
+  });
+
+  group('Phone, the mascot', () {
+    MotionArtView cat(WidgetTester tester) =>
+        tester.widget<MotionArtView>(find.byType(MotionArtView));
+
+    testWidgets('follows the theme until Settings picks a cat', (tester) async {
+      final (controller, _, _) = await _open(tester);
+      Future<void> pick(AppPrefs prefs, String name) async {
+        await controller.updatePrefs(prefs);
+        await settle(tester);
+        expect(cat(tester).semanticLabel, name);
+      }
+
+      // The test app is always light, so dark is checked on the rule itself.
+      expect(cat(tester).semanticLabel, 'Bubbles');
+      expect(Mascot.of(MascotSetting.automatic, Brightness.dark), Mascot.baron);
+      await pick(const AppPrefs(mascot: MascotSetting.baron), 'Baron');
+      expect(
+        AppPrefs.fromJson(controller.prefs.toJson()).mascot,
+        MascotSetting.baron,
+      );
+
+      await _tap(tester, 'phone-settings');
+      await _tap(tester, 'settings-nav-general');
+      await _tap(tester, 'mascot-bubbles');
+      expect(controller.prefs.mascot, MascotSetting.bubbles);
+    });
+
+    testWidgets('is petted while held and calms down after', (tester) async {
+      await _open(tester);
+      // The names the app asks for exist in both cats' files: a wrong one
+      // throws here.
+      await tester.tap(find.byType(MotionArtView));
+      await tester.pump();
+      final hand = await tester.startGesture(
+        tester.getCenter(find.byType(MotionArtView)),
+      );
+      await tester.pump(kLongPressTimeout);
+      await tester.pump();
+      expect(cat(tester).state, 'petted');
+      await hand.up();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(cat(tester).state, 'petted');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(cat(tester).state, 'rest');
     });
   });
 

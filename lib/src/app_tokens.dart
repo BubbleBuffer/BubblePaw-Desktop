@@ -89,6 +89,11 @@ abstract final class RailSizes {
   static const double onlineDot = 7;
 }
 
+/// The mascot on the phone's home.
+abstract final class MascotSizes {
+  static const double home = 180;
+}
+
 /// The host and workspace menu.
 abstract final class MenuSizes {
   static const workspaceMenu = (min: 224.0, max: 320.0);

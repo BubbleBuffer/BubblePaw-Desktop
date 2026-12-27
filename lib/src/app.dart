@@ -352,6 +352,7 @@ class _AppShellState extends State<AppShell> {
           onAddHost: controller.requestAddHost,
           hasHosts: hosts != null && hosts.hosts.isNotEmpty,
           opening: controller.opening,
+          mascot: controller.prefs.mascot,
         ),
       );
     }

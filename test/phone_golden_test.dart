@@ -347,6 +347,14 @@ void main() {
     for (final theme in themes.entries) {
       final name = '${scene.key}_${theme.key}';
       testWidgets(name, (tester) async {
+        // The mascot of the empty home sits still for its picture.
+        if (scene.value.hosts.isEmpty || scene.value.failOpen) {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+        }
         final links = FakeHostLinks(hosts: scene.value.hosts);
         final controller = _controller(
           links,
