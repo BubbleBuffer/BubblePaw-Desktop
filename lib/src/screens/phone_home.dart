@@ -4,13 +4,14 @@
 
 import 'dart:async';
 
-import 'package:bb_mascots/bb_mascots.dart';
+import 'package:bb_mascots/bb_mascots.dart' show MascotPose;
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../preferences.dart';
+import 'cat.dart';
 import 'screen_intents.dart';
 import 'workspace_menu.dart';
 
@@ -48,17 +49,11 @@ class PhoneHome extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.bb;
     final menu = hostMenu;
-    // Null is the one that fits the theme.
-    final cat = switch (mascot) {
-      MascotSetting.automatic => null,
-      MascotSetting.bubbles => Mascot.bubbles,
-      MascotSetting.baron => Mascot.baron,
-    };
-    final title = opening
-        ? 'Opening the host'
+    final (title, pose) = opening
+        ? ('Opening the host', MascotPose.thinking)
         : hasHosts
-        ? 'No host is open'
-        : 'No host yet';
+        ? ('No host is open', MascotPose.confused)
+        : ('No host yet', MascotPose.waving);
     return ColoredBox(
       color: theme.canvas,
       child: SafeArea(
@@ -164,17 +159,12 @@ class PhoneHome extends StatelessWidget {
                       Flexible(
                         child: Align(
                           heightFactor: 1,
-                          child: MascotView(
+                          child: Cat(
                             key: const ValueKey('phone-home-mascot'),
-                            mascot: cat,
+                            setting: mascot,
+                            pose: pose,
                             size: MascotSizes.home,
-                            semanticLabel: switch (cat ??
-                                Mascot.fitting(
-                                  dark: theme.brightness == Brightness.dark,
-                                )) {
-                              Mascot.bubbles => 'Bubbles',
-                              Mascot.baron => 'Baron',
-                            },
+                            named: true,
                           ),
                         ),
                       ),

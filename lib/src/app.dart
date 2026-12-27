@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
+import 'package:bb_mascots/bb_mascots.dart' show MascotPose;
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/foundation.dart' show LicenseEntry;
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
+import 'app_tokens.dart';
 import 'config.dart' show sameWorkspace;
 import 'feedback/feedback_controller.dart';
 import 'feedback/feedback_sheet.dart';
@@ -26,6 +28,7 @@ import 'remote/remote_workbench.dart';
 import 'platform/releases.dart';
 import 'platform/safe_link.dart';
 import 'preferences.dart';
+import 'screens/cat.dart';
 import 'screens/diff_review.dart';
 import 'screens/host_open_notice.dart';
 import 'screens/needs_setup_notice.dart';
@@ -371,6 +374,7 @@ class _AppShellState extends State<AppShell> {
       remoteSearch: controller.remoteSearch,
       remoteName: controller.openHost?.label ?? 'Host',
       finishedTurnsOpen: controller.prefs.turnLayout == TurnLayoutSetting.open,
+      mascot: controller.prefs.mascot,
       openLink: widget.services.open,
       phone: true,
       barColor: _bars,
@@ -424,6 +428,11 @@ class _AppShellState extends State<AppShell> {
       HostPhase.failed => Notice(
         title: controller.failure!.title,
         message: controller.failure!.message,
+        picture: Cat(
+          setting: controller.prefs.mascot,
+          pose: MascotPose.confused,
+          size: MascotSizes.notice,
+        ),
         actions: [
           Button.primary(
             key: const ValueKey('notice-restart'),
@@ -466,6 +475,7 @@ class _AppShellState extends State<AppShell> {
         remoteName: controller.openHost?.label ?? 'Host',
         finishedTurnsOpen:
             controller.prefs.turnLayout == TurnLayoutSetting.open,
+        mascot: controller.prefs.mascot,
         openLink: widget.services.open,
       ),
     };
@@ -498,6 +508,7 @@ class Workbench extends StatefulWidget {
     this.initialChatId,
     this.phone = false,
     this.finishedTurnsOpen = false,
+    this.mascot = MascotSetting.automatic,
     this.barColor,
   });
 
@@ -519,6 +530,9 @@ class Workbench extends StatefulWidget {
   /// Whether the steps of a finished turn start open (Settings, General, Turn
   /// layout).
   final bool finishedTurnsOpen;
+
+  /// The cat of the chats and of an empty chat list.
+  final MascotSetting mascot;
 
   /// A phone: the chat list is home, a chat opens over it, and the host menu
   /// is a sheet from the bottom.
@@ -694,6 +708,29 @@ class _WorkbenchState extends State<Workbench> {
     }
   }
 
+  TranscriptActions get _transcriptActions => TranscriptActions(
+    now: widget.now,
+    onReviewDiff: (edit) => _showDiff(edit.diff),
+    onLinkTap: _openLink,
+    finishedActivityOpen: widget.finishedTurnsOpen,
+    awaiting: (_) => Align(
+      alignment: Alignment.centerLeft,
+      child: Cat(
+        setting: widget.mascot,
+        pose: MascotPose.thinking,
+        size: MascotSizes.chat,
+      ),
+    ),
+  );
+
+  /// Waves while there is no chat yet, and is confused by a list that could not
+  /// be read.
+  Widget _emptyCat(BuildContext context, bool failed) => Cat(
+    setting: widget.mascot,
+    pose: failed ? MascotPose.confused : MascotPose.waving,
+    size: MascotSizes.notice,
+  );
+
   @override
   Widget build(BuildContext context) => Stack(
     children: [
@@ -712,12 +749,8 @@ class _WorkbenchState extends State<Workbench> {
                 onSettings: widget.onSettings,
                 onSwitchHost: _openWorkspaceMenu,
                 workspaceController: _workspace,
-                transcriptActions: TranscriptActions(
-                  now: widget.now,
-                  onReviewDiff: (edit) => _showDiff(edit.diff),
-                  onLinkTap: _openLink,
-                  finishedActivityOpen: widget.finishedTurnsOpen,
-                ),
+                transcriptActions: _transcriptActions,
+                emptyPicture: _emptyCat,
                 onReviewApproval: (approval) {
                   final diff = approval.diff;
                   if (diff != null) _showDiff(diff);
@@ -767,12 +800,8 @@ class _WorkbenchState extends State<Workbench> {
                   final diff = approval.diff;
                   if (diff != null) _showDiff(diff);
                 },
-                transcriptActions: TranscriptActions(
-                  now: widget.now,
-                  onReviewDiff: (edit) => _showDiff(edit.diff),
-                  onLinkTap: _openLink,
-                  finishedActivityOpen: widget.finishedTurnsOpen,
-                ),
+                transcriptActions: _transcriptActions,
+                emptyPicture: _emptyCat,
               ),
       ),
       if (_review != null)

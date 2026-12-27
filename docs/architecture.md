@@ -21,13 +21,13 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.42.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.44.0`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `surface.dart` pages
 drawn from data. The BubblePaw backend is the app's own, in `lib/src/bubblepaw/`. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
 `flutter_rust_bridge` is pinned to `2.13.0`, the version of the generated bindings, and
 `bubblepaw_desktop_native` is a path dependency on `native/`, built by `rust_builder/`
-(Cargokit). The mascots on the phone's home are `bb_mascots`; it takes `bb_ui` by
+(Cargokit). The mascots are `bb_mascots`; it takes `bb_ui` by
 path, so `dependency_overrides` in `pubspec.yaml` repeats the `bb_ui` pin.
 `bb_ui_testing` and the `bb_lints` plugin in `analysis_options.yaml`
 use the same tag as `bb_ui`. The kit's fonts are bundled in
@@ -145,6 +145,19 @@ Other start errors can carry local paths or provider text, so they get the fixed
 message. A `startFailed` error shows the text the native host gave, which names the
 cause (a locked store, a bad config).
 
+## The mascot
+
+`Cat` (`lib/src/screens/cat.dart`) is `MascotView` of bb-ui's `bb_mascots`: Bubbles in
+light mode, Baron in dark mode, or the one picked in Settings > General. A tap gets a
+reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
+
+- It **thinks** at the end of a chat from a message until the first words of the answer
+  (`TranscriptActions.awaiting`), but not while the turn waits for an approval, a reply or
+  quota, and on the phone's home while a host opens.
+- It is **confused** in the notice of a failed host, where the chat list could not be read,
+  and on the phone's home when no saved host is open.
+- It **waves** where there are no chats yet, and on the phone before the first host is added.
+
 ## Screens the app adds
 
 - **Settings** (`lib/src/settings/`): `SettingsShell` shows a 240 px section list beside
@@ -154,7 +167,7 @@ cause (a locked store, a bad config).
     with Open at login), Keep running in the tray when the window is closed. These are
     app preferences in `preferences.json` (`AppPrefs`), beside `config.json`, and apply
     at once. Each row's line follows its switch: Open at login adds that remote access only works while BubblePaw runs, Start in the tray says it starts hidden at login (or Needs Open at login), and Keep running says closing hides to the tray or, when off, quits. No tray on the system: the Keep switch is off and closing quits. Turn
-    layout reaches the transcript as `TranscriptActions.finishedActivityOpen`: a running turn is always open, and a turn the person opened or closed keeps that. The phone shows the theme, the turn layout and the mascot.
+    layout reaches the transcript as `TranscriptActions.finishedActivityOpen`: a running turn is always open, and a turn the person opened or closed keeps that. Mascot (Automatic, Bubbles or Baron) picks the cat. The phone shows the theme, the turn layout and the mascot.
   - **Storage** (on the General page): the data directory, where the chats are stored. "Save and restart" writes `config.json` and opens the host again on the new directory (`HostController.setDataDirectory`); chats already stored in the old directory stay there.
   - **Models**: the host's providers (kind, base URL, whether the host has a key and where it
     comes from, never the key) and their models with the Default mark or Make default (on hover or focus at

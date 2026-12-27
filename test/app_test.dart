@@ -1,3 +1,4 @@
+import 'package:bb_mascots/bb_mascots.dart';
 import 'package:bubblepaw_desktop/src/bubblepaw.dart';
 import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui/chat_fake.dart';
@@ -33,7 +34,44 @@ List<String> sent(ScriptedBackend backend) => [
   for (final c in backend.commands) c.name,
 ];
 
+MascotPose? catPose(WidgetTester tester) =>
+    tester.widgetList<MascotView>(find.byType(MascotView)).firstOrNull?.pose;
+
 void main() {
+  testWidgets('the cat waves without chats and thinks before an answer', (
+    tester,
+  ) async {
+    final backend = ScriptedBackend(scripts: const []);
+    await pumpApp(
+      tester,
+      HostController(
+        store: MemoryConfigStore(sampleConfig),
+        starter: (_) async => StartedBackend(backend, () async {}),
+      ),
+    );
+    expect(catPose(tester), MascotPose.waving);
+
+    await tester.tap(find.byKey(const ValueKey('rail-new-chat')));
+    await settle(tester);
+    expect(catPose(tester), isNull);
+
+    final chat = (await tester.runAsync(backend.listChats))!.chats.single.id;
+    backend
+      ..emit(chat, {'kind': 'message.user', 'itemId': 'u1', 'text': 'Hello'})
+      ..emit(chat, {'kind': 'run.started', 'runId': 'r1'});
+    await settle(tester);
+    expect(catPose(tester), MascotPose.thinking);
+
+    backend.emit(chat, {
+      'kind': 'message.delta',
+      'itemId': 'a1',
+      'offset': 0,
+      'text': 'Hi',
+    });
+    await settle(tester);
+    expect(catPose(tester), isNull);
+  });
+
   group('on the scripted backend', () {
     testWidgets('opens the newest chat and another one from the rail', (
       tester,
@@ -304,6 +342,7 @@ void main() {
         );
         expect(find.byKey(const ValueKey('notice-restart')), findsOneWidget);
         expect(find.byKey(const ValueKey('notice-settings')), findsOneWidget);
+        expect(catPose(tester), MascotPose.confused);
       },
     );
 

@@ -75,9 +75,10 @@ abstract final class RailSizes {
   static const double onlineDot = 7;
 }
 
-/// The mascot on the phone's home.
+/// The mascot: on the phone's home, above a notice or an empty chat list, and
+/// in a chat.
 abstract final class MascotSizes {
-  static const double home = 180;
+  static const double home = 180, notice = 140, chat = 72;
 }
 
 /// The host and workspace menu.
