@@ -1259,7 +1259,7 @@ void main() {
             services: PlatformServices(
               open: (_) async {},
               saveKeyFile: (name, _) async => '/home/maya/Downloads/$name',
-              pickCloudflared: () async => '/opt/cloudflared/cloudflared',
+              files: picking('/opt/cloudflared/cloudflared'),
             ),
           );
           await scene.value.after?.call(tester);

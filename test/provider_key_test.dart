@@ -74,9 +74,8 @@ Future<void> _enterKey(WidgetTester tester, String value) async {
 }
 
 /// The field's controller, to look at after the dialog is gone.
-TextEditingController _fieldController(WidgetTester tester) => tester
-    .widget<EditableText>(find.byKey(const ValueKey('key-field')))
-    .controller;
+TextEditingController _fieldController(WidgetTester tester) =>
+    editable(tester, 'key-field').controller;
 
 /// Whether the Add key or Edit key button of that key responds to a tap.
 bool _enabled(WidgetTester tester, String key) => takeControlInventory(
@@ -216,9 +215,7 @@ void main() {
     testWidgets('the field hides what is typed', (tester) async {
       await _models(tester, keyedHostSettings());
       await _tap(tester, 'key-button-openrouter');
-      final field = tester.widget<EditableText>(
-        find.byKey(const ValueKey('key-field')),
-      );
+      final field = editable(tester, 'key-field');
       expect(field.obscureText, isTrue);
     });
 

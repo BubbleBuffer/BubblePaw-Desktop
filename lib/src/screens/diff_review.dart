@@ -51,8 +51,8 @@ class DiffReview extends StatelessWidget {
                   ),
                 ),
                 const Gap(Space.sm),
-                TextBtn(
-                  'Close',
+                Button.quiet(
+                  label: 'Close',
                   key: const ValueKey('diff-close'),
                   intent: const CloseDiffReviewIntent(),
                 ),

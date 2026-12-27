@@ -441,7 +441,14 @@ class ChatSearchBox extends StatelessWidget {
                         ),
                       ),
                       if (filled)
-                        _ClearButton(onTap: search.clear)
+                        Button.icon(
+                          Ico.close,
+                          key: const ValueKey('chat-search-clear'),
+                          semanticLabel: 'Clear search',
+                          glyph: IconSize.xs,
+                          color: theme.railMuted,
+                          intent: Run(search.clear),
+                        )
                       else if (showKeyHint)
                         Text(
                           'Ctrl K',
@@ -459,37 +466,6 @@ class ChatSearchBox extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _ClearButton extends StatelessWidget {
-  const _ClearButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Semantics(
-      button: true,
-      label: 'Clear search',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Hover(
-        key: const ValueKey('chat-search-clear'),
-        onTap: onTap,
-        borderRadius: Radii.ctl,
-        hoverBackground: theme.railSelected,
-        pressedBackground: theme.railSelected,
-        lift: 0,
-        child: SizedBox.square(
-          dimension: ControlSize.sm.height,
-          child: Center(
-            child: Icon20(Ico.close, size: IconSize.xs, color: theme.railMuted),
-          ),
-        ),
       ),
     );
   }

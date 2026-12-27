@@ -9,11 +9,6 @@ import 'package:flutter/widgets.dart';
 import '../app_tokens.dart';
 import 'settings_intents.dart';
 
-/// The height of a button: 36 by pointer, 48 by touch (the kit's buttons
-/// take their size from the caller).
-ControlSize actionSize(BuildContext context) =>
-    context.touch ? ControlSize.xxl : ControlSize.lg;
-
 /// One settings page: a title (a top bar with a back button at compact
 /// width) over [children], scrolling, no wider than 640.
 class SettingsPage extends StatelessWidget {
@@ -99,10 +94,9 @@ class _CompactBar extends StatelessWidget {
           children: [
             const Gap(Space.sm),
             if (hasBack)
-              IconBtn(
+              Button.icon(
                 Ico.chevronLeft,
                 key: backKey,
-                size: ControlSize.xl,
                 semanticLabel: 'Back',
                 intent: const SettingsBackIntent(),
               )

@@ -4,8 +4,11 @@
 
 import 'dart:async';
 
+import 'package:bb_files/bb_files.dart';
 import 'package:bb_ui/chat.dart' hide NoticeTone;
 import 'package:bb_ui/bb_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
@@ -19,7 +22,7 @@ import 'hosts_section.dart';
 import 'remote_dialogs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
-import 'text_box.dart';
+import 'labeled_field.dart';
 
 class RemotePage extends StatefulWidget {
   const RemotePage({
@@ -244,11 +247,10 @@ class _RemotePageState extends State<RemotePage> {
           NoticeBox(
             key: const ValueKey('remote-load-error'),
             tone: NoticeTone.danger,
-            trailing: SecondaryButton(
+            trailing: Button.secondary(
               key: const ValueKey('remote-retry'),
               label: 'Try again',
               intent: const RetryRemoteLoadIntent(),
-              size: actionSize(context),
               icon: Ico.refresh,
             ),
             child: const Text('Could not load the remote access settings.'),
@@ -333,40 +335,35 @@ class _RemotePageState extends State<RemotePage> {
     final key = r.key;
     return _Section(
       title: 'This device',
-      action: SecondaryButton(
+      action: Button.secondary(
         key: const ValueKey('remote-manage-key'),
         // The dots say a dialog follows; on a phone they read as cut-off text.
         label: widget.phone ? 'Manage key' : 'Manage key…',
         intent: const ManageDeviceKeyIntent(),
-        size: actionSize(context),
         icon: Ico.keyRound,
       ),
       child: GroupCard(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
-            child: LabeledField(
+            padding: const EdgeInsets.all(Space.md),
+            child: Field(
               label: 'Name',
               hint: widget.phone ? null : 'Shown to devices you pair.',
-              bottom: Space.md,
-              child: TextBox(
-                controller: _name,
-                fieldKey: const ValueKey('remote-name'),
-                label: 'Device name',
-                onSubmitted: (v) => unawaited(r.rename(v)),
-                onBlur: (v) => unawaited(r.rename(v)),
-              ),
+              controller: _name,
+              fieldKey: const ValueKey('remote-name'),
+              semanticLabel: 'Device name',
+              onSubmitted: (v) => unawaited(r.rename(v)),
+              onBlur: (v) => unawaited(r.rename(v)),
             ),
           ),
           SettingsKeyValueRow(
             'Device ID',
             key?.id ?? '',
             valueKey: const ValueKey('remote-device-id'),
-            trailing: TextBtn(
-              'Copy',
+            trailing: Button.quiet(
+              label: 'Copy',
               key: const ValueKey('remote-copy-id'),
               intent: CopyRemoteDeviceIdIntent(key?.id ?? ''),
-              size: actionSize(context),
               icon: Ico.copy,
             ),
           ),
@@ -379,11 +376,10 @@ class _RemotePageState extends State<RemotePage> {
                   ? key?.fingerprint ?? ''
                   : shortFingerprint(key?.fingerprint ?? ''),
               valueKey: const ValueKey('remote-fingerprint'),
-              trailing: TextBtn(
-                _fingerprintOpen ? 'Hide' : 'Show',
+              trailing: Button.quiet(
+                label: _fingerprintOpen ? 'Hide' : 'Show',
                 key: const ValueKey('remote-fingerprint-toggle'),
                 intent: const ToggleFingerprintIntent(),
-                size: actionSize(context),
               ),
             )
           else
@@ -479,17 +475,13 @@ class _RemotePageState extends State<RemotePage> {
           ),
           if (mode == ShareMode.relay)
             _SubPanel(
-              child: LabeledField(
+              child: Field(
                 label: 'Relay address',
-                bottom: 0,
-                child: TextBox(
-                  controller: _relay,
-                  fieldKey: const ValueKey('remote-relay'),
-                  label: 'Relay address',
-                  mono: true,
-                  onSubmitted: (v) => unawaited(r.setRelay(v)),
-                  onBlur: (v) => unawaited(r.setRelay(v)),
-                ),
+                controller: _relay,
+                fieldKey: const ValueKey('remote-relay'),
+                mono: true,
+                onSubmitted: (v) => unawaited(r.setRelay(v)),
+                onBlur: (v) => unawaited(r.setRelay(v)),
               ),
             ),
           Padding(
@@ -561,11 +553,10 @@ class _RemotePageState extends State<RemotePage> {
                 ),
               ),
             ),
-            TextBtn(
-              'Cancel',
+            Button.quiet(
+              label: 'Cancel',
               key: const ValueKey('cf-cancel'),
               intent: const CancelCloudflareSignInIntent(),
-              size: actionSize(context),
             ),
           ],
         ),
@@ -589,11 +580,10 @@ class _RemotePageState extends State<RemotePage> {
                   ),
                 ),
                 if (r.canSignOut)
-                  SecondaryButton(
+                  Button.secondary(
                     key: const ValueKey('cf-sign-out'),
                     label: 'Sign out',
                     intent: const SignOutCloudflareIntent(),
-                    size: actionSize(context),
                     icon: Ico.logOut,
                   ),
               ],
@@ -614,25 +604,25 @@ class _RemotePageState extends State<RemotePage> {
                   },
                 ),
               ),
-            LabeledField(
+            Field(
               label: 'Hostname',
-              bottom: 0,
               hint: _hostname.text.trim().isEmpty || _zone == null
                   ? null
                   : 'Creates a DNS record for '
                         '${_hostname.text.trim()}.$_zone that points at the '
                         'tunnel.',
-              error: r.hostnameError ?? '',
-              child: TextBox(
-                controller: _hostname,
-                fieldKey: const ValueKey('remote-hostname'),
-                label: 'Hostname',
-                mono: true,
-                suffix: _zone == null ? null : '.$_zone',
-                invalid: r.hostnameError != null,
-                onSubmitted: (v) => unawaited(r.setHostname(v, _zone ?? '')),
-                onBlur: (v) => unawaited(r.setHostname(v, _zone ?? '')),
-              ),
+              error: r.hostnameError,
+              controller: _hostname,
+              fieldKey: const ValueKey('remote-hostname'),
+              mono: true,
+              trailing: _zone == null
+                  ? null
+                  : Text(
+                      '.$_zone',
+                      style: ts(theme.typeScale.code, theme.muted, mono: true),
+                    ),
+              onSubmitted: (v) => unawaited(r.setHostname(v, _zone ?? '')),
+              onBlur: (v) => unawaited(r.setHostname(v, _zone ?? '')),
             ),
           ],
         ),
@@ -643,31 +633,27 @@ class _RemotePageState extends State<RemotePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            LabeledField(
+            Field(
               label: 'API token',
               hint: 'Needs Cloudflare Tunnel edit and DNS edit for the zone.',
-              child: TextBox(
-                controller: _token,
-                fieldKey: const ValueKey('cf-token'),
-                label: 'API token',
-                placeholder: 'Cloudflare API token',
-                obscure: true,
-              ),
+              controller: _token,
+              fieldKey: const ValueKey('cf-token'),
+              placeholder: 'Cloudflare API token',
+              obscured: true,
             ),
+            const Gap(Space.lg),
             Row(
               children: [
-                PrimaryButton(
+                Button.primary(
                   key: const ValueKey('cf-token-save'),
                   label: 'Save token',
                   intent: const SaveCloudflareTokenIntent(),
-                  size: actionSize(context),
                 ),
                 const Gap(Space.sm),
-                SecondaryButton(
+                Button.secondary(
                   key: const ValueKey('cf-token-cancel'),
                   label: 'Cancel',
                   intent: const CancelCloudflareTokenIntent(),
-                  size: actionSize(context),
                 ),
               ],
             ),
@@ -694,18 +680,16 @@ class _RemotePageState extends State<RemotePage> {
             spacing: Space.sm,
             runSpacing: Space.sm,
             children: [
-              PrimaryButton(
+              Button.primary(
                 key: const ValueKey('cf-sign-in'),
                 label: 'Sign in with Cloudflare',
                 intent: const SignInCloudflareIntent(),
-                size: actionSize(context),
                 icon: Ico.cloud,
               ),
-              SecondaryButton(
+              Button.secondary(
                 key: const ValueKey('cf-use-token'),
                 label: 'Use an API token',
                 intent: const UseCloudflareTokenIntent(),
-                size: actionSize(context),
                 icon: Ico.keyRound,
               ),
             ],
@@ -812,11 +796,10 @@ class _RemotePageState extends State<RemotePage> {
               ),
               if (canRetry) ...[
                 const Gap(Space.sm),
-                SecondaryButton(
+                Button.secondary(
                   key: const ValueKey('remote-start-again'),
                   label: 'Start again',
                   intent: const StartSharingAgainIntent(),
-                  size: actionSize(context),
                   icon: Ico.refresh,
                 ),
               ],
@@ -828,11 +811,10 @@ class _RemotePageState extends State<RemotePage> {
             'Public address',
             address,
             valueKey: const ValueKey('remote-address'),
-            trailing: TextBtn(
-              'Copy',
+            trailing: Button.quiet(
+              label: 'Copy',
               key: const ValueKey('remote-copy-address'),
               intent: CopyPublicAddressIntent(address),
-              size: actionSize(context),
               icon: Ico.copy,
             ),
           )
@@ -885,11 +867,10 @@ class _RemotePageState extends State<RemotePage> {
               weight: Weight.regular,
             ),
           ),
-          download: PrimaryButton(
+          download: Button.primary(
             key: const ValueKey('cloudflared-download'),
             label: 'Download cloudflared',
             intent: const InstallCloudflaredIntent(),
-            size: actionSize(context),
             icon: Ico.download,
           ),
         ),
@@ -909,7 +890,7 @@ class _RemotePageState extends State<RemotePage> {
         valueKey: const ValueKey('cloudflared-state'),
         mono: false,
         trailing: managed
-            ? SecondaryButton(
+            ? Button.secondary(
                 key: const ValueKey('cloudflared-update'),
                 label: r.updating
                     ? 'Updating…'
@@ -917,7 +898,6 @@ class _RemotePageState extends State<RemotePage> {
                     ? 'Update'
                     : 'Up to date',
                 intent: const UpdateCloudflaredIntent(),
-                size: actionSize(context),
               )
             : null,
       ),
@@ -946,19 +926,17 @@ class _RemotePageState extends State<RemotePage> {
       // Choosing is offered where there is no cloudflared yet, and to change
       // a choice already made.
       if (canChoose && (chosen || download != null))
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('cloudflared-choose'),
           label: chosen ? 'Choose another file…' : 'Choose file…',
           intent: const ChooseCloudflaredIntent(),
-          size: actionSize(context),
           icon: Ico.folderOpen,
         ),
       if (canChoose && chosen)
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('cloudflared-use-managed'),
           label: 'Use managed copy',
           intent: const UseManagedCloudflaredIntent(),
-          size: actionSize(context),
         ),
     ];
     return Padding(
@@ -1009,7 +987,15 @@ class _RemotePageState extends State<RemotePage> {
   }
 
   Future<void> _choose(RemoteController r) async {
-    final path = await widget.services.pickCloudflared();
+    // Other systems name it without an extension, so only Windows filters.
+    final picked = await widget.services.files?.pick(
+      kinds: [
+        if (defaultTargetPlatform == TargetPlatform.windows)
+          const FileKind('cloudflared', ['exe']),
+      ],
+      confirm: 'Choose',
+    );
+    final path = picked?.path;
     if (path == null) return;
     await r.chooseCloudflared(path);
   }
@@ -1022,18 +1008,16 @@ class _RemotePageState extends State<RemotePage> {
     return _Section(
       title: 'Paired devices',
       action: r.share.status == ShareStatus.online
-          ? PrimaryButton(
+          ? Button.primary(
               key: const ValueKey('remote-pair'),
               label: 'Pair a device',
               intent: const PairDeviceIntent(),
-              size: actionSize(context),
               icon: Ico.plus,
             )
-          : SecondaryButton(
+          : Button.secondary(
               key: const ValueKey('remote-pair'),
               label: 'Pair a device',
               intent: const PairDeviceIntent(),
-              size: actionSize(context),
               icon: Ico.plus,
             ),
       child: devices.isEmpty
@@ -1094,11 +1078,10 @@ class _RemotePageState extends State<RemotePage> {
                         const Gap(Space.sm),
                         _Tag(profileName(d.profile)),
                         const Gap(Space.xxs),
-                        TextBtn(
-                          'Revoke',
+                        Button.quiet(
+                          label: 'Revoke',
                           key: ValueKey('revoke-${d.id}'),
                           intent: RevokeDeviceIntent(d.id),
-                          size: actionSize(context),
                         ),
                       ],
                     ),

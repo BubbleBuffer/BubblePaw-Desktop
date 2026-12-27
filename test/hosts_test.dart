@@ -65,7 +65,6 @@ Future<(HostController, FakeHostLinks, FakeRemoteAccess, _Started)> _open(
     services: PlatformServices(
       copy: (text) async {},
       saveKeyFile: (name, _) async => '/tmp/$name',
-      pickKeyFile: () async => '/tmp/key.bpkey',
     ),
   );
   return (controller, links, access, started);
@@ -169,6 +168,8 @@ void main() {
       await _typeLink(tester);
       await _tap(tester, 'add-host-connect');
       expect(find.textContaining('The code expired'), findsOneWidget);
+      // Where a new code comes from stays readable next to the error.
+      expect(find.textContaining('Copy pairing link'), findsOneWidget);
       expect(find.byKey(const ValueKey('add-host-number')), findsNothing);
     });
 

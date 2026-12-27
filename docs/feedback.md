@@ -70,8 +70,9 @@ After a save, `SavedNotice` shows "Saved to feedback/<id>" with Open folder and 
 - Desktop log, last 200 lines.
 - **Host (as seen by Desktop)**, last 200 lines.
 
-`LogBuffer` (`lib/src/feedback/log_buffer.dart`) holds the two logs. Ported from
-Scratch's `app/lib/feedback/log_buffer.dart`; there is no shake detector.
+`LogBuffer` (`lib/src/feedback/log_buffer.dart`) holds the two logs, each one a
+`LogBuffer` of bb-ui's `bb_app`: it redacts every line and error on the way in and cuts
+them at 8000 characters. The error hooks (`installErrorHooks`) come from `bb_app` too.
 
 The host channel is what Desktop observed, not the host's own log: start, attach,
 stop and exit events, exit codes, and the stderr tail the kit hands over with an exit
@@ -108,10 +109,9 @@ saved". At compact width the row actions are labelled buttons.
 
 ## Tests
 
-- `test/feedback_test.dart`: redaction patterns, the log limits, diagnostics, `report.md`
+- `test/feedback_test.dart`: redaction, diagnostics, `report.md`
   and `chat.md` text, the files a save writes (and does not write), list read-back and
   delete, chat tracking in `GuardedBackend`, the host log.
-- `test/shake_detector_test.dart`: the phone's shake rule (threshold, debounce).
 - `test/feedback_ui_test.dart`: Ctrl+Shift+F, a shake event, Save disabled when empty, a save, the
   screenshot toggle, the chat box (file written only when ticked), the Feedback page.
 - `test/golden_test.dart`: the sheet (empty, written with diagnostics open, chat

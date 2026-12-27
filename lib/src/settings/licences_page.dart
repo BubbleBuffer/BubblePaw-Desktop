@@ -171,8 +171,8 @@ class _LicencesPageState extends State<LicencesPage> {
         if (!sizeClassOf(context).isCompact) ...[
           Row(
             children: [
-              TextBtn(
-                'About',
+              Button.quiet(
+                label: 'About',
                 key: const ValueKey('licences-back'),
                 intent: const SettingsBackIntent(),
               ),
@@ -183,7 +183,7 @@ class _LicencesPageState extends State<LicencesPage> {
         SettingsRow(
           label: 'Search',
           stack: true,
-          trailing: SettingsField(
+          trailing: Field(
             controller: _search,
             placeholder: 'Package or licence',
             fieldKey: const ValueKey('licences-search'),

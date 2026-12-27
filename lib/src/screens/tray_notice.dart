@@ -42,8 +42,8 @@ class TrayNotice extends StatelessWidget {
                 ),
               ),
               const Gap(Space.md),
-              TextBtn(
-                'Dismiss',
+              Button.quiet(
+                label: 'Dismiss',
                 key: const ValueKey('tray-notice-dismiss'),
                 intent: const DismissTrayNoticeIntent(),
               ),

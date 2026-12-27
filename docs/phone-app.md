@@ -13,7 +13,7 @@ Entry point: `lib/main_phone.dart`. It builds the same `BubblePawApp` as Desktop
 
 ## Send feedback by shaking
 
-There is no feedback button or page. Shaking the phone opens the same sheet as Ctrl+Shift+F on Desktop (`_sendFeedback` in `app.dart`); the report is saved on the phone under its data folder and nothing is sent. `lib/src/feedback/shake_sensor.dart` turns `sensors_plus`' user-accelerometer stream (gravity removed) into shake events with `ShakeDetector`: one sample of 20 m/s^2 (about 2 g) or more, then 2 s during which samples are ignored. Only `main_phone.dart` imports the sensor file and passes the stream as `BubblePawApp.shakes`; Desktop passes none, so it never loads `sensors_plus` (no Windows or Linux support). Android needs no permission or manifest change at the default sampling rate. A shake while the sheet is open does nothing.
+There is no feedback button or page. Shaking the phone opens the same sheet as Ctrl+Shift+F on Desktop (`_sendFeedback` in `app.dart`); the report is saved on the phone under its data folder and nothing is sent. `lib/src/feedback/shake_sensor.dart` runs `sensors_plus`' accelerometer stream (a sample every 20 ms) through `ShakeDetector` of bb-ui's `bb_app`: three jolts of 2.7 g or more (gravity included) within a second, then 2 s during which samples are ignored. Only `main_phone.dart` imports the sensor file and passes the stream as `BubblePawApp.shakes`; Desktop passes none, so it never loads `sensors_plus` (no Windows or Linux support). Android needs no permission or manifest change at this sampling rate. A shake while the sheet is open does nothing.
 
 ## Navigation
 
@@ -27,9 +27,9 @@ General (theme and turn layout), Models, Tools, MCP servers and Skills (each aga
 
 ## Links, files and folders
 
-`main_phone.dart` passes `phoneServices` (`lib/src/platform/phone_services.dart`) as the app's `PlatformServices`. Links in messages and MCP sign-in open in the phone's browser. Both platforms open only what `safeLink` (`lib/src/platform/safe_link.dart`) allows: `http` and `https` with a host, and `mailto` with one plain address, without its subject, body or attachments. Any other link in a message does nothing. An exported device key goes, already protected by its passphrase, as contents to Android's save dialog; the app never gets a path and writes no file of its own. Android cannot open a folder, so the "Saved to feedback/…" notice has no "Open folder".
+`main_phone.dart` passes `phoneServices(systemFiles)` (`lib/src/platform/phone_services.dart`) as the app's `PlatformServices`. Links in messages and MCP sign-in open in the phone's browser. Both platforms open only what `safeLink` (`lib/src/platform/safe_link.dart`) allows: `http` and `https` with a host, and `mailto` with one plain address, without its subject, body or attachments. Any other link in a message does nothing. An exported device key goes, already protected by its passphrase, as contents to Android's save dialog; the app never gets a path and writes no file of its own. Android cannot open a folder, so the "Saved to feedback/…" notice has no "Open folder".
 
-The plugins are `url_launcher_android` and `android_file_picker` with their platform interfaces, not `url_launcher` and `file_picker`, which would add their Windows and Linux plugins to the desktop builds. Only `phone_services.dart` imports them.
+The file dialogs come from bb-ui's `bb_files`. Links use `url_launcher_android` with its platform interface, not `url_launcher`, which would add its Windows and Linux plugins to the desktop builds. Only `phone_services.dart` imports it.
 
 ## Adding a host
 
@@ -61,7 +61,7 @@ To run it again, push the branch. By hand: an emulator with the debug APK's Andr
 
 ## Tests
 
-`test/shake_detector_test.dart` covers the shake rule; `test/feedback_ui_test.dart` checks that a shake event opens the sheet. `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
+The shake rule is tested in bb-ui; `test/feedback_ui_test.dart` checks that a shake event opens the sheet. `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
 
 ## States not built
 

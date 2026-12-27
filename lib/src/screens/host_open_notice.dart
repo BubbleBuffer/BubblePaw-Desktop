@@ -46,8 +46,8 @@ class HostOpenNotice extends StatelessWidget {
                   ),
                 ),
                 const Gap(Space.md),
-                TextBtn(
-                  'Dismiss',
+                Button.quiet(
+                  label: 'Dismiss',
                   key: const ValueKey('host-open-dismiss'),
                   intent: const DismissHostOpenNoticeIntent(),
                 ),

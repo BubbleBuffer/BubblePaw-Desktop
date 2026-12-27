@@ -404,18 +404,12 @@ void main() {
       await _openMcp(tester, sampleMcpSettings());
       await _tap(tester, 'server-edit-filesystem');
       expect(find.text('Edit filesystem'), findsOneWidget);
-      final command = tester.widget<EditableText>(
-        find.byKey(const ValueKey('srv-command')),
-      );
+      final command = editable(tester, 'srv-command');
       expect(command.controller.text, 'npx');
-      final value = tester.widget<EditableText>(
-        find.byKey(const ValueKey('env-0-value')),
-      );
+      final value = editable(tester, 'env-0-value');
       expect(value.obscureText, isTrue);
       expect(value.controller.text, 'info');
-      final timeout = tester.widget<EditableText>(
-        find.byKey(const ValueKey('srv-timeout')),
-      );
+      final timeout = editable(tester, 'srv-timeout');
       expect(timeout.controller.text, '60');
     });
 
@@ -484,9 +478,7 @@ void main() {
       final settings = sampleMcpSettings();
       await _openMcp(tester, settings);
       await _tap(tester, 'server-edit-github');
-      final value = tester.widget<EditableText>(
-        find.byKey(const ValueKey('hdr-0-value')),
-      );
+      final value = editable(tester, 'hdr-0-value');
       expect(value.controller.text, isEmpty, reason: 'the host sends no value');
       await _type(tester, 'hdr-0-value', 'new');
       await _tap(tester, 'srv-save');

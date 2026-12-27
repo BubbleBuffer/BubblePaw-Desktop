@@ -5,11 +5,7 @@
 // `redact` function), with more patterns: 64+ character hex runs, pairing keys
 // and home paths.
 
-/// What replaces anything secret.
-const redacted = '[redacted]';
-
-/// How many values [redacted] marks in [text].
-int redactedCount(String text) => redacted.allMatches(text).length;
+import 'package:bb_app/bb_app.dart' show redacted;
 
 /// [text] without bearer values, token, key, secret and password URL
 /// parameters, hex runs of 64 or more characters (hashes and keys) and

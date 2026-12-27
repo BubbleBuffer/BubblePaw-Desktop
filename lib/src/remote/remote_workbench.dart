@@ -556,7 +556,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
           decoration: BlockDecoration(
             color: t.surface,
             borderRadius: radius,
-            boxShadow: t.colors.stack,
+            boxShadow: t.colors.shadowStack,
           ),
           child: BlockClip(borderRadius: radius, child: content),
         ),
@@ -600,9 +600,8 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
             ),
             if (_listError != null) ...[
               const Gap(Space.md),
-              const SecondaryButton(
+              const Button.secondary(
                 label: 'Retry',
-                size: ControlSize.lg,
                 expand: true,
                 intent: RetryChatListIntent(),
               ),

@@ -4,7 +4,7 @@
 import 'package:bubblepaw_desktop/src/bubblepaw/projection.dart';
 import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui/surface_model.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 Json _panelJs({
   String id = 'quota',

@@ -43,13 +43,13 @@ class NeedsSetupNotice extends StatelessWidget {
                 ),
               ),
               const Gap(Space.md),
-              TextBtn(
-                'Open Models',
+              Button.quiet(
+                label: 'Open Models',
                 key: const ValueKey('needs-setup-open'),
                 intent: const OpenModelsIntent(),
               ),
-              TextBtn(
-                'Dismiss',
+              Button.quiet(
+                label: 'Dismiss',
                 key: const ValueKey('needs-setup-dismiss'),
                 intent: const DismissNeedsSetupIntent(),
               ),

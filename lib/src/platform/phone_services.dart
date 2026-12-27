@@ -1,18 +1,21 @@
-// The phone's side of PlatformServices: links and the save dialog go through
-// Android plugins. Only main_phone.dart imports this file, and the packages
-// are the Android implementations alone, so the desktop builds carry neither.
+// The phone's side of PlatformServices: links go through an Android plugin.
+// Only main_phone.dart imports this file, and the package is the Android
+// implementation alone, so the desktop builds do not carry it.
 
-import 'dart:typed_data';
-
-import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
+import 'package:bb_files/bb_files.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'releases.dart';
 import 'safe_link.dart';
 
-const phoneServices = PlatformServices(
+/// An exported key goes to the system's save dialog of [files].
+PlatformServices phoneServices(Files files) => PlatformServices(
   open: openPhoneLink,
-  saveKeyFile: savePhoneKeyFile,
+  files: files,
+  saveKeyFile: (name, contents) async {
+    final saved = await files.save(name, contents);
+    return saved == null ? null : saved.path ?? name;
+  },
   keyFileInDownloads: false,
 );
 
@@ -26,16 +29,4 @@ Future<void> openPhoneLink(Uri url) async {
     const LaunchOptions(mode: PreferredLaunchMode.externalApplication),
   );
   if (!opened) throw StateError('No app can open the link.');
-}
-
-/// Hands [contents] to the system's save dialog, which writes them where the
-/// person chooses. Returns that place, or null when cancelled.
-Future<String?> savePhoneKeyFile(String name, Uint8List contents) async {
-  final saved = await FilePickerPlatform.instance.saveFile(
-    fileName: name,
-    bytes: contents,
-    // Not a type Android knows, so it leaves the .bpkey ending alone.
-    mimeType: 'application/octet-stream',
-  );
-  return saved?.toString();
 }

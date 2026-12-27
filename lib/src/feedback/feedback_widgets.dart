@@ -2,12 +2,12 @@
 // confirmation share: a disclosure row and a block of monospace text with its
 // redactions marked.
 
+import 'package:bb_app/bb_app.dart' show redactionMark;
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
-import 'redact.dart';
 
 /// A row that opens and closes a block: chevron, [title], and [summary] at
 /// the right.
@@ -102,11 +102,11 @@ class FbCodeBlock extends StatelessWidget {
     );
     final spans = <InlineSpan>[];
     var from = 0;
-    for (final m in redacted.allMatches(text)) {
+    for (final m in redactionMark.allMatches(text)) {
       if (m.start > from) {
         spans.add(TextSpan(text: text.substring(from, m.start)));
       }
-      spans.add(TextSpan(text: redacted, style: mark));
+      spans.add(TextSpan(text: m[0], style: mark));
       from = m.end;
     }
     if (from < text.length) spans.add(TextSpan(text: text.substring(from)));

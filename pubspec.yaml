@@ -9,19 +9,30 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The kit: widgets, theme and the agent chat. bb_ui_testing below and the
-  # bb_lints plugin in analysis_options.yaml use the same tag.
+  # The kit: widgets, theme and the agent chat, and the parts besides the UI
+  # (redaction, the log buffer, error hooks, the shake rule). bb_ui_testing
+  # below and the bb_lints plugin in analysis_options.yaml use the same tag.
+  bb_app:
+    git:
+      url: https://github.com/BubbleBuffer/bb-ui
+      ref: v0.38.1
+      path: packages/bb_app
+  # Picking and saving files; the start file hands in the system's dialogs.
+  bb_files:
+    git:
+      url: https://github.com/BubbleBuffer/bb-ui
+      ref: v0.38.1
+      path: packages/bb_files
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.36.0
+      ref: v0.38.1
       path: packages/bb_ui
   # SHA256 of downloaded app updates (dart:io has no hash).
   crypto: ^3.0.6
-  # The phone's shake gesture (user accelerometer); Android and iOS only, so
+  # The phone's shake gesture (accelerometer); Android and iOS only, so
   # only lib/src/feedback/shake_sensor.dart, imported by main_phone.dart, uses it.
   sensors_plus: ^7.1.1
-  file_selector: ^1.1.0
   # Core, embedded through bubblepaw-sdk (native/), and its Dart bridge.
   bubblepaw_desktop_native:
     path: rust_builder
@@ -36,13 +47,11 @@ dependencies:
   # The phone build: its data directory and the QR scan of a pairing link.
   path_provider: ^2.1.5
   mobile_scanner: ^7.0.1
-  # The phone's browser and save dialog (lib/src/platform/phone_services.dart).
-  # The Android halves of url_launcher and file_picker, not those packages
-  # themselves: they would add their Windows and Linux plugins to the desktop.
+  # The phone's browser (lib/src/platform/phone_services.dart). The Android
+  # half of url_launcher, not the package itself: it would add its Windows and
+  # Linux plugins to the desktop.
   url_launcher_android: ^6.3.35
   url_launcher_platform_interface: ^2.3.1
-  android_file_picker: ^2.4.1
-  file_picker_platform_interface: ^4.5.0
 
 dev_dependencies:
   flutter_test:
@@ -50,14 +59,19 @@ dev_dependencies:
   # The phone e2e on an emulator (tool/android_e2e.sh).
   integration_test:
     sdk: flutter
+  # Its platform_check runs in CI.
+  bb_lints:
+    git:
+      url: https://github.com/BubbleBuffer/bb-ui
+      ref: v0.38.1
+      path: packages/bb_lints
   bb_ui_testing:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.36.0
+      ref: v0.38.1
       path: packages/bb_ui_testing
   flutter_lints: ^6.0.0
   lints: ^6.0.0
-  test: ^1.26.0
 
 flutter:
   assets:

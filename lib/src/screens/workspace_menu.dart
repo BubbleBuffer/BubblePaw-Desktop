@@ -327,10 +327,9 @@ class HostSheet extends StatelessWidget {
                               ),
                             ),
                           ),
-                          IconBtn(
+                          Button.icon(
                             Ico.close,
                             key: const ValueKey('host-sheet-close'),
-                            size: ControlSize.xl,
                             semanticLabel: 'Close',
                             intent: const DismissIntent(),
                           ),

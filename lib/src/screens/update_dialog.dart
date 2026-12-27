@@ -192,23 +192,20 @@ class UpdateDialog extends StatelessWidget {
           ),
         ],
       ],
-      leading: TextBtn(
-        'Skip this version',
+      leading: Button.quiet(
+        label: 'Skip this version',
         key: const ValueKey('update-skip'),
-        size: actionSize(context),
         intent: const SkipUpdateIntent(),
       ),
       actions: [
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('update-later'),
           label: 'Later',
-          size: actionSize(context),
           intent: const LaterUpdateIntent(),
         ),
-        PrimaryButton(
+        Button.primary(
           key: const ValueKey('update-download'),
           label: updates.canInstall ? 'Download and install' : 'Download',
-          size: actionSize(context),
           icon: Ico.download,
           intent: const DownloadUpdateIntent(),
         ),
@@ -259,10 +256,9 @@ class UpdateDialog extends StatelessWidget {
         ),
       ],
       actions: [
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('update-cancel'),
           label: 'Cancel',
-          size: actionSize(context),
           intent: const CancelUpdateDownloadIntent(),
         ),
       ],
@@ -271,10 +267,9 @@ class UpdateDialog extends StatelessWidget {
 
   _Spec _ready(BuildContext context, UpdateReady phase) {
     final theme = context.bb;
-    final later = SecondaryButton(
+    final later = Button.secondary(
       key: const ValueKey('update-later'),
       label: 'Later',
-      size: actionSize(context),
       intent: const LaterUpdateIntent(),
     );
     if (!updates.canInstall) {
@@ -307,16 +302,14 @@ class UpdateDialog extends StatelessWidget {
           ),
         ],
         actions: [
-          SecondaryButton(
+          Button.secondary(
             key: const ValueKey('update-close'),
             label: 'Close',
-            size: actionSize(context),
             intent: const LaterUpdateIntent(),
           ),
-          PrimaryButton(
+          Button.primary(
             key: const ValueKey('update-copy-path'),
             label: 'Copy path',
-            size: actionSize(context),
             intent: CopyUpdatePathIntent(phase.file.path),
           ),
         ],
@@ -350,10 +343,9 @@ class UpdateDialog extends StatelessWidget {
       ],
       actions: [
         later,
-        PrimaryButton(
+        Button.primary(
           key: const ValueKey('update-install'),
           label: error == null ? 'Install and restart' : 'Try again',
-          size: actionSize(context),
           icon: Ico.refresh,
           intent: const InstallUpdateIntent(),
         ),
@@ -366,16 +358,14 @@ class UpdateDialog extends StatelessWidget {
     final error = phase.error;
     final version = phase.manifest.version;
     final actions = [
-      SecondaryButton(
+      Button.secondary(
         key: const ValueKey('update-later'),
         label: 'Later',
-        size: actionSize(context),
         intent: const LaterUpdateIntent(),
       ),
-      PrimaryButton(
+      Button.primary(
         key: const ValueKey('update-retry'),
         label: 'Retry',
-        size: actionSize(context),
         icon: Ico.refresh,
         intent: const DownloadUpdateIntent(),
       ),

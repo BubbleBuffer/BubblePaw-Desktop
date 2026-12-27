@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:bubblepaw_desktop/src/bubblepaw/errors.dart';
 import 'package:bubblepaw_desktop/src/bubblepaw/transport.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(

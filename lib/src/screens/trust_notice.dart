@@ -6,7 +6,6 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/workspace_trust.dart';
-import '../settings/settings_widgets.dart';
 import 'screen_intents.dart';
 
 class TrustNotice extends StatelessWidget {
@@ -90,15 +89,14 @@ class TrustNotice extends StatelessWidget {
                 const Gap(Space.md),
                 Opacity(
                   opacity: busy ? Alpha.muted : 1,
-                  child: PrimaryButton(
+                  child: Button.primary(
                     key: const ValueKey('trust-notice-trust'),
                     label: 'Trust',
-                    size: actionSize(context),
                     intent: const TrustWorkspaceIntent(),
                   ),
                 ),
-                TextBtn(
-                  'Not now',
+                Button.quiet(
+                  label: 'Not now',
                   key: const ValueKey('trust-notice-dismiss'),
                   intent: const DismissTrustPromptIntent(),
                 ),

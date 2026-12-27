@@ -15,7 +15,6 @@ import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
 import 'remote_dialog_intents.dart';
 import 'settings_widgets.dart';
-import 'text_box.dart';
 
 /// The frame every Remote access dialog shares: a title with an optional
 /// step line, the body and a footer row of actions.
@@ -80,10 +79,9 @@ class DialogFrame extends StatelessWidget {
                       ),
                     ),
                   ),
-                IconBtn(
+                Button.icon(
                   Ico.close,
                   key: const ValueKey('dialog-close'),
-                  size: ControlSize.md,
                   semanticLabel: 'Close',
                   intent: const DismissIntent(),
                 ),
@@ -374,16 +372,14 @@ class PairDialog extends StatelessWidget {
         ],
       ],
       footer: dialogFooter([
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('pair-cancel'),
           label: 'Cancel',
-          size: actionSize(context),
           intent: const DismissIntent(),
         ),
-        PrimaryButton(
+        Button.primary(
           key: const ValueKey('pair-continue'),
           label: 'Make a code',
-          size: actionSize(context),
           intent: const MakePairingCodeIntent(),
         ),
       ]),
@@ -494,10 +490,9 @@ class PairDialog extends StatelessWidget {
           const Gap(Space.md),
           Align(
             alignment: Alignment.centerLeft,
-            child: SecondaryButton(
+            child: Button.secondary(
               key: const ValueKey('pair-copy-link'),
               label: 'Copy pairing link',
-              size: actionSize(context),
               icon: Ico.copy,
               intent: const CopyPairingLinkIntent(),
             ),
@@ -524,17 +519,15 @@ class PairDialog extends StatelessWidget {
                 ],
               ),
         [
-          SecondaryButton(
+          Button.secondary(
             key: const ValueKey('pair-new-code'),
             label: 'New code',
-            size: actionSize(context),
             icon: Ico.refresh,
             intent: const NewPairingCodeIntent(),
           ),
-          SecondaryButton(
+          Button.secondary(
             key: const ValueKey('pair-cancel'),
             label: 'Cancel',
-            size: actionSize(context),
             intent: const DismissIntent(),
           ),
         ],
@@ -586,7 +579,12 @@ class PairDialog extends StatelessWidget {
           ),
         ),
         const Gap(Space.lg),
-        _DeviceNameField(flow: flow),
+        Field(
+          label: 'Device name',
+          initialValue: flow.deviceName,
+          fieldKey: const ValueKey('pair-name'),
+          onChanged: flow.setDeviceName,
+        ),
         if (flow.error != null) ...[
           const Gap(Space.sm),
           Text(
@@ -597,16 +595,14 @@ class PairDialog extends StatelessWidget {
         ],
       ],
       footer: dialogFooter([
-        SecondaryButton(
+        Button.secondary(
           key: const ValueKey('pair-mismatch'),
           label: "They don't match",
-          size: actionSize(context),
           intent: const PairingMismatchIntent(),
         ),
-        PrimaryButton(
+        Button.primary(
           key: const ValueKey('pair-match'),
           label: 'They match',
-          size: actionSize(context),
           intent: const PairingMatchIntent(),
         ),
       ]),
@@ -639,48 +635,14 @@ class PairDialog extends StatelessWidget {
         ),
       ],
       footer: dialogFooter([
-        PrimaryButton(
+        Button.primary(
           key: const ValueKey('pair-done'),
           label: 'Done',
-          size: actionSize(context),
           intent: const DismissIntent(),
         ),
       ]),
     );
   }
-}
-
-/// The "Device name" field of the number step: starts as the name the device
-/// announced and keeps what the person types in the flow.
-class _DeviceNameField extends StatefulWidget {
-  const _DeviceNameField({required this.flow});
-
-  final PairingFlow flow;
-
-  @override
-  State<_DeviceNameField> createState() => _DeviceNameFieldState();
-}
-
-class _DeviceNameFieldState extends State<_DeviceNameField> {
-  late final _controller = TextEditingController(text: widget.flow.deviceName);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => LabeledField(
-    label: 'Device name',
-    bottom: 0,
-    child: TextBox(
-      controller: _controller,
-      fieldKey: const ValueKey('pair-name'),
-      label: 'Device name',
-      onChanged: widget.flow.setDeviceName,
-    ),
-  );
 }
 
 /// A QR code for [data]: dark modules on a light plate, whatever the theme,

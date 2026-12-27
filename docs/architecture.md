@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.36.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.38.1`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `surface.dart` pages
 drawn from data. The BubblePaw backend is the app's own, in `lib/src/bubblepaw/`. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -56,6 +56,10 @@ bb-ui's `bb_lints` analyzer plugin enforces this: it is enabled in `analysis_opt
 `dart analyze` at the package root (CI runs `dart analyze --fatal-infos`); `flutter analyze` does not
 report plugin diagnostics. Text-bearing rows and buttons take a minimum height, not a fixed one, so
 they grow with the system text size (clamped to double in `BubblePawApp`).
+
+`dart:io`, `dart:ffi` and plugins are imported in `lib/src/platform/` and `lib/main*.dart` only. CI
+runs `dart run bb_lints:platform_check .`; `platform-exceptions.txt` lists the files that are not
+moved yet. The check fails on an import that is not listed and on a line that is no longer needed.
 
 `BubblePawApp(density:)` sets bb-ui's `Density`: pointer on the desktop (the default), touch on the
 phone (`main_phone.dart` passes `Density.forPlatform(defaultTargetPlatform)`). Density sets control
@@ -113,15 +117,15 @@ deliberate dispose, and a stale one is dropped by generation).
 The host is bound to one workspace, so switching means a new host. The
 rail header's workspace button (the kit's `onSwitchWorkspace`) opens
 `WorkspaceMenu`: the recent workspaces (`AppConfig.recentWorkspaces`, newest
-first, at most 8, the open one marked) and "Open folder…", which asks the
-`file_selector` plugin for a directory. Picking calls
+first, at most 8, the open one marked) and "Open folder…", which asks
+`Files.pickFolder` of bb-ui's `bb_files` for a directory. Picking calls
 `HostController.switchWorkspace(path)`: the config gets that workspace (the
 previous one stays in the list) and is saved, the running backend is disposed
 and a new one started. The data directory is not touched. Picking the open
 workspace does nothing; cancelling the picker does nothing. Saving a different
-workspace in Settings joins the list too. The tests pass their own folder
-picker (`BubblePawApp.pickFolder`); the plugin is built into the Windows and
-Linux runners. CI builds the Linux runner and the Windows runner (debug).
+workspace in Settings joins the list too. `main.dart` hands the system's
+dialogs in as `PlatformServices.files`; the tests pass `FakeFiles`. CI builds
+the Linux runner and the Windows runner (debug).
 
 ## Failure notices
 
