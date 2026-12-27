@@ -79,6 +79,7 @@ flutter:
     - assets/licences/
     - assets/icon/tray/
     - assets/icon/png/icon-128.png
+    - assets/mascots/
   fonts:
     - family: Bricolage Grotesque
       fonts:

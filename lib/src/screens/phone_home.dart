@@ -1,5 +1,5 @@
-// The phone's home when no host is open: the host menu and Settings, and a
-// title with the one button that gets a host open. With a host open the chat list is home instead (the
+// The phone's home when no host is open: the host menu and Settings, the
+// mascot, and a title with the one button that gets a host open. With a host open the chat list is home instead (the
 // workbench); this is only the empty state.
 
 import 'dart:async';
@@ -8,6 +8,9 @@ import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app_tokens.dart';
+import '../preferences.dart';
+import 'mascot.dart';
 import 'screen_intents.dart';
 import 'workspace_menu.dart';
 
@@ -19,6 +22,7 @@ class PhoneHome extends StatelessWidget {
     required this.onAddHost,
     this.hasHosts = false,
     this.opening = false,
+    this.mascot = MascotSetting.automatic,
   });
 
   final HostMenu? hostMenu;
@@ -32,6 +36,8 @@ class PhoneHome extends StatelessWidget {
 
   /// A host is being connected to.
   final bool opening;
+
+  final MascotSetting mascot;
 
   void _chooseHost(BuildContext context) {
     final menu = hostMenu;
@@ -148,6 +154,15 @@ class PhoneHome extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Gives way first when the screen is short.
+                      Flexible(
+                        child: MascotView(
+                          key: const ValueKey('phone-home-mascot'),
+                          setting: mascot,
+                          height: MascotSizes.home,
+                        ),
+                      ),
+                      const Gap(Space.lg),
                       Semantics(
                         liveRegion: true,
                         child: Text(

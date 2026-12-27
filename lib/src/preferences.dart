@@ -15,6 +15,14 @@ enum ThemeSetting {
 /// line, or open.
 enum TurnLayoutSetting { collapsed, open }
 
+/// Which cat keeps the empty screens company.
+enum MascotSetting {
+  /// Bubbles in light mode, Baron in dark mode.
+  automatic,
+  bubbles,
+  baron,
+}
+
 /// Which releases of the app the update check looks at.
 enum UpdateChannel { stable, nightly }
 
@@ -22,6 +30,7 @@ class AppPrefs {
   const AppPrefs({
     this.theme = ThemeSetting.system,
     this.turnLayout = TurnLayoutSetting.collapsed,
+    this.mascot = MascotSetting.automatic,
     this.openAtLogin = false,
     this.startInTray = false,
     this.keepInTray = true,
@@ -40,6 +49,8 @@ class AppPrefs {
   /// How a finished turn's steps start in a chat on this device. A running
   /// turn is always open, and a turn the person opened or closed keeps that.
   final TurnLayoutSetting turnLayout;
+
+  final MascotSetting mascot;
 
   /// BubblePaw starts when the person signs in to the computer.
   final bool openAtLogin;
@@ -84,6 +95,7 @@ class AppPrefs {
   AppPrefs copyWith({
     ThemeSetting? theme,
     TurnLayoutSetting? turnLayout,
+    MascotSetting? mascot,
     bool? openAtLogin,
     bool? startInTray,
     bool? keepInTray,
@@ -104,6 +116,7 @@ class AppPrefs {
     deviceName: deviceName ?? this.deviceName,
     theme: theme ?? this.theme,
     turnLayout: turnLayout ?? this.turnLayout,
+    mascot: mascot ?? this.mascot,
     openAtLogin: openAtLogin ?? this.openAtLogin,
     startInTray: startInTray ?? this.startInTray,
     keepInTray: keepInTray ?? this.keepInTray,
@@ -114,6 +127,7 @@ class AppPrefs {
   Map<String, Object?> toJson() => {
     'theme': theme.name,
     'turnLayout': turnLayout.name,
+    'mascot': mascot.name,
     'openAtLogin': openAtLogin,
     'startInTray': startInTray,
     'keepInTray': keepInTray,
@@ -146,6 +160,10 @@ class AppPrefs {
         (t) => t.name == json['turnLayout'],
         orElse: () => defaults.turnLayout,
       ),
+      mascot: MascotSetting.values.firstWhere(
+        (m) => m.name == json['mascot'],
+        orElse: () => defaults.mascot,
+      ),
       openAtLogin: flag('openAtLogin', defaults.openAtLogin),
       startInTray: flag('startInTray', defaults.startInTray),
       keepInTray: flag('keepInTray', defaults.keepInTray),
@@ -177,6 +195,7 @@ class AppPrefs {
       other is AppPrefs &&
       other.theme == theme &&
       other.turnLayout == turnLayout &&
+      other.mascot == mascot &&
       other.openAtLogin == openAtLogin &&
       other.startInTray == startInTray &&
       other.keepInTray == keepInTray &&
@@ -193,6 +212,7 @@ class AppPrefs {
   int get hashCode => Object.hash(
     theme,
     turnLayout,
+    mascot,
     openAtLogin,
     startInTray,
     keepInTray,
