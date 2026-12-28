@@ -281,12 +281,13 @@ own width, never the window's); the app adds no breakpoints. The window can be r
 anything from 360x480 up without losing state or cutting something off: a page that
 changes its place in the tree keeps a `GlobalKey` (`SettingsShell`, `RemoteWorkbench`), and
 a row whose parts no longer fit side by side puts its actions below. An open
-Context pane and the chat go before the chat list below 840 px, and the chat before the pane
-below 600 px; both come back with the room. The buttons of a dialog (`DialogButtons`) stand
-under each other when their labels do not fit, and stay in view while its text scrolls.
-`test/resize_test.dart` drags the window over the settings pages, a saved host's chat with
-its Context pane, and the dialogs. The theme follows the platform's light or
-dark setting, and the form factor is always desktop.
+Context pane and the chat go before the chat list below 840 px, and the chat before the
+pane below 600 px; both come back with the room. The buttons of a dialog (`DialogButtons`)
+stand under each other when their labels do not fit, and stay in view while its text
+scrolls. `test/resize_test.dart` drags the window over the settings pages and a saved
+host's chat with its Context pane, and checks the dialog buttons at 360x480 with large
+text. The theme follows the platform's light or dark setting, and the form factor is
+always desktop.
 
 ## Remote access
 
