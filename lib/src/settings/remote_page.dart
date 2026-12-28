@@ -1070,22 +1070,10 @@ class _RemotePageState extends State<RemotePage> {
                                   weight: Weight.regular,
                                 ),
                               ),
-                              if (d.egress)
-                                Text(
-                                  'Model traffic allowed',
-                                  key: ValueKey('device-egress-${d.id}'),
-                                  style: ts(
-                                    theme.typeScale.uiSmall,
-                                    theme.muted,
-                                    weight: Weight.regular,
-                                  ),
-                                ),
                             ],
                           ),
                         ),
                         const Gap(Space.sm),
-                        _Tag(profileName(d.profile)),
-                        const Gap(Space.xxs),
                         Button.quiet(
                           label: 'Revoke',
                           semanticLabel: 'Revoke ${d.label}',
@@ -1189,37 +1177,6 @@ class _SubPanel extends StatelessWidget {
           borderRadius: context.shape.panel,
         ),
         child: Padding(padding: const EdgeInsets.all(Space.md), child: child),
-      ),
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return DecoratedBox(
-      decoration: BlockDecoration(
-        color: theme.surface2,
-        borderRadius: Radii.uneven(Radii.sm),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.xs,
-          vertical: Space.hair,
-        ),
-        child: Text(
-          text,
-          style: ts(
-            theme.typeScale.uiSmall,
-            theme.muted,
-            weight: Weight.regular,
-          ),
-        ),
       ),
     );
   }

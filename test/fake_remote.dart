@@ -12,12 +12,7 @@ import 'package:bubblepaw_desktop/src/remote/remote_access.dart';
 import 'fakes.dart';
 
 class FakeOffer implements PairingOffer {
-  FakeOffer(this.profile, {this.egress = false});
-
-  final String profile;
-
-  /// Whether the offer grants the device model traffic through this host.
-  final bool egress;
+  FakeOffer();
   final requests = StreamController<PairingRequest?>();
   bool cancelled = false;
 
@@ -41,11 +36,9 @@ class FakeOffer implements PairingOffer {
 }
 
 class FakeRequest implements PairingRequest {
-  FakeRequest(this.owner, this.profile, {this.egress = false});
+  FakeRequest(this.owner);
 
   final FakeRemoteAccess owner;
-  final String profile;
-  final bool egress;
   bool declined = false;
 
   @override
@@ -60,10 +53,10 @@ class FakeRequest implements PairingRequest {
     final entry = DeviceEntry(
       id: deviceId,
       label: name,
-      profile: profile,
+      profile: 'full',
       kind: 'phone',
       pairedAt: BigInt.from(1),
-      egress: egress,
+      egress: true,
     );
     owner.deviceList.add(entry);
     return entry;
@@ -135,9 +128,6 @@ class FakeRemoteAccess implements RemoteAccess {
   final offers = <FakeOffer>[];
   FakeRequest? nextPairRequest;
 
-  /// The `egress` each `pair` call asked for, in order.
-  final pairGrants = <bool>[];
-
   void emit(ShareState next) {
     current = next;
     changes.add(next);
@@ -200,10 +190,9 @@ class FakeRemoteAccess implements RemoteAccess {
   }
 
   @override
-  Future<PairingOffer> pair(String profile, {bool egress = false}) async {
-    calls.add('pair:$profile');
-    pairGrants.add(egress);
-    final offer = FakeOffer(profile, egress: egress);
+  Future<PairingOffer> pair() async {
+    calls.add('pair');
+    final offer = FakeOffer();
     offers.add(offer);
     final request = nextPairRequest;
     if (request != null) offer.requests.add(request);

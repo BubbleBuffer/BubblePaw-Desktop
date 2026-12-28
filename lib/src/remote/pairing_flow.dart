@@ -1,7 +1,5 @@
-// The steps of "Pair a device": choose what the device may do, show the code,
-// compare the number, done. The profile comes first because the host fixes it
-// when it opens the offer: Core cannot change it once a device has used the
-// code.
+// The steps of "Pair a device": show the code, compare the number, done. The
+// code is made as soon as the flow opens.
 
 import 'dart:async';
 
@@ -9,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'remote_access.dart';
 
-enum PairingStep { profile, code, compare, added }
+enum PairingStep { code, compare, added }
 
 /// What the person did to end the flow, for the dialog's footer.
 enum PairingEnd { open, added, declined, cancelled }
@@ -25,9 +23,7 @@ class PairingFlow extends ChangeNotifier {
   final void Function(DeviceEntry device)? onAdded;
   final Duration tick;
 
-  PairingStep _step = PairingStep.profile;
-  String _profile = 'edit';
-  bool _egress = false;
+  PairingStep _step = PairingStep.code;
   PairingOffer? _offer;
   PairingRequest? _request;
   DeviceEntry? _added;
@@ -41,10 +37,6 @@ class PairingFlow extends ChangeNotifier {
   bool _disposed = false;
 
   PairingStep get step => _step;
-  String get profile => _profile;
-
-  /// Whether the device may send its model traffic through this computer.
-  bool get egress => _egress;
   PairingOffer? get offer => _offer;
   PairingRequest? get request => _request;
   DeviceEntry? get added => _added;
@@ -68,29 +60,19 @@ class PairingFlow extends ChangeNotifier {
     _notify();
   }
 
-  void chooseProfile(String value) {
-    if (_profile == value) return;
-    _profile = value;
-    _notify();
-  }
-
-  void chooseEgress(bool value) {
-    if (_egress == value) return;
-    _egress = value;
-    _notify();
-  }
-
-  /// Opens the offer with the chosen profile and waits for a device.
+  /// Opens the offer and waits for a device.
   Future<void> createCode() async {
     if (_busy) return;
     final ticket = ++_ticket;
     _busy = true;
     _error = null;
     _expired = false;
+    final old = _offer;
+    _offer = null;
     _notify();
     try {
-      await _offer?.cancel();
-      final offer = await access.pair(_profile, egress: _egress);
+      await old?.cancel();
+      final offer = await access.pair();
       if (ticket != _ticket || _disposed) {
         await offer.cancel();
         return;
@@ -144,7 +126,7 @@ class PairingFlow extends ChangeNotifier {
   /// "New code" on the code step: replaces the offer.
   Future<void> newCode() => createCode();
 
-  /// "Add device": stores the device under its name, with the chosen profile.
+  /// "Add device": stores the device under its name.
   Future<void> approve() async {
     final request = _request;
     if (request == null || _busy || !canApprove) return;

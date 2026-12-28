@@ -1,12 +1,10 @@
 // Model traffic through a paired device (Core v0.11.0): the provider picker
-// on the Models page, the pair dialog's grant and the paired devices' state.
-// Runs against fake host settings, host links and sharing.
+// on the Models page. Runs against fake host settings and host links.
 
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/platform/releases.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
-import 'package:bubblepaw_desktop/src/remote/remote_access.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,25 +68,6 @@ Future<FakeHostSettings> _models(
   );
   await _show(tester, 'models');
   return settings;
-}
-
-Future<FakeRemoteAccess> _pairDialog(WidgetTester tester) async {
-  final access = FakeRemoteAccess();
-  await pumpApp(
-    tester,
-    Played(
-      settings: FakeHostSettings(),
-      remote: (_) => access,
-    ).controller(prefs: const AppPrefs(shareAtStart: false)),
-    services: PlatformServices(
-      copy: (text) async {},
-      saveKeyFile: (name, _) async => '/tmp/$name',
-    ),
-  );
-  await _show(tester, 'remote');
-  await _tap(tester, 'toggle-share');
-  await _tap(tester, 'remote-pair');
-  return access;
 }
 
 void main() {
@@ -207,109 +186,6 @@ void main() {
       );
       // The refusal is for that provider only.
       expect(find.byKey(const ValueKey('via-sidecar-error')), findsNothing);
-    });
-  });
-
-  group('Pair a device', () {
-    testWidgets('the model traffic box is off and nothing is granted', (
-      tester,
-    ) async {
-      final access = await _pairDialog(tester);
-      expect(find.byKey(const ValueKey('pair-egress')), findsOneWidget);
-      expect(
-        find.text(
-          'Allow this device to send model traffic through this computer',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          "The device's model requests pass through this computer. "
-          'Prompts and keys stay on the device.',
-        ),
-        findsOneWidget,
-      );
-      await _tap(tester, 'pair-continue');
-      expect(access.calls, contains('pair:edit'));
-      expect(access.pairGrants, [false]);
-      await _tap(tester, 'pair-cancel');
-    });
-
-    testWidgets('ticking it passes the grant to the offer', (tester) async {
-      final access = await _pairDialog(tester);
-      await _tap(tester, 'pair-egress');
-      await _tap(tester, 'profile-read');
-      await _tap(tester, 'pair-continue');
-      expect(access.calls, contains('pair:read'));
-      expect(access.pairGrants, [true]);
-      expect(access.offers.last.egress, isTrue);
-      await _tap(tester, 'pair-cancel');
-    });
-
-    testWidgets('the box can be unticked again', (tester) async {
-      final access = await _pairDialog(tester);
-      await _tap(tester, 'pair-egress');
-      await _tap(tester, 'pair-egress');
-      await _tap(tester, 'pair-continue');
-      expect(access.pairGrants, [false]);
-      await _tap(tester, 'pair-cancel');
-    });
-  });
-
-  group('Paired devices', () {
-    testWidgets('say which device may send model traffic', (tester) async {
-      final access = FakeRemoteAccess(
-        devices: [
-          DeviceEntry(
-            id: 'PHON-E123-4567-89AB',
-            label: "Maya's phone",
-            profile: 'edit',
-            kind: 'phone',
-            pairedAt: BigInt.from(1700000000),
-            egress: true,
-          ),
-          const DeviceEntry(
-            id: 'LAPT-OP12-3456-78CD',
-            label: 'Work laptop',
-            profile: 'read',
-            kind: 'laptop',
-            egress: false,
-          ),
-        ],
-      );
-      await pumpApp(
-        tester,
-        Played(
-          settings: FakeHostSettings(),
-          remote: (_) => access,
-        ).controller(prefs: const AppPrefs(shareAtStart: false)),
-      );
-      await _show(tester, 'remote');
-      expect(find.text('Model traffic allowed'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('device-egress-PHON-E123-4567-89AB')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const ValueKey('device-egress-LAPT-OP12-3456-78CD')),
-        findsNothing,
-      );
-    });
-
-    testWidgets('a device paired with the grant shows it at once', (
-      tester,
-    ) async {
-      final access = await _pairDialog(tester);
-      await _tap(tester, 'pair-egress');
-      await _tap(tester, 'pair-continue');
-      access.offers.last.requests.add(
-        FakeRequest(access, 'edit', egress: access.offers.last.egress),
-      );
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await settle(tester);
-      await _tap(tester, 'pair-match');
-      await _tap(tester, 'pair-done');
-      expect(find.text('Model traffic allowed'), findsOneWidget);
     });
   });
 }

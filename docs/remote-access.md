@@ -41,9 +41,9 @@ key (`remote/host.bpkey`), which the sharing side uses too. Core's
   its QR code, which the host's Pair a device dialog copies with "Copy
   link"). A 10-character code alone cannot say which host or address it is for,
   and Desktop has no camera. The link is proved to the host, both sides compare
-  the 6-digit number, and the host's owner confirms and picks the profile. A
-  failed link says why (wrong, expired or used code, declined, unreachable).
-  The link and code are never logged.
+   the 6-digit number, and the host's owner confirms. A failed link says why
+   (wrong, expired or used code, declined, unreachable). The link and code are
+   never logged.
 - **List rows.** Each row shows the host's name, then its ID in monospace
   (`SavedHostEntry.id`), how it is reached and when it was last opened, with
   the presence pill and Remove beside them.
@@ -101,9 +101,10 @@ rows itself (`startSavedHost` in `lib/src/host_controller.dart`):
 
 Core 0.10.2: `session.open {workspace}` opens a new root chat in that path.
 Over the tunnel the host accepts only a workspace it already knows (its
-default or one some chat uses); any other path is refused with code `-32003`
-(HTTP 403) and `data.workspace`. A `-32003` without `data.workspace` is the
-profile refusal (a read device may not open chats).
+   default or one some chat uses); any other path is refused with code `-32003`
+   (HTTP 403) and `data.workspace`. An older host that still limits paired
+   devices may refuse without `data.workspace`; the notice shows the host's own
+   message.
 
 - The plus beside a project, and the project picker beside New chat, start the
   chat in that project's path. The picker ("Project for the new chat") lists
@@ -119,24 +120,7 @@ profile refusal (a read device may not open chats).
 - A refused project shows a notice (the style of the host-open notice, with
   Dismiss): "This host will not start a chat in <project>. Start one there from
   the host itself, or choose another project." The chat is not started in any
-  other project. A profile refusal says the device needs the edit profile.
-
-### A device paired to read
-
-The host fixes a device's profile while pairing, and `SavedHostEntry.profile`
-keeps it. For `read`, `HostController.openRemoteHost` makes the
-`GuardedBackend` with `readOnly`:
-
-- The backend offers only what the read profile may do, so the chat has no
-  questions to answer, rename, resume or rewind, and the rail has no New chat,
-  no project picker and no plus beside a project.
-- "This device can only read." stands in place of the composer.
-- Waiting approvals are held back from the chat, because the kit draws Approve,
-  For session and Deny whether or not they can be used. The chat list still
-  says "Needs approval". Stop on a running chat is drawn but unavailable.
-
-For a host saved before profiles were kept, the refusal itself (`-32003`, "Host
-profile does not permit …") reads "This device can only read."
+   other project. A refusal with the host's own message is shown as it is.
 
 ### Chat search
 
@@ -241,15 +225,15 @@ Limits:
 
 ## Pairing
 
-The profile (read, edit, full) is fixed when the offer is created, so the
-dialog asks for it first: permissions, then a QR code and a 10-character code
-(valid 5 minutes), then the 6-digit number both sides compare, then done.
-The number step also has a "Device name" field, filled with the name the
-device announced (`PairingRequest.deviceName`); "Match" waits while it is
-empty and `PairingFlow.approve` stores the device under the trimmed name, which
-the Device added line and the Paired devices list then show. The mockup asks
-for the name in a step of its own after the number check; here both are one
-step because the profile is already fixed. Revoking a device closes its live connection.
+The pair dialog asks for no permissions: it makes the code as soon as it opens
+and shows a QR code and a 10-character code (valid 5 minutes) on step 1 of 2,
+then the 6-digit number both sides compare on step 2 of 2, then done. While the
+code is being made it shows a spinner, and if making it fails it shows the
+error with Retry and Cancel. The number step also has a "Device name" field,
+filled with the name the device announced (`PairingRequest.deviceName`);
+"Match" waits while it is empty and `PairingFlow.approve` stores the device
+under the trimmed name, which the Device added line and the Paired devices list
+then show. Revoking a device closes its live connection.
 
 ## Exporting the device key
 
@@ -273,17 +257,14 @@ replace it. A phone hands them to the system's save dialog instead
 Core 0.11.0 can send a provider's model requests through another paired
 computer, for a host whose network blocks the provider. It forwards bytes: the
 chat, tools, files and key stay on the device, and TLS ends there. The app only
-sets and shows the grant and the choice.
+sets the choice and the grant it asks for when pairing.
 
-- **Grant, on the sharing side.** The Pair a device dialog has "Allow this
-  device to send model traffic through this computer", off by default, with
-  one line under it: "The device's model requests pass through this computer.
-  Prompts and keys stay on the device." `PairingFlow.egress` goes to
-  `RemoteAccess.pair(profile, egress:)` and so to the SDK's
-  `RemoteServer::pair_with_egress`. The grant is separate from the read, edit
-  and full profiles. The Paired devices list shows "Model traffic allowed" under
-  a device that has it (`DeviceEntry.egress`). A device paired before Core 0.11
-  has none.
+- **Grant, on the sharing side.** Paired devices no longer show permission
+  levels or a model-traffic tag. Profile levels are going away in Core; until
+  then `NativeRemoteAccess.pair()` pairs a full device that may send model
+  traffic through this computer (`RemoteAccess.pair()` takes no profile or
+  egress choice, and the native call passes `profile: 'full', egress: true`).
+  A device paired earlier without the grant has none until it is paired again.
 - **Choice, on the device.** `SavedHostEntry.egress` says whether a saved host
   granted this device model traffic. On each provider card in Settings > Models,
   "Send model traffic through…" offers Direct and the saved hosts with
@@ -352,10 +333,9 @@ process with a local relay: a test client pairs with the read profile, calls
 `session.list`, and revoke closes it; the app pairs with a second in-process
 host, opens it and lists its chats, and reads it offline once it stops sharing.
 Model traffic: `test/model_egress_test.dart` (picker, writes, unavailable
-`via`, refusal, the pair grant, the devices' state) and the native test
+`via`, refusal) and the native test
 `model_traffic_is_granted_only_when_the_host_owner_allows_it` (a real grant shows
-on the host's device list and on the saved host); goldens `settings_models_via*`,
-`settings_remote_pair_egress` and `settings_remote_devices_egress`.
+on the host's device list and on the saved host); goldens `settings_models_via*`.
 Sharing settings: `test/remote_page_test.dart` (Choose file accepted and refused
 with the host's reason, chosen against managed wording, clearing back, the restart
 note, nothing offered where the host refuses it, sign-out for a browser sign-in and

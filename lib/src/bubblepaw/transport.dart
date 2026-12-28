@@ -322,8 +322,8 @@ class StdioBubblePawTransport implements BubblePawTransport {
   /// host methods, never credentials, so it is kept for the user.
   static const _noProviderCode = -32004;
 
-  /// The code of a refused workspace and of a method above the device's
-  /// profile ("Host profile does not permit run.start").
+  /// The code of a refused workspace and of a method an older host refuses
+  /// above the device's profile ("Host profile does not permit run.start").
   static const _refusedCode = -32003;
 
   static BubblePawException _classifyRpcError(
@@ -335,10 +335,7 @@ class StdioBubblePawTransport implements BubblePawTransport {
       return BubblePawException('noProvider', message);
     }
     if (code == _refusedCode && message.contains('does not permit')) {
-      return const BubblePawException(
-        'forbidden',
-        'The host does not let this device do that.',
-      );
+      return BubblePawException('forbidden', message);
     }
     if (BubblePawException.typedHostErrorCodes.contains(code)) {
       // Typed config refusals keep the host's code, message and data. The

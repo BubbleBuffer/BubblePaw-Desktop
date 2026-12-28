@@ -204,7 +204,6 @@ void main() {
       final access = FakeRemoteAccess(devices: [_phone]);
       await _openRemote(tester, access);
       expect(find.text("Maya's phone"), findsOneWidget);
-      expect(find.text('Edit'), findsOneWidget);
       await _tap(tester, 'revoke-${_phone.id}');
       expect(find.text("Revoke Maya's phone?"), findsOneWidget);
       await tester.tap(find.text('Revoke').last);
@@ -238,25 +237,23 @@ void main() {
       await _openRemote(tester, access, copied: copied);
       await _tap(tester, 'toggle-share');
       await _tap(tester, 'remote-pair');
-      await _tap(tester, 'pair-continue');
       await _tap(tester, 'pair-copy-link');
       expect(copied, ['bubblepaw://pair?c=K7M2QX9PD4']);
       await _tap(tester, 'pair-cancel');
     });
 
-    testWidgets('pairs a device: profile, code, number, added', (tester) async {
+    testWidgets('Add device goes straight to the code and pairs with full', (
+      tester,
+    ) async {
       final access = FakeRemoteAccess();
       await _openRemote(tester, access);
       await _tap(tester, 'toggle-share');
       await _tap(tester, 'remote-pair');
-      expect(find.byKey(const ValueKey('profile-read')), findsOneWidget);
-      await _tap(tester, 'profile-read');
-      await _tap(tester, 'pair-continue');
-      expect(access.calls, contains('pair:read'));
+      expect(access.calls, contains('pair'));
       // The dialog shows a ten-character code in two halves.
       expect(find.text('K7M2Q-X9PD4'), findsOneWidget);
       // The new device asks only once the code is on screen.
-      access.offers.last.requests.add(FakeRequest(access, 'read'));
+      access.offers.last.requests.add(FakeRequest(access));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await settle(tester);
       expect(find.byKey(const ValueKey('pair-number')), findsOneWidget);
@@ -264,6 +261,7 @@ void main() {
       expect(find.byKey(const ValueKey('pair-added')), findsOneWidget);
       await _tap(tester, 'pair-done');
       expect(find.text("Maya's phone"), findsOneWidget);
+      expect(access.deviceList.single.profile, 'full');
     });
 
     testWidgets('the key page regenerates the key after a warning', (
@@ -307,8 +305,7 @@ void main() {
       await _openRemote(tester, access);
       await _tap(tester, 'toggle-share');
       await _tap(tester, 'remote-pair');
-      await _tap(tester, 'pair-continue');
-      access.offers.last.requests.add(FakeRequest(access, 'edit'));
+      access.offers.last.requests.add(FakeRequest(access));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await settle(tester);
       // The field starts as the name the device announced.
@@ -325,8 +322,7 @@ void main() {
       await _tap(tester, 'pair-match');
       expect(
         find.text(
-          'Kitchen tablet can now open this computer with the Edit '
-          'profile.',
+          'Kitchen tablet can now open this computer.',
         ),
         findsOneWidget,
       );

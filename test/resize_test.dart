@@ -121,7 +121,6 @@ final _dialogs = <(String, Future<void> Function(WidgetTester tester))>[
       await _remote(tester);
       await _tap(tester, 'toggle-share');
       await _tap(tester, 'remote-pair');
-      await _tap(tester, 'pair-continue');
     },
   ),
   (

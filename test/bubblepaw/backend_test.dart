@@ -726,7 +726,7 @@ void main() {
     await expectLater(backend.send('s1', 'hello'), throwsA(isA<KitFailed>()));
   });
 
-  test('a method above the profile of the device is refused plainly', () async {
+  test('an older host profile refusal shows the host message', () async {
     final peer = _BackendPeer();
     final backend = await peer.connect();
     addTearDown(() => peer.close(backend));
@@ -743,7 +743,7 @@ void main() {
         isA<KitDenied>().having(
           (error) => error.message,
           'message',
-          'This device can only read.',
+          'Host profile does not permit run.start',
         ),
       ),
     );

@@ -125,11 +125,6 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
   // The size class of the whole layout, for showing the rail from the keys.
   SizeClass _whole = SizeClass.expanded;
 
-  bool get _canSend => widget.backend.capabilities.has(KitCapability.send);
-
-  bool get _canStart =>
-      widget.backend.capabilities.has(KitCapability.createChat);
-
   bool get _hasWorkspace =>
       widget.workspaceController != null &&
       widget.backend.capabilities.has(KitCapability.context);
@@ -436,12 +431,8 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
                     selectedId: _selected,
                     now: clock,
                     onSelect: (chat) => _select(chat.id),
-                    onNewChat: _canStart
-                        ? () => unawaited(_startChat(picked))
-                        : null,
-                    onNewChatIn: _canStart
-                        ? (group) => unawaited(_newChatIn(group))
-                        : null,
+                    onNewChat: () => unawaited(_startChat(picked)),
+                    onNewChatIn: (group) => unawaited(_newChatIn(group)),
                     projects: projects,
                     pickedPath: picked,
                     pickerOpen: _pickerOpen,
@@ -577,7 +568,6 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
             },
             onChatsChanged: () => unawaited(_refresh()),
             transcriptActions: widget.transcriptActions,
-            composerBuilder: _canSend ? null : (_, _) => _readOnly(t),
             onReviewApproval: widget.onReviewApproval,
             workspaceShown: _workspaceVisible,
             onToggleWorkspace: _hasWorkspace ? _toggleWorkspace : null,
@@ -602,17 +592,6 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
       ),
     );
   }
-
-  /// In place of the composer on a device that may not write.
-  Widget _readOnly(BbTheme t) => Padding(
-    key: const ValueKey('read-only'),
-    padding: const EdgeInsets.symmetric(vertical: Space.md),
-    child: Text(
-      'This device can only read.',
-      textAlign: TextAlign.center,
-      style: ts(t.typeScale.ui, t.muted, weight: Weight.regular),
-    ),
-  );
 
   Widget _empty(BbTheme t) {
     if (!_listed) {

@@ -318,7 +318,7 @@ Settings > Remote access is described in [remote-access.md](remote-access.md). `
 | `test/skills_page_test.dart` | The skill folder shown from a path, the list, the switch writing `skills.<name>.enabled`, the empty state, a refusal, no host |
 | `test/mcp_servers_test.dart` | The MCP rules: config parsing, arguments, validation messages, form from config, the add, edit and tool-toggle plans, the server phase |
 | `test/mcp_page_test.dart` | The MCP page: the list and statuses, the switches, sign-in and cancel, a pushed status, Add and Edit writes, a refusal with rollback, Remove |
-| `test/model_egress_test.dart` | Model traffic through a paired device: the provider picker (Direct and granting hosts only, the writes, an unavailable `via`, a refusal), the pair dialog's grant (off by default, passed to the offer) and the paired devices' "Model traffic allowed" |
+| `test/model_egress_test.dart` | Model traffic through a paired device: the provider picker (Direct and granting hosts only, the writes, an unavailable `via`, a refusal) |
 | `test/turn_layout_test.dart` | The Turn layout preference (default, save and load) and its row in General; collapsed and open turns in the transcript, a toggled turn keeping its state |
 | `test/settings_test.dart` | General switches and theme, Models, About (versions, Core row, Updates, Licences search and expand), the tray notice, version constants |
 | `test/semver_test.dart`, `test/download_test.dart`, `test/updates_test.dart`, `test/update_dialog_test.dart` | Versions, the verified download, app updates and the dialog; see [core-and-updates.md](core-and-updates.md) |

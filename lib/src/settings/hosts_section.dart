@@ -15,7 +15,6 @@ import '../remote/link_scanner.dart';
 import '../remote/remote_controller.dart' show lastSeenText;
 import 'action_widgets.dart';
 import 'remote_dialog_intents.dart';
-import 'remote_dialogs.dart';
 import 'settings_widgets.dart';
 
 /// "Relay" or "Cloudflare Tunnel": how a host is reached.
@@ -642,12 +641,6 @@ class _AddHostDialogState extends State<AddHostDialog> {
           children: [
             SettingsKeyValueRow('Host', host.label, mono: false),
             SettingsKeyValueRow('Address type', viaName(host.via), mono: false),
-            if (host.profile.isNotEmpty)
-              SettingsKeyValueRow(
-                'Your permissions',
-                profileName(host.profile),
-                mono: false,
-              ),
           ],
         ),
       ],

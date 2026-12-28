@@ -1,5 +1,5 @@
-// The dialogs of Remote access: Pair a device (permissions, code, number to
-// compare and device name, done) and Revoke. Each is a modal panel over Settings.
+// The dialogs of Remote access: Pair a device (code, number to compare and
+// device name, done) and Revoke. Each is a modal panel over Settings.
 
 import 'dart:async';
 
@@ -24,6 +24,7 @@ Future<void> showPairDialog(
   Future<void> Function(String text)? onCopy,
 }) async {
   final flow = PairingFlow(access: remote.access, onAdded: remote.deviceAdded);
+  unawaited(flow.createCode());
   try {
     await showModalPanel<void>(
       context,
@@ -41,113 +42,12 @@ Future<void> showPairDialog(
   }
 }
 
-const _profiles = <(String, String, String)>[
-  (
-    'read',
-    'Read',
-    'View chats and results. Cannot send messages or approve anything.',
-  ),
-  (
-    'edit',
-    'Edit',
-    'Send messages and approve file edits. Cannot run commands.',
-  ),
-  (
-    'full',
-    'Full',
-    "Everything on this computer's host, including running commands and "
-        'changing settings.',
-  ),
-];
-
 String profileName(String profile) => switch (profile) {
   'read' => 'Read',
   'edit' => 'Edit',
   'full' => 'Full',
   final other => other,
 };
-
-/// A checkbox with a label and one line under it.
-class _CheckRow extends StatelessWidget {
-  const _CheckRow({
-    super.key,
-    required this.value,
-    required this.label,
-    required this.detail,
-    required this.onTap,
-  });
-
-  final bool value;
-  final String label;
-  final String detail;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Semantics(
-      container: true,
-      checked: value,
-      label: label,
-      hint: detail,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        lift: 0,
-        padding: const EdgeInsets.symmetric(
-          vertical: Space.xs,
-          horizontal: Space.hair,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: Space.hair),
-              child: Container(
-                width: SettingsSizes.checkBox,
-                height: SettingsSizes.checkBox,
-                decoration: BlockDecoration(
-                  color: value ? theme.accent : theme.surface,
-                  borderRadius: BorderRadius.circular(Radii.sm),
-                  border: Border.all(
-                    color: value ? theme.accent : theme.threadStrong,
-                  ),
-                ),
-                child: value
-                    ? Center(
-                        child: Icon20(
-                          Ico.check,
-                          size: IconSize.xs,
-                          color: theme.onAccent,
-                        ),
-                      )
-                    : null,
-              ),
-            ),
-            const Gap(Space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: ts(theme.typeScale.ui, theme.ink)),
-                  Text(
-                    detail,
-                    style: ts(
-                      theme.typeScale.uiSmall,
-                      theme.muted,
-                      weight: Weight.regular,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class PairDialog extends StatelessWidget {
   const PairDialog({
@@ -196,7 +96,6 @@ class PairDialog extends StatelessWidget {
         ),
       },
       child: switch (flow.step) {
-        PairingStep.profile => _profileStep(context),
         PairingStep.code => _codeStep(context),
         PairingStep.compare => _compareStep(context),
         PairingStep.added => _addedStep(context),
@@ -204,53 +103,29 @@ class PairDialog extends StatelessWidget {
     ),
   );
 
-  Widget _profileStep(BuildContext context) {
+  Widget _openingStep(BuildContext context) {
     final theme = context.bb;
+    final error = flow.error;
     return DialogFrame(
-      title: 'Choose permissions',
-      step: 'Step 1 of 3',
+      title: 'Pair a device',
+      step: 'Step 1 of 2',
       body: [
-        Text(
-          'What the new device may do on this computer.',
-          style: ts(theme.typeScale.ui, theme.ink),
-        ),
-        const Gap(Space.md),
-        for (final (id, title, text) in _profiles)
-          ChoiceCard(
-            key: ValueKey('profile-$id'),
-            title: title,
-            description: text,
-            selected: flow.profile == id,
-            onTap: () => flow.chooseProfile(id),
-          ),
-        const Gap(Space.xxs),
-        _CheckRow(
-          key: const ValueKey('pair-egress'),
-          value: flow.egress,
-          label:
-              'Allow this device to send model traffic through this computer',
-          detail:
-              "The device's model requests pass through this computer. "
-              'Prompts and keys stay on the device.',
-          onTap: () => flow.chooseEgress(!flow.egress),
-        ),
-        const Gap(Space.md),
-        Text(
-          'You can revoke the device later.',
-          style: ts(
-            theme.typeScale.uiSmall,
-            theme.muted,
-            weight: Weight.regular,
-          ),
-        ),
-        if (flow.error != null) ...[
-          const Gap(Space.sm),
+        if (error != null)
           Text(
-            flow.error!,
+            error,
             key: const ValueKey('pair-error'),
             style: ts(theme.typeScale.ui, theme.dangerInk),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: Space.xl),
+            child: Center(
+              child: Semantics(
+                label: 'Making a pairing code',
+                child: Spinner(key: ValueKey('pair-loading')),
+              ),
+            ),
           ),
-        ],
       ],
       footer: DialogButtons(
         children: [
@@ -259,19 +134,22 @@ class PairDialog extends StatelessWidget {
             label: 'Cancel',
             intent: const DismissIntent(),
           ),
-          Button.primary(
-            key: const ValueKey('pair-continue'),
-            label: 'Next',
-            intent: const MakePairingCodeIntent(),
-          ),
+          if (error != null)
+            Button.primary(
+              key: const ValueKey('pair-retry'),
+              label: 'Retry',
+              icon: Ico.refresh,
+              intent: const MakePairingCodeIntent(),
+            ),
         ],
       ),
     );
   }
 
   Widget _codeStep(BuildContext context) {
+    final offer = flow.offer;
+    if (offer == null) return _openingStep(context);
     final theme = context.bb;
-    final offer = flow.offer!;
     final compact = sizeClassOf(context).isCompact;
     final code = offer.code.length == 10
         ? '${offer.code.substring(0, 5)}-${offer.code.substring(5)}'
@@ -343,7 +221,7 @@ class PairDialog extends StatelessWidget {
     );
     return DialogFrame(
       title: 'Pair a device',
-      step: 'Step 2 of 3',
+      step: 'Step 1 of 2',
       body: [
         if (compact)
           Column(
@@ -428,7 +306,7 @@ class PairDialog extends StatelessWidget {
         : digits;
     return DialogFrame(
       title: 'Confirm the number',
-      step: 'Step 3 of 3',
+      step: 'Step 2 of 2',
       body: [
         Text(
           '${request.deviceName} wants to pair. Check that this number is '
@@ -504,10 +382,7 @@ class PairDialog extends StatelessWidget {
         NoticeBox(
           key: const ValueKey('pair-added'),
           tone: NoticeTone.good,
-          child: Text(
-            '$name can now open this computer with the '
-            '${profileName(device.profile)} profile.',
-          ),
+          child: Text('$name can now open this computer.'),
         ),
         const Gap(Space.md),
         GroupCard(
