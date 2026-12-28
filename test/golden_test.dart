@@ -242,29 +242,16 @@ Scene _localSearch(
 
 /// Settings > Models on providers that take keys (Core v0.13.0): a stored
 /// key, one from the environment and none. [open] opens the key dialog of
-/// that provider, with [typed] in its field; [profile] shows the page of a
-/// saved host this device holds that profile on.
-Scene _keysScene({String? open, String? profile, bool typed = false}) {
-  HostController? host;
-  SavedHostEntry? saved;
+/// that provider, with [typed] in its field.
+Scene _keysScene({String? open, bool typed = false}) {
   return (
-    controller: () {
-      final played = Played(
-        capabilities: hostControlCapabilities,
-        providers: sampleKeyProviders,
-        models: sampleModels,
-        settings: keyedHostSettings(),
-      );
-      if (profile == null) return host = played.controller();
-      saved = fakeSavedHost(profile: profile, lastConnected: 1700000100);
-      return host = Played(hostLinks: FakeHostLinks(hosts: [saved!]))
-          .controller(remoteStarter: (links, id) => played.start(sampleConfig));
-    },
+    controller: () => Played(
+      capabilities: hostControlCapabilities,
+      providers: sampleKeyProviders,
+      models: sampleModels,
+      settings: keyedHostSettings(),
+    ).controller(),
     after: (tester) async {
-      if (profile != null) {
-        await tester.runAsync(() => host!.openRemoteHost(saved!.id));
-        await settle(tester);
-      }
       await openSettings(tester, 'models');
       if (open == null) return;
       await tapVisible(tester, 'key-button-$open');
@@ -287,7 +274,6 @@ FakeHostLinks _sampleHosts() => FakeHostLinks(
       id: 'HOST-9Z8Y-7X6W-5V4U',
       label: 'Studio mini',
       via: HostVia.direct,
-      profile: 'read',
     ),
   ],
   presence: {'HOST-9Z8Y-7X6W-5V4U': HostPresenceKind.offline},
@@ -301,7 +287,6 @@ FakeHostLinks _egressHosts() => FakeHostLinks(
       id: 'STUD-4444-5555-6666',
       label: 'Studio mini',
       via: HostVia.direct,
-      profile: 'read',
     ),
     fakeSavedHost(
       id: 'SHED-7777-8888-9999',
@@ -319,7 +304,6 @@ final _sampleDevices = [
   DeviceEntry(
     id: 'PHON-E123-4567-89AB',
     label: "Maya's phone",
-    profile: 'edit',
     kind: 'phone',
     pairedAt: BigInt.from(1700000000),
     lastSeen: BigInt.from(1700000100),
@@ -328,7 +312,6 @@ final _sampleDevices = [
   const DeviceEntry(
     id: 'LAPT-OP12-3456-78CD',
     label: 'Work laptop',
-    profile: 'read',
     kind: 'laptop',
     egress: false,
   ),
@@ -694,12 +677,10 @@ void main() {
       after: (tester) => openSettings(tester, 'models'),
     ),
     // Core v0.13.0: Key set and No key beside Add key and Edit key; the key
-    // dialog for a new key and for a stored one; a saved host without the
-    // Full profile, where the buttons are unavailable.
+    // dialog for a new key and for a stored one.
     'settings_models_keys': _keysScene(),
     'settings_models_key_add': _keysScene(open: 'openrouter', typed: true),
     'settings_models_key_edit': _keysScene(open: 'deepseek'),
-    'settings_models_key_blocked': _keysScene(profile: 'edit'),
     // Core v0.11.0: a provider's model traffic can go through a saved host
     // that granted this device that.
     'settings_models_via': (

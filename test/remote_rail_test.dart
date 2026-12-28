@@ -188,7 +188,7 @@ void main() {
     expect(
       find.descendant(
         of: notice,
-        matching: find.textContaining('will not start a chat in scratch'),
+        matching: find.textContaining('must be an existing directory'),
       ),
       findsOneWidget,
     );

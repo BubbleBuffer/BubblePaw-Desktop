@@ -1977,7 +1977,6 @@ fn wire__crate__api__remote__RemoteShare_pair_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RemoteShare>,
             >>::sse_decode(&mut deserializer);
-            let api_profile = <String>::sse_decode(&mut deserializer);
             let api_egress = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -2000,12 +1999,9 @@ fn wire__crate__api__remote__RemoteShare_pair_impl(
                             }
                         }
                         let api_that_guard = api_that_guard.unwrap();
-                        let output_ok = crate::api::remote::RemoteShare::pair(
-                            &*api_that_guard,
-                            api_profile,
-                            api_egress,
-                        )
-                        .await?;
+                        let output_ok =
+                            crate::api::remote::RemoteShare::pair(&*api_that_guard, api_egress)
+                                .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -3250,7 +3246,6 @@ impl SseDecode for crate::api::remote::DeviceEntry {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_label = <String>::sse_decode(deserializer);
-        let mut var_profile = <String>::sse_decode(deserializer);
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_pairedAt = <Option<u64>>::sse_decode(deserializer);
         let mut var_lastSeen = <Option<u64>>::sse_decode(deserializer);
@@ -3258,7 +3253,6 @@ impl SseDecode for crate::api::remote::DeviceEntry {
         return crate::api::remote::DeviceEntry {
             id: var_id,
             label: var_label,
-            profile: var_profile,
             kind: var_kind,
             paired_at: var_pairedAt,
             last_seen: var_lastSeen,
@@ -3564,7 +3558,6 @@ impl SseDecode for crate::api::hosts::SavedHostEntry {
         let mut var_label = <String>::sse_decode(deserializer);
         let mut var_address = <String>::sse_decode(deserializer);
         let mut var_via = <crate::api::hosts::HostVia>::sse_decode(deserializer);
-        let mut var_profile = <String>::sse_decode(deserializer);
         let mut var_pairedAt = <Option<u64>>::sse_decode(deserializer);
         let mut var_lastConnected = <Option<u64>>::sse_decode(deserializer);
         let mut var_egress = <bool>::sse_decode(deserializer);
@@ -3573,7 +3566,6 @@ impl SseDecode for crate::api::hosts::SavedHostEntry {
             label: var_label,
             address: var_address,
             via: var_via,
-            profile: var_profile,
             paired_at: var_pairedAt,
             last_connected: var_lastConnected,
             egress: var_egress,
@@ -4054,7 +4046,6 @@ impl flutter_rust_bridge::IntoDart for crate::api::remote::DeviceEntry {
         [
             self.id.into_into_dart().into_dart(),
             self.label.into_into_dart().into_dart(),
-            self.profile.into_into_dart().into_dart(),
             self.kind.into_into_dart().into_dart(),
             self.paired_at.into_into_dart().into_dart(),
             self.last_seen.into_into_dart().into_dart(),
@@ -4317,7 +4308,6 @@ impl flutter_rust_bridge::IntoDart for crate::api::hosts::SavedHostEntry {
             self.label.into_into_dart().into_dart(),
             self.address.into_into_dart().into_dart(),
             self.via.into_into_dart().into_dart(),
-            self.profile.into_into_dart().into_dart(),
             self.paired_at.into_into_dart().into_dart(),
             self.last_connected.into_into_dart().into_dart(),
             self.egress.into_into_dart().into_dart(),
@@ -4674,7 +4664,6 @@ impl SseEncode for crate::api::remote::DeviceEntry {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.label, serializer);
-        <String>::sse_encode(self.profile, serializer);
         <String>::sse_encode(self.kind, serializer);
         <Option<u64>>::sse_encode(self.paired_at, serializer);
         <Option<u64>>::sse_encode(self.last_seen, serializer);
@@ -4944,7 +4933,6 @@ impl SseEncode for crate::api::hosts::SavedHostEntry {
         <String>::sse_encode(self.label, serializer);
         <String>::sse_encode(self.address, serializer);
         <crate::api::hosts::HostVia>::sse_encode(self.via, serializer);
-        <String>::sse_encode(self.profile, serializer);
         <Option<u64>>::sse_encode(self.paired_at, serializer);
         <Option<u64>>::sse_encode(self.last_connected, serializer);
         <bool>::sse_encode(self.egress, serializer);

@@ -176,8 +176,7 @@ final class BubblePawBackend
       return await _transport.request(method, params);
     } on BubblePawException catch (error) {
       // Preserve typed lifecycle diagnostics; raw provider error messages
-      // never enter a KitError's user-facing message. A profile refusal keeps
-      // the host's own policy sentence.
+      // never enter a KitError's user-facing message.
       if (error is BubblePawHostExited) rethrow;
       final hostCode = error.rpcCode;
       if (hostCode != null) {
@@ -194,7 +193,6 @@ final class BubblePawBackend
         'conflict' => const KitConflict(),
         'invalid' => const KitInvalid(),
         'denied' => const KitDenied(),
-        'forbidden' => KitDenied(error.message),
         'noProvider' => KitNeedsSetup(error.message),
         'requestTimeout' ||
         'transportClosed' ||

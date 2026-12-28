@@ -100,11 +100,9 @@ rows itself (`startSavedHost` in `lib/src/host_controller.dart`):
 ### New chat in a project
 
 Core 0.10.2: `session.open {workspace}` opens a new root chat in that path.
-Over the tunnel the host accepts only a workspace it already knows (its
-   default or one some chat uses); any other path is refused with code `-32003`
-   (HTTP 403) and `data.workspace`. An older host that still limits paired
-   devices may refuse without `data.workspace`; the notice shows the host's own
-   message.
+Core 0.20 accepts any existing directory, over the tunnel too; a missing or
+non-directory path is refused with code `-32000` and the host's own message.
+An older host may refuse a workspace it does not know.
 
 - The plus beside a project, and the project picker beside New chat, start the
   chat in that project's path. The picker ("Project for the new chat") lists
@@ -118,9 +116,8 @@ Over the tunnel the host accepts only a workspace it already knows (its
   data). It returns a `ChatSummary` and records the path in `RemoteChatRows`,
   so the snapshot carries it. The rail refreshes and the chat opens.
 - A refused project shows a notice (the style of the host-open notice, with
-  Dismiss): "This host will not start a chat in <project>. Start one there from
-  the host itself, or choose another project." The chat is not started in any
-   other project. A refusal with the host's own message is shown as it is.
+  Dismiss) with the host's own message. The chat is not started in any other
+  project.
 
 ### Chat search
 
@@ -203,9 +200,8 @@ Limits:
   The path goes to Core's `remote.cloudflared.set` (`RemoteShare.set_cloudflared`).
   Core runs `--version` first and refuses a missing, non-executable or wrong
   program; the page shows that reason under the row (`cloudflared-error`) and the
-  earlier choice stands. Core refuses the call from a device that reached the host
-  remotely, so only this computer's page offers it (`RemoteAccess.canChooseCloudflared`;
-  the phone's access answers false).
+  earlier choice stands. The page offers choosing for this computer's own share
+  (`RemoteAccess.canChooseCloudflared`; the phone's access answers false).
 - **Chosen reads as chosen.** `CloudflaredStatus.chosen` comes from Core's info. A
   chosen file reads "cloudflared 2026.9.0, chosen file at <path>", never "managed by
   BubblePaw" (even when it is the managed copy's path), and has no Update button.
@@ -259,12 +255,12 @@ computer, for a host whose network blocks the provider. It forwards bytes: the
 chat, tools, files and key stay on the device, and TLS ends there. The app only
 sets the choice and the grant it asks for when pairing.
 
-- **Grant, on the sharing side.** Paired devices no longer show permission
-  levels or a model-traffic tag. Profile levels are going away in Core; until
-  then `NativeRemoteAccess.pair()` pairs a full device that may send model
-  traffic through this computer (`RemoteAccess.pair()` takes no profile or
-  egress choice, and the native call passes `profile: 'full', egress: true`).
-  A device paired earlier without the grant has none until it is paired again.
+- **Grant, on the sharing side.** Core 0.20 removed paired-device profiles: a
+  paired device has the same calls and notifications as a local client.
+  `NativeRemoteAccess.pair()` asks the host to let the device send model traffic
+  through this computer (`RemoteAccess.pair()` takes no profile or egress
+  choice, and the native call passes `egress: true`). A device paired earlier
+  without the grant has none until it is paired again.
 - **Choice, on the device.** `SavedHostEntry.egress` says whether a saved host
   granted this device model traffic. On each provider card in Settings > Models,
   "Send model traffic through…" offers Direct and the saved hosts with
@@ -290,21 +286,14 @@ sets the choice and the grant it asks for when pairing.
 
 Settings > Models works against the open host, so Add key, Edit key and Remove
 key change the key on the host that runs the provider, not on this device
-(`providers.key.get` needs Read; `providers.key.set` and `providers.key.remove`
-need the Full profile). The pair profile is `HostController.openHost?.profile`;
-this computer's own host has none and always may.
+(`providers.key.get`, `providers.key.set` and `providers.key.remove`). Core
+0.20 removed profiles, so a saved host has the same key controls as this
+computer's own host.
 
-- **Below Full.** With a Read or Edit profile the page still shows Key set or No
-  key, the buttons are present but unavailable, and "Changing a key needs the
-  Full profile. This device has the Edit profile on this host." sits under the
-  card, so nothing fails after a key was typed. A host saved before profiles
-  were kept (empty profile) is left to refuse.
-- **Refusals.** If Core refuses anyway (`-32003`) the dialog shows "This device's
-  profile does not allow changing provider keys. It needs the Full profile." A
-  host older than Core v0.13.0 answers `-32601`: the buttons go away and the page
-  says to update Core. Other refusals show the host's message with the submitted
-  key cut out. The calls use `RawRequest` because the kit's transport drops
-  these codes.
+- **Refusals.** A host older than Core v0.13.0 answers `-32601`: the buttons go
+  away and the page says to update Core. Other refusals show the host's message
+  with the submitted key cut out. The calls use `RawRequest` to keep the code
+  for the method-not-found refusal.
 - **The key.** It goes from the field to the host once and is never stored,
   logged, reported or shown by the app; the field is emptied after a save, on
   Cancel and when the dialog closes. See [architecture.md](architecture.md) for
@@ -329,8 +318,8 @@ failed (`TrayDot`, `lib/src/platform/tray_icon.dart`; the files are made by
 
 Pages run against `test/fake_remote.dart` (`FakeHostLinks` for the hosts
 side, with `Played.hostLinks` and a `RemoteStarter`). Native tests run real Core in
-process with a local relay: a test client pairs with the read profile, calls
-`session.list`, and revoke closes it; the app pairs with a second in-process
+process with a local relay: a test client pairs, calls `session.list` and
+`config.set`, and revoke closes it; the app pairs with a second in-process
 host, opens it and lists its chats, and reads it offline once it stops sharing.
 Model traffic: `test/model_egress_test.dart` (picker, writes, unavailable
 `via`, refusal) and the native test
@@ -347,17 +336,16 @@ in `native/src/sharing_tests.rs` (a relay that does not answer reports delays 1 
 cloudflared reads as chosen and clears; the last needs a shell script, so unix only);
 goldens `settings_remote_cloudflared_chosen`, `settings_remote_cloudflared_refused`,
 `settings_remote_failure_cloudflared` and `settings_remote_failure_relay`.
-Provider keys: `test/provider_key_test.dart` (a saved host at Full, Edit and Read,
-refusals, a host without the methods, the marker key that must never surface) and
-`test/host_settings_test.dart`; goldens `settings_models_keys*`, including
-`settings_models_key_blocked` (a saved host with the Edit profile).
+Provider keys: `test/provider_key_test.dart` (a saved host, refusals, a host
+without the methods, the marker key that must never surface) and
+`test/host_settings_test.dart`; goldens `settings_models_keys*`.
 Pairing name and key export: `test/remote_page_test.dart` (the device name field,
 the save to Downloads and its error), `test/key_files_test.dart` (folder lookup
 and free file names); goldens `settings_remote_pair_confirm` and
 `settings_remote_key_saved`.
 Chat list: `test/remote_chats_test.dart` runs scripted `session.list` rows through
 the kit's backend and the wrapper (statuses, folder names, snapshot path, grouping,
-`session.open` with a workspace, refusals, `waiting_for`);
+`session.open` with a workspace, a host refusal, `waiting_for`);
 `test/local_search_test.dart` runs the same search on this computer's rail (the
 box, grouped and marked results, no match, a stale answer, no box without the
 feature, Ctrl+K, a result of the same project and one of another, `sameWorkspace`);
@@ -368,10 +356,9 @@ no box without the feature, Ctrl+K, Escape and clear) and `test/remote_chats_tes
 `a_saved_host_searches_chat_titles_across_its_projects` searches a real second
 host over the relay;
 `test/remote_rail_test.dart` covers group order, open and close, New chat in a
-project, the picker, the refusal notice and the approval and question row text on
+project, the picker, a host refusal notice and the approval and question row text on
 `test/remote_chats_fakes.dart`; `test/ffi_transport_test.dart` covers `rawRequest`;
 the `rail_remote_chats*` goldens (including `rail_remote_chats_picker`) show it in
-both themes and sizes. The native test `a_saved_host_opens_chats_only_in_workspaces_it_knows`
-opens chats through a real second host: a known workspace works, an unknown one is
-refused with -32003 and its path.
+both themes and sizes. The native test `a_saved_host_opens_a_chat_in_a_folder_no_chat_used_before`
+opens a chat through a real second host in an existing folder no chat has used.
 No external network.

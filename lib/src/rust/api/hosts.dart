@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'remote.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bad_link`, `key_change`, `new`, `other`, `paths`, `saved_host`, `via`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 /// The hosts this device can open, sorted by ID.
 Future<List<SavedHostEntry>> listSavedHosts({required String dataDir}) =>
@@ -190,9 +190,6 @@ class SavedHostEntry {
   final String address;
   final HostVia via;
 
-  /// `read`, `edit` or `full`; empty for hosts saved before grants were kept.
-  final String profile;
-
   /// Unix seconds.
   final BigInt? pairedAt;
 
@@ -207,7 +204,6 @@ class SavedHostEntry {
     required this.label,
     required this.address,
     required this.via,
-    required this.profile,
     this.pairedAt,
     this.lastConnected,
     required this.egress,
@@ -219,7 +215,6 @@ class SavedHostEntry {
       label.hashCode ^
       address.hashCode ^
       via.hashCode ^
-      profile.hashCode ^
       pairedAt.hashCode ^
       lastConnected.hashCode ^
       egress.hashCode;
@@ -233,7 +228,6 @@ class SavedHostEntry {
           label == other.label &&
           address == other.address &&
           via == other.via &&
-          profile == other.profile &&
           pairedAt == other.pairedAt &&
           lastConnected == other.lastConnected &&
           egress == other.egress;

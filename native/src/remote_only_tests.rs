@@ -9,7 +9,7 @@ use bubblepaw_remote::relay::{Relay, RelayConfig};
 use bubblepaw_sdk::{
     remote::{RemoteReach, RemoteServeOptions},
     runner::config::Override,
-    Client, ConfigOptions, HostConfig, Profile,
+    Client, ConfigOptions, HostConfig,
 };
 use serde_json::Value;
 
@@ -54,7 +54,7 @@ async fn the_remote_only_crate_pairs_with_and_opens_a_host_through_a_relay() {
     );
     let server = client.serve_remote(serve).unwrap();
     server.wait_online(Duration::from_secs(15)).await.unwrap();
-    let mut offer = server.pair(Profile::Read).await.unwrap();
+    let mut offer = server.pair().await.unwrap();
     let link = offer.qr_payload().encode();
 
     // The phone: only this crate's remote API, on its own data directory.

@@ -136,8 +136,6 @@ pub struct ShareState {
 pub struct DeviceEntry {
     pub id: String,
     pub label: String,
-    /// `read`, `edit` or `full`.
-    pub profile: String,
     /// `desktop`, `phone`, `tablet` or `other`.
     pub kind: String,
     /// Unix seconds.
@@ -284,13 +282,12 @@ impl RemoteShare {
         self.inner.watch(sink).await
     }
 
-    /// Opens a pairing offer for a device that will get `profile` (`read`,
-    /// `edit` or `full`). One offer is open at a time: a new one replaces the
-    /// last. Sharing must be online. With `egress` the device may also send
-    /// its model traffic through this computer.
-    pub async fn pair(&self, profile: String, egress: bool) -> Result<PairOffer, ShareError> {
+    /// Opens a pairing offer for a device. One offer is open at a time: a new
+    /// one replaces the last. Sharing must be online. With `egress` the device
+    /// may also send its model traffic through this computer.
+    pub async fn pair(&self, egress: bool) -> Result<PairOffer, ShareError> {
         self.inner
-            .pair(profile, egress)
+            .pair(egress)
             .await
             .map(|inner| PairOffer { inner })
     }
@@ -480,8 +477,7 @@ impl PairRequest {
         self.inner.device_id()
     }
 
-    /// Stores the device under `name` (empty keeps the name it gave) with the
-    /// offer's profile.
+    /// Stores the device under `name` (empty keeps the name it gave).
     pub async fn approve(&self, name: String) -> Result<DeviceEntry, ShareError> {
         self.inner.approve(name).await
     }

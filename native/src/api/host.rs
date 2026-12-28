@@ -154,8 +154,8 @@ impl BubblePawHost {
 
     /// Opens a host this device paired with (`list_saved_hosts`), through the
     /// address it was paired at. The handle has the same calls and
-    /// notifications as a local one, limited by the profile the host granted;
-    /// it counts as attached, and closing it only ends this session.
+    /// notifications as a local one; it counts as attached, and closing it
+    /// only ends this session.
     pub async fn connect_saved(
         data_dir: String,
         host_id: String,

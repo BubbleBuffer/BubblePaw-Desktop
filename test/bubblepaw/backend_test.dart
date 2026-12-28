@@ -726,29 +726,6 @@ void main() {
     await expectLater(backend.send('s1', 'hello'), throwsA(isA<KitFailed>()));
   });
 
-  test('an older host profile refusal shows the host message', () async {
-    final peer = _BackendPeer();
-    final backend = await peer.connect();
-    addTearDown(() => peer.close(backend));
-    peer.handler = (method, params) => switch (method) {
-      'run.start' => _RpcFailure(
-        'Host profile does not permit $method',
-        -32003,
-      ),
-      _ => peer.defaultResponse(method, params),
-    };
-    await expectLater(
-      backend.send('s1', 'hello'),
-      throwsA(
-        isA<KitDenied>().having(
-          (error) => error.message,
-          'message',
-          'Host profile does not permit run.start',
-        ),
-      ),
-    );
-  });
-
   test('config.set typed errors reach the caller with code and data', () async {
     final peer = _BackendPeer();
     final backend = await peer.connect();

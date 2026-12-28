@@ -53,7 +53,6 @@ class FakeRequest implements PairingRequest {
     final entry = DeviceEntry(
       id: deviceId,
       label: name,
-      profile: 'full',
       kind: 'phone',
       pairedAt: BigInt.from(1),
       egress: true,
@@ -359,7 +358,6 @@ SavedHostEntry fakeSavedHost({
   String id = 'HOST-A1B2-C3D4-E5F6',
   String label = 'Maya desktop',
   HostVia via = HostVia.relay,
-  String profile = 'edit',
   int? lastConnected,
   bool egress = false,
 }) => SavedHostEntry(
@@ -367,7 +365,6 @@ SavedHostEntry fakeSavedHost({
   label: label,
   address: 'wss://relay.example.com',
   via: via,
-  profile: profile,
   pairedAt: BigInt.from(1700000000),
   lastConnected: lastConnected == null ? null : BigInt.from(lastConnected),
   egress: egress,

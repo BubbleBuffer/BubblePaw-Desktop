@@ -96,7 +96,7 @@ void main() {
 
     // A host error keeps the kit's classification.
     await expectLater(
-      transport.request('session.view', {'session_id': 'nope'}),
+      transport.request('session.state', {'session_id': 'nope'}),
       throwsA(isA<BubblePawException>()),
     );
 

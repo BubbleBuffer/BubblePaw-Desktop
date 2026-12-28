@@ -111,9 +111,8 @@ abstract interface class RemoteAccess {
   Future<CloudflaredStatus> installCloudflared();
   Future<CloudflaredStatus> updateCloudflared();
 
-  /// Whether the `cloudflared` file can be chosen from here. Core allows it
-  /// only to the person at this computer, never to a device that reached the
-  /// host remotely, so a saved host or a phone does not offer it.
+  /// Whether the `cloudflared` file can be chosen from here; false on a
+  /// device with no host of its own to share.
   bool get canChooseCloudflared;
 
   /// Chooses the `cloudflared` at [path], or with null goes back to the
@@ -188,11 +187,8 @@ class NativeRemoteAccess implements RemoteAccess {
   Future<void> stop() => _share.stop();
 
   @override
-  Future<PairingOffer> pair() async => _NativeOffer(
-    // Profile levels are going away in Core; until then a paired device is a
-    // full remote that may send its model traffic through this computer.
-    await _share.pair(profile: 'full', egress: true),
-  );
+  Future<PairingOffer> pair() async =>
+      _NativeOffer(await _share.pair(egress: true));
 
   @override
   Future<List<DeviceEntry>> devices() => _share.devices();

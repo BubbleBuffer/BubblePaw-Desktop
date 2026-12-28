@@ -689,7 +689,10 @@ ApprovalState _approvalState(Object? value) => switch (value) {
 List<PlanItem> _plan(Object? value) => [
   for (final (index, item) in _maps(value).indexed)
     PlanItem(
-      id: 'bubblepaw:todo:$index',
+      id: switch (item['id']) {
+        final int id => 'bubblepaw:todo:$id',
+        _ => 'bubblepaw:todo:$index',
+      },
       text: _string(item, 'text'),
       state: item['status'] == 'done'
           ? PlanItemState.done

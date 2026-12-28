@@ -401,21 +401,6 @@ void main() {
       expect(change.restartNeeded, isTrue);
     });
 
-    test('a profile refusal says which profile is needed', () async {
-      final host = _Raw().fail(const RpcRefusal(-32003, 'profile too small'));
-      await expectLater(
-        TransportHostSettings(
-          _Transport(),
-          rawRequest: host.call,
-        ).setProviderKey('openrouter', marker),
-        throwsA(
-          isA<HostSettingsException>()
-              .having((e) => e.code, 'code', profileRefusedCode)
-              .having((e) => e.message, 'message', contains('Full profile')),
-        ),
-      );
-    });
-
     test('a host without the method is told apart', () async {
       final host = _Raw().fail(const RpcRefusal(-32601, 'method not found'));
       await expectLater(

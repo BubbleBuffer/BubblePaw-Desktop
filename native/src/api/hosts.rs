@@ -107,8 +107,6 @@ pub struct SavedHostEntry {
     pub label: String,
     pub address: String,
     pub via: HostVia,
-    /// `read`, `edit` or `full`; empty for hosts saved before grants were kept.
-    pub profile: String,
     /// Unix seconds.
     pub paired_at: Option<u64>,
     /// Unix seconds of the last successful connection.
@@ -124,10 +122,6 @@ impl From<SavedHost> for SavedHostEntry {
             label: host.label,
             address: host.address.url().to_owned(),
             via: via(&host.address),
-            profile: host
-                .profile
-                .map(|profile| format!("{profile:?}").to_lowercase())
-                .unwrap_or_default(),
             paired_at: host.paired_at,
             last_connected: host.last_connected,
             egress: host.egress,

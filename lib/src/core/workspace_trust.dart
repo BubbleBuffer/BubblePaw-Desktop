@@ -1,7 +1,7 @@
 // Workspace trust (Core v0.14.0): which workspaces the user trusts, and the
 // notice a new session carries while its workspace's project config is
 // skipped for want of trust. `workspace_trust.list`, `.trust` and `.revoke`
-// are for local Full callers only, so a paired remote host has none of this.
+// are wired for this computer's host only, so a paired remote host has none of this.
 
 import 'dart:async';
 

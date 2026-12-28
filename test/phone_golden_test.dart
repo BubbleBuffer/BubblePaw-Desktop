@@ -189,12 +189,10 @@ void main() {
       ),
   };
   const themes = {'light': Brightness.light, 'dark': Brightness.dark};
-  // Core v0.13.0: the Models page of a saved host, by the profile this device
-  // holds on it (buttons unavailable below Full) and the key dialog.
-  const keyScenes = <String, ({String profile, String? open})>{
-    'phone-models-keys': (profile: 'full', open: null),
-    'phone-models-key-add': (profile: 'full', open: 'openrouter'),
-    'phone-models-key-blocked': (profile: 'edit', open: null),
+  // Core v0.13.0: the Models page of a saved host and the key dialog.
+  const keyScenes = <String, String?>{
+    'phone-models-keys': null,
+    'phone-models-key-add': 'openrouter',
   };
   for (final scene in keyScenes.entries) {
     for (final theme in themes.entries) {
@@ -206,10 +204,7 @@ void main() {
         addTearDown(
           tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
         );
-        final host = fakeSavedHost(
-          profile: scene.value.profile,
-          lastConnected: 1700000100,
-        );
+        final host = fakeSavedHost(lastConnected: 1700000100);
         final controller = Played(hostLinks: FakeHostLinks(hosts: [host]))
             .controller(
               localHost: false,
@@ -244,7 +239,7 @@ void main() {
         }
         await _tap(tester, 'rail-settings');
         await _tap(tester, 'settings-nav-models');
-        final open = scene.value.open;
+        final open = scene.value;
         if (open != null) {
           await _tap(tester, 'key-button-$open');
           await tester.enterText(
