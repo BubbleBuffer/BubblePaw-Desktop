@@ -18,6 +18,8 @@ import 'host_failure.dart';
 import 'preferences.dart';
 import 'scripted.dart';
 import 'files/host_files.dart';
+import 'files/drafts_store.dart';
+import 'files/files_controller.dart' show Drafts;
 import 'remote/host_links.dart';
 import 'remote/hosts_controller.dart';
 import 'remote/phone_remote_access.dart';
@@ -222,6 +224,7 @@ class HostController extends ChangeNotifier {
     this.starter,
     this.linksFactory,
     this.remoteStarter,
+    this.draftsStoreFor,
     this.localHost = true,
     this.phoneAccess,
     this.scripted = false,
@@ -262,6 +265,10 @@ class HostController extends ChangeNotifier {
   /// Connects to a saved host. Null connects through the native crate.
   final RemoteStarter? remoteStarter;
 
+  /// Where each host's unsaved file drafts are kept; null keeps them in
+  /// memory only.
+  final DraftsStore Function(String hostKey)? draftsStoreFor;
+
   HostLinks? _links;
   String? _linksDirectory;
   HostsController? _hosts;
@@ -279,6 +286,7 @@ class HostController extends ChangeNotifier {
   ProjectRailState? _remoteRail;
   HostSettings? _remoteSettings;
   HostFiles? _remoteFiles;
+  final Map<String, Drafts> _drafts = {};
   Stream<ChatSummary>? _remoteCreatedChats;
   Future<void> Function()? _remoteDispose;
   int _remoteGeneration = 0;
@@ -447,6 +455,26 @@ class HostController extends ChangeNotifier {
   /// The open host's files calls, or null when it has none.
   HostFiles? get files => _remoteFiles ?? _files;
 
+  /// The drafts of the open host, loaded from its store when it has one.
+  Drafts get drafts {
+    final key = draftsHostKey;
+    return _drafts.putIfAbsent(
+      key,
+      () => Drafts(store: draftsStoreFor?.call(key)),
+    );
+  }
+
+  /// Which host's drafts file belongs to the open host.
+  String get draftsHostKey =>
+      _openHostId == null ? 'local' : 'host-$_openHostId';
+
+  /// Writes every host's pending drafts now, such as when the app hides.
+  Future<void> flushDrafts() async {
+    for (final drafts in _drafts.values.toList()) {
+      await drafts.flush();
+    }
+  }
+
   /// The hosts this device can open; null when there is no such side (the
   /// scripted backend).
   HostsController? get hosts {
@@ -609,6 +637,13 @@ class HostController extends ChangeNotifier {
   }
 
   void _hostForgotten(String id) {
+    final key = 'host-$id';
+    final drafts = _drafts.remove(key);
+    final store = draftsStoreFor?.call(key);
+    unawaited(() async {
+      if (drafts != null) await drafts.discard();
+      if (store != null) await store.remove();
+    }());
     if (_openHostId == id) unawaited(openLocalHost());
   }
 
@@ -927,6 +962,7 @@ class HostController extends ChangeNotifier {
 
   /// Ends the host. Call when the window closes.
   Future<void> close() async {
+    await flushDrafts();
     _generation++;
     await _stopBackend();
   }
@@ -948,6 +984,10 @@ class HostController extends ChangeNotifier {
     final remote = _remoteDispose;
     if (remote != null) unawaited(_quietly(remote));
     _hosts?.dispose();
+    for (final drafts in _drafts.values) {
+      unawaited(drafts.flush());
+    }
+    _drafts.clear();
     if (dispose != null) unawaited(_quietly(dispose));
     super.dispose();
   }

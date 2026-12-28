@@ -19,6 +19,7 @@ import 'src/feedback/log_buffer.dart';
 import 'src/feedback/shake_sensor.dart';
 import 'src/host_controller.dart';
 import 'src/platform/phone_services.dart';
+import 'src/platform/drafts_store.dart';
 import 'src/platform/qr_scan_page.dart';
 import 'src/remote/link_scanner.dart';
 
@@ -34,6 +35,7 @@ Future<void> main() async {
   linkScanner = scanQrCode;
   final controller = HostController(
     store: ConfigStore(directory),
+    draftsStoreFor: (hostKey) => FileDraftsStore(directory, hostKey),
     log: LogBuffer.instance,
     localHost: false,
   );

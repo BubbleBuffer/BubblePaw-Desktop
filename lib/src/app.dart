@@ -23,7 +23,7 @@ import 'files/files_controller.dart';
 import 'files/files_kind.dart';
 import 'files/files_pane.dart';
 import 'files/host_files.dart';
-import 'files/host_path.dart' show isAbsolute, join;
+import 'files/host_path.dart' show isAbsolute, join, nameOf;
 import 'guarded_backend.dart';
 import 'host_controller.dart';
 import 'search/chat_search.dart' show ChatSearchController, ChatSearcher;
@@ -97,7 +97,13 @@ class _BubblePawAppState extends State<BubblePawApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        if (state != AppLifecycleState.resumed) {
+          unawaited(widget.controller.flushDrafts());
+        }
+      },
       onExitRequested: () async {
+        await widget.controller.flushDrafts();
         await widget.controller.close();
         return AppExitResponse.exit;
       },
@@ -382,6 +388,7 @@ class _AppShellState extends State<AppShell> {
       remoteSearch: controller.remoteSearch,
       remoteName: controller.openHost?.label ?? 'Host',
       files: controller.files,
+      drafts: controller.drafts,
       finishedTurnsOpen: controller.prefs.turnLayout == TurnLayoutSetting.open,
       mascot: controller.prefs.mascot,
       openLink: widget.services.open,
@@ -484,6 +491,7 @@ class _AppShellState extends State<AppShell> {
         remoteSearch: controller.remoteSearch,
         remoteName: controller.openHost?.label ?? 'Host',
         files: controller.files,
+        drafts: controller.drafts,
         finishedTurnsOpen:
             controller.prefs.turnLayout == TurnLayoutSetting.open,
         mascot: controller.prefs.mascot,
@@ -514,6 +522,7 @@ class Workbench extends StatefulWidget {
     this.remoteSearch,
     this.remoteName = 'Host',
     this.files,
+    required this.drafts,
     this.localSearch,
     this.localWorkspaceOf,
     this.onOpenChatIn,
@@ -591,6 +600,9 @@ class Workbench extends StatefulWidget {
   /// scripted one).
   final HostFiles? files;
 
+  /// The open host's unsaved drafts, kept in memory and on disk.
+  final Drafts drafts;
+
   @override
   State<Workbench> createState() => _WorkbenchState();
 }
@@ -608,11 +620,6 @@ class _WorkbenchState extends State<Workbench> {
       ? ChatSearchController(searcher: widget.localSearch!)
       : null;
 
-  final _localKey = GlobalKey(debugLabel: 'local workbench');
-  final _remoteKey = GlobalKey<RemoteWorkbenchState>(
-    debugLabel: 'remote workbench',
-  );
-  final Drafts _drafts = Drafts();
   final FilesBack _filesBack = FilesBack();
   final Map<String, FilesController> _files = {};
   final Map<String, String?> _fileSessions = {};
@@ -659,6 +666,7 @@ class _WorkbenchState extends State<Workbench> {
       controller.dispose();
     }
     _files.clear();
+    unawaited(widget.drafts.flush());
     _filesBack.dispose();
     _workspace?.dispose();
     super.dispose();
@@ -688,11 +696,13 @@ class _WorkbenchState extends State<Workbench> {
     String tabId, {
     String? sessionId,
     String? openPath,
+    int? openLine,
   }) {
-    final controller = FilesController(widget.files!, drafts: _drafts);
+    final controller = FilesController(widget.files!, drafts: widget.drafts);
     _files[tabId] = controller;
     _fileSessions[tabId] = sessionId;
-    unawaited(_startFiles(controller, tabId, sessionId, openPath));
+    controller.addListener(() => _syncTabTitle(tabId, controller));
+    unawaited(_startFiles(controller, tabId, sessionId, openPath, openLine));
     return controller;
   }
 
@@ -701,10 +711,25 @@ class _WorkbenchState extends State<Workbench> {
     String tabId,
     String? sessionId,
     String? openPath,
+    int? openLine,
   ) async {
     await controller.start(sessionId: sessionId);
     if (!identical(_files[tabId], controller)) return;
-    if (openPath != null) await controller.openFile(openPath);
+    if (openPath != null) await controller.openFile(openPath, line: openLine);
+  }
+
+  /// Keeps the tab's title and unsaved mark in step with its file.
+  void _syncTabTitle(String tabId, FilesController controller) {
+    final workspace = _workspace;
+    if (workspace == null) return;
+    final tab = workspace.layout.tabs.where((t) => t.id == tabId).firstOrNull;
+    if (tab == null) return;
+    final path = controller.filePath;
+    final title = path == null ? filesKind.label : nameOf(path);
+    final unsaved = controller.hasDraft;
+    if (path == null && tab.title == null && !unsaved) return;
+    if (tab.title == title && tab.unsaved == unsaved) return;
+    workspace.updateTab(tabId, title: title, unsaved: unsaved);
   }
 
   Widget _filesForTab(BuildContext context, WorkspaceTab tab) {
@@ -772,13 +797,14 @@ class _WorkbenchState extends State<Workbench> {
     return null;
   }
 
-  void _openPathInFiles(String path, {String? chatId}) {
+  void _openPathInFiles(String path, {String? chatId, int? line}) {
     final workspace = _workspace;
     if (workspace == null || widget.files == null) return;
     final sessionId = chatId ?? widget.backend.currentChat.value;
     final matching = _fileTab(path, first: false);
     if (matching != null) {
       workspace.activate(matching);
+      if (line != null) _files[matching]?.goToLine(line);
       _showWorkspace();
       return;
     }
@@ -791,7 +817,7 @@ class _WorkbenchState extends State<Workbench> {
             sessionId: _fileSessions[existing] ?? sessionId,
           );
       workspace.activate(existing);
-      unawaited(controller.openFile(path));
+      unawaited(controller.openFile(path, line: line));
       _showWorkspace();
       return;
     }
@@ -801,7 +827,12 @@ class _WorkbenchState extends State<Workbench> {
         .where((tab) => !before.contains(tab.id))
         .firstOrNull;
     if (added == null) return;
-    _makeFilesController(added.id, sessionId: sessionId, openPath: path);
+    _makeFilesController(
+      added.id,
+      sessionId: sessionId,
+      openPath: path,
+      openLine: line,
+    );
     _showWorkspace();
   }
 
@@ -809,6 +840,12 @@ class _WorkbenchState extends State<Workbench> {
   void _openFilesAtHome() {
     final workspace = _workspace;
     if (workspace == null || widget.files == null) return;
+    final existing = _fileTab(null, first: true);
+    if (existing != null) {
+      workspace.activate(existing);
+      _showWorkspace();
+      return;
+    }
     final before = {for (final tab in workspace.layout.tabs) tab.id};
     workspace.addPane(filesKind.id);
     final added = workspace.layout.tabs
@@ -819,46 +856,17 @@ class _WorkbenchState extends State<Workbench> {
     _showWorkspace();
   }
 
-  /// Shows the workspace beside the chat, as the kit's header button or
-  /// context meter would.
-  void _showWorkspace() {
-    if (widget.remoteRows != null && widget.remoteRail != null) {
-      final state = _remoteKey.currentState;
-      if (state != null) {
-        state.showWorkspace();
-      } else {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _remoteKey.currentState?.showWorkspace();
-        });
-      }
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final root = _localKey.currentContext;
-      if (root == null) return;
-      ChatHeader? header;
-      void visit(Element element) {
-        if (header != null) return;
-        final child = element.widget;
-        if (child is ChatHeader) {
-          header = child;
-          return;
-        }
-        element.visitChildren(visit);
-      }
-
-      root.visitChildElements(visit);
-      final found = header;
-      if (found != null && !found.workspaceShown) {
-        found.onToggleWorkspace?.call();
-      }
-    });
-  }
+  /// Shows the workspace beside the chat.
+  void _showWorkspace() => _workspace?.show();
 
   void _openFromChat(String target) {
     final path = _resolveFileTarget(target);
     if (path != null) _openPathInFiles(path);
+  }
+
+  void _openPathFromChat(String path, int? line) {
+    final resolved = _resolveFileTarget(path);
+    if (resolved != null) _openPathInFiles(resolved, line: line);
   }
 
   /// Ctrl+K (Cmd+K) puts the cursor in the search box, showing the rail
@@ -960,6 +968,7 @@ class _WorkbenchState extends State<Workbench> {
     onOpenFile: (edit) => _openFromChat(edit.diff.path),
     openEveryEdit: true,
     onLinkTap: _openLink,
+    onPathTap: _openPathFromChat,
     finishedActivityOpen: widget.finishedTurnsOpen,
     awaiting: (_) => Align(
       alignment: Alignment.centerLeft,
@@ -985,7 +994,6 @@ class _WorkbenchState extends State<Workbench> {
       Positioned.fill(
         child: widget.remoteRows != null && widget.remoteRail != null
             ? RemoteWorkbench(
-                key: _remoteKey,
                 backend: widget.backend,
                 rows: widget.remoteRows!,
                 state: widget.remoteRail!,
@@ -1011,56 +1019,51 @@ class _WorkbenchState extends State<Workbench> {
                   if (diff != null) _showDiff(diff);
                 },
               )
-            : KeyedSubtree(
-                key: _localKey,
-                child: AgentWorkbench(
-                  key: ValueKey(_openChatId),
-                  backend: widget.backend,
-                  initialChatId: _openChatId,
-                  railController: _rail,
-                  railSearch: _search == null
-                      ? null
-                      : Padding(
-                          padding: const EdgeInsets.only(bottom: Space.xs),
-                          child: ChatSearchBox(
-                            search: _search,
-                            showKeyHint: true,
-                          ),
+            : AgentWorkbench(
+                key: ValueKey(_openChatId),
+                backend: widget.backend,
+                initialChatId: _openChatId,
+                railController: _rail,
+                railSearch: _search == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: Space.xs),
+                        child: ChatSearchBox(
+                          search: _search,
+                          showKeyHint: true,
                         ),
-                  railSearchResults: _search == null
-                      ? null
-                      : (context, sessions, selectedId, select) =>
-                            ListenableBuilder(
-                              listenable: _search,
-                              builder: (context, _) => _search.active
-                                  ? ChatSearchResults(
-                                      search: _search,
-                                      hostName: 'this computer',
-                                      pathOf: widget.localWorkspaceOf,
-                                      selectedId: selectedId,
-                                      now: widget.now,
-                                      onSelect: (chat) =>
-                                          _openResult(chat, select),
-                                    )
-                                  : sessions,
-                            ),
-                  workspaceName: widget.workspaceName,
-                  initials: widget.initials,
-                  workspaceController: _workspace,
-                  workspaceKinds: [if (widget.files != null) filesKind],
-                  workspacePaneBuilder: _workspace == null
-                      ? null
-                      : _filesForTab,
-                  now: widget.now,
-                  onSettings: widget.onSettings,
-                  onSwitchWorkspace: _openWorkspaceMenu,
-                  onReviewApproval: (approval) {
-                    final diff = approval.diff;
-                    if (diff != null) _showDiff(diff);
-                  },
-                  transcriptActions: _transcriptActions,
-                  emptyPicture: _emptyCat,
-                ),
+                      ),
+                railSearchResults: _search == null
+                    ? null
+                    : (context, sessions, selectedId, select) =>
+                          ListenableBuilder(
+                            listenable: _search,
+                            builder: (context, _) => _search.active
+                                ? ChatSearchResults(
+                                    search: _search,
+                                    hostName: 'this computer',
+                                    pathOf: widget.localWorkspaceOf,
+                                    selectedId: selectedId,
+                                    now: widget.now,
+                                    onSelect: (chat) =>
+                                        _openResult(chat, select),
+                                  )
+                                : sessions,
+                          ),
+                workspaceName: widget.workspaceName,
+                initials: widget.initials,
+                workspaceController: _workspace,
+                workspaceKinds: [if (widget.files != null) filesKind],
+                workspacePaneBuilder: _workspace == null ? null : _filesForTab,
+                now: widget.now,
+                onSettings: widget.onSettings,
+                onSwitchWorkspace: _openWorkspaceMenu,
+                onReviewApproval: (approval) {
+                  final diff = approval.diff;
+                  if (diff != null) _showDiff(diff);
+                },
+                transcriptActions: _transcriptActions,
+                emptyPicture: _emptyCat,
               ),
       ),
       if (_review != null)

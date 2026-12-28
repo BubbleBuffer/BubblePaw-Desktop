@@ -144,13 +144,6 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
   bool get _canContext =>
       widget.backend.capabilities.has(KitCapability.context);
 
-  /// Shows the workspace beside the chat, as an edit row or a link from the
-  /// chat asks for.
-  void showWorkspace() {
-    if (!mounted || !_hasWorkspace) return;
-    _showWorkspace(true);
-  }
-
   @override
   void initState() {
     super.initState();
@@ -162,6 +155,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
     if (_search != null && !widget.startOnList) {
       HardwareKeyboard.instance.addHandler(_onKey);
     }
+    _attachWorkspaceController(widget.workspaceController);
     unawaited(_refresh());
   }
 
@@ -201,6 +195,10 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
       oldWidget.back?.removeListener(_onBackChanged);
       widget.back?.addListener(_onBackChanged);
     }
+    if (!identical(oldWidget.workspaceController, widget.workspaceController)) {
+      oldWidget.workspaceController?.removeListener(_workspaceRequested);
+      _attachWorkspaceController(widget.workspaceController);
+    }
     if (oldWidget.initialChatId != widget.initialChatId &&
         widget.initialChatId != null) {
       _selected = widget.initialChatId;
@@ -227,6 +225,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
   void dispose() {
     _rail.removeListener(_syncBars);
     widget.back?.removeListener(_onBackChanged);
+    widget.workspaceController?.removeListener(_workspaceRequested);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _search?.dispose();
     _workspaceFocus.dispose();
@@ -346,6 +345,25 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
       _hasWorkspace && _workspaceShown && (!_oneAtATime || _workspaceInFront);
 
   void _toggleWorkspace() => _showWorkspace(!_workspaceVisible);
+
+  void _attachWorkspaceController(WorkspaceController? controller) {
+    controller?.addListener(_workspaceRequested);
+    _takeWorkspaceRequest();
+  }
+
+  void _workspaceRequested() {
+    if (!_hasWorkspace) return;
+    final shown = widget.workspaceController?.takeShownRequest();
+    if (shown != null) _showWorkspace(shown);
+  }
+
+  void _takeWorkspaceRequest() {
+    if (!_hasWorkspace) return;
+    final shown = widget.workspaceController?.takeShownRequest();
+    if (shown == null) return;
+    _workspaceShown = shown;
+    _workspaceInFront = shown;
+  }
 
   void _showWorkspace(bool shown) {
     if (shown && !_workspaceVisible) {
