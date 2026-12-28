@@ -236,7 +236,7 @@ class PairDialog extends StatelessWidget {
         ),
         const Gap(Space.md),
         Text(
-          'You can revoke the device later in Share this host.',
+          'You can revoke the device later.',
           style: ts(
             theme.typeScale.uiSmall,
             theme.muted,

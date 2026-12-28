@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the commit `5c500f37` (a trial; a release tag before it is merged). `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the commit `e40a3aa8` (a trial; a release tag before it is merged). `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `surface.dart` pages
 drawn from data. The BubblePaw backend is the app's own, in `lib/src/bubblepaw/`. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -169,7 +169,7 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
     app preferences in `preferences.json` (`AppPrefs`), beside `config.json`, and apply
     at once. Each row's line follows its switch: Open at login adds that remote access only works while BubblePaw runs, Start in the tray says it starts hidden at login (or Needs Open at login), and Keep running says closing hides to the tray or, when off, quits. No tray on the system: the Keep switch is off and closing quits. Turn
     layout reaches the transcript as `TranscriptActions.finishedActivityOpen`: a running turn is always open, and a turn the person opened or closed keeps that. Mascot (Auto, Bubbles or Baron) picks the cat. The phone shows the theme, the turn layout and the mascot.
-  - **Storage** (on the General page): the data directory, where the chats are stored. "Save and restart" writes `config.json` and opens the host again on the new directory (`HostController.setDataDirectory`); chats already stored in the old directory stay there.
+  - **Storage** (on the General page): the data directory, where the chats are stored. Save writes `config.json` and opens the host again on the new directory (`HostController.setDataDirectory`); chats already stored in the old directory stay there.
   - **Models**: the host's providers (kind, base URL, whether the host has a key and where it
     comes from, never the key) and their models with the Default mark or Make default (on hover or focus at
     desktop width, always at compact width). The default is the host setting `model.main`: the

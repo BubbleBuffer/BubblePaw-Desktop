@@ -135,7 +135,7 @@ Surface generalSurface(HostController controller, {bool phone = false}) {
               label: 'Data directory',
               description:
                   'Where this app’s chats are stored. Do not share it with '
-                  'another BubblePaw host.',
+                  'another BubblePaw host. Saving restarts the host.',
               stacked: true,
               // Saving opens the host again on the new directory.
               trailing: FieldNode(
@@ -143,7 +143,7 @@ Surface generalSurface(HostController controller, {bool phone = false}) {
                 value: controller.formConfig.dataDirectory,
                 mono: true,
                 required: 'Enter the data directory to continue.',
-                save: 'Save and restart',
+                save: 'Save',
               ),
             ),
           ],

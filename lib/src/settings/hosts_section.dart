@@ -516,8 +516,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
           // an error: an expired code is when they are needed.
           hint: touch
               ? null
-              : 'On the host: Settings, Remote access, Share this host, Pair, '
-                    'Copy link.',
+              : 'On the host: Settings, Remote access, Pair, Copy link.',
           keepHint: true,
           error: touch ? null : _flow.error,
           invalid: _flow.error != null,
