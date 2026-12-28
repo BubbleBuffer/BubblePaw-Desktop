@@ -19,7 +19,7 @@ use bubblepaw_sdk::{
         RemoteStatus, TokenSource, TunnelLogin, TunnelMode,
     },
     tunnel_settings::CloudflaredInfo as ChosenInfo,
-    Client, ClientError, ConfigOptions, Profile,
+    Client, ClientError, ConfigOptions,
 };
 use tokio::sync::watch;
 
@@ -57,7 +57,6 @@ impl From<PairedDevice> for DeviceEntry {
         Self {
             id: device.id,
             label: device.label,
-            profile: format!("{:?}", device.profile).to_lowercase(),
             kind: format!("{:?}", device.kind).to_lowercase(),
             paired_at: device.paired_at,
             last_seen: device.last_seen,
@@ -429,27 +428,16 @@ impl Share {
         Ok(())
     }
 
-    /// Opens a pairing offer for a device that will get `profile` (`read`,
-    /// `edit` or `full`). One offer is open at a time: a new one replaces the
-    /// last. Sharing must be online. With `egress` the device may also send
-    /// its model traffic through this computer.
-    pub(crate) async fn pair(&self, profile: String, egress: bool) -> Result<Offer, ShareError> {
-        let profile = match profile.as_str() {
-            "read" => Profile::Read,
-            "edit" => Profile::Edit,
-            "full" => Profile::Full,
-            other => {
-                return Err(ShareError::other(format!(
-                    "unknown profile {other:?}; use read, edit or full"
-                )))
-            }
-        };
+    /// Opens a pairing offer for a device. One offer is open at a time: a new
+    /// one replaces the last. Sharing must be online. With `egress` the device
+    /// may also send its model traffic through this computer.
+    pub(crate) async fn pair(&self, egress: bool) -> Result<Offer, ShareError> {
         let guard = self.shared.server.lock().await;
         let server = guard
             .as_ref()
             .ok_or_else(|| ShareError::other("the host is not being shared"))?;
         let offer = server
-            .pair_with_egress(profile, egress)
+            .pair_with_egress(egress)
             .await
             .map_err(ShareError::other)?;
         Ok(Offer::new(offer))
@@ -883,8 +871,7 @@ impl Request {
         self.device_id.clone()
     }
 
-    /// Stores the device under `name` (empty keeps the name it gave) with the
-    /// offer's profile.
+    /// Stores the device under `name` (empty keeps the name it gave).
     pub(crate) async fn approve(&self, name: String) -> Result<DeviceEntry, ShareError> {
         let request = self.take().await?;
         let name = Some(name).filter(|name| !name.trim().is_empty());

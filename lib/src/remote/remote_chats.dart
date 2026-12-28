@@ -125,9 +125,6 @@ typedef RawRequest = Future<Object?> Function(
 /// How many matches one search page asks for.
 const searchPageSize = 100;
 
-/// The JSON-RPC code of a workspace the host refuses over the tunnel.
-const workspaceRefusedCode = -32003;
-
 /// A transport that hands every `session.list` answer to [rows] and passes
 /// everything through.
 class RowTapTransport implements BubblePawTransport {
@@ -153,23 +150,6 @@ class RowTapTransport implements BubblePawTransport {
   Future<void> dispose() => _inner.dispose();
 }
 
-/// The error for a workspace the host will not open a chat in: names the
-/// project and says what to do. [data] is the refusal's `data`, which
-/// carries `workspace`, the path the host refused.
-KitInvalid workspaceRefused(String requested, Object? data) {
-  final refused = switch (data) {
-    {'workspace': final String path} when path.isNotEmpty => path,
-    _ => requested,
-  };
-  final name = workspaceFolderName(refused);
-  return KitInvalid(
-    'This host will not start a chat in $name. Start one there from the '
-    'host itself, or choose another project.',
-    workspaceRefusedCode,
-    {'workspace': refused},
-  );
-}
-
 /// The kit's backend for a saved host, with each chat's status and project
 /// from the host's own rows.
 ///
@@ -181,9 +161,9 @@ KitInvalid workspaceRefused(String requested, Object? data) {
 /// - [createChat] with a project sends `session.open {workspace}` through
 ///   [rawRequest] (Core 0.10.2), because the kit's createChat sends no
 ///   workspace. The summary and the snapshot carry that path. A workspace
-///   the host refuses over the tunnel (-32003) throws a [KitInvalid] naming
-///   the project; there is no fallback to another one. Without a project the
-///   chat starts in the host's own workspace.
+///   the host refuses throws [KitDenied] with the host's own message; there
+///   is no fallback to another one. Without a project the chat starts in the
+///   host's own workspace.
 class RemoteBackend implements AgentBackend, BackendConstraintsProvider {
   RemoteBackend(
     this._inner,
@@ -344,16 +324,7 @@ class RemoteBackend implements AgentBackend, BackendConstraintsProvider {
         'title': ?title,
       });
     } on RpcRefusal catch (refusal) {
-      if (refusal.code != workspaceRefusedCode) {
-        throw const KitFailed('The host could not start the chat.');
-      }
-      throw switch (refusal.data) {
-        {'workspace': final String path} when path.isNotEmpty =>
-          workspaceRefused(workspace, refusal.data),
-        // An older host that still limits paired devices refuses without a
-        // workspace; show its own message.
-        _ => KitDenied(refusal.message),
-      };
+      throw KitDenied(refusal.message);
     }
     if (result is! Map || result['id'] is! String) {
       throw const KitFailed('The host sent an unexpected reply.');

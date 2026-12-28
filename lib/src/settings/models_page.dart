@@ -17,7 +17,6 @@ import 'package:flutter/widgets.dart';
 import '../core/host_settings.dart';
 import '../remote/hosts_controller.dart';
 import 'provider_key_dialog.dart';
-import 'remote_dialogs.dart' show profileName;
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
@@ -27,7 +26,6 @@ class ModelsPage extends StatefulWidget {
     required this.backend,
     required this.settings,
     this.hosts,
-    this.hostProfile,
     this.onBack,
   });
 
@@ -42,11 +40,6 @@ class ModelsPage extends StatefulWidget {
   /// whose own saved hosts are not listed here): the picker is not shown.
   final HostsController? hosts;
 
-  /// The pair profile (`read`, `edit` or `full`) this device holds on the saved
-  /// host being configured; null for this computer's own host, and empty for
-  /// a saved host that did not keep it. Keys are changed with the Full
-  /// profile only.
-  final String? hostProfile;
   final VoidCallback? onBack;
 
   @override
@@ -276,15 +269,6 @@ class _ModelsPageState extends State<ModelsPage> {
     unawaited(_load());
   }
 
-  /// Why this device cannot change keys on the host; null when it can, or
-  /// when the profile is not known (the host refuses what it must).
-  String? get _keyBlocked => switch (widget.hostProfile) {
-    final String profile when profile == 'read' || profile == 'edit' =>
-      'Changing a key needs the Full profile. This device has the '
-          '${profileName(profile)} profile on this host.',
-    _ => null,
-  };
-
   /// Sends [provider]'s model traffic through the saved host [id], or
   /// directly when [id] is null.
   Future<void> _setVia(String provider, String? id) async {
@@ -368,7 +352,6 @@ class _ModelsPageState extends State<ModelsPage> {
             ? null
             : _KeyState(
                 status: _keyStatus,
-                blocked: _keyBlocked,
                 restart: _keyRestart,
                 onEdit: _editKey,
               ),
@@ -418,16 +401,12 @@ const _viaKinds = {
 class _KeyState {
   const _KeyState({
     required this.status,
-    required this.blocked,
     required this.restart,
     required this.onEdit,
   });
 
   /// `providers.key.get` by provider; a provider missing here is unknown.
   final Map<String, ProviderKeyStatus> status;
-
-  /// Why this device cannot change keys; null when it can.
-  final String? blocked;
 
   /// Providers whose saved key applies after a restart.
   final Set<String> restart;
@@ -624,7 +603,6 @@ class _ProviderCard extends StatelessWidget {
     final keySet = status?.isSet ?? provider.keyPresent;
     final usable = keySet || !needsKey;
     final fromEnvironment = status?.source == ProviderKeySource.environment;
-    final blocked = controls?.blocked;
     final pill = StatusPill(
       keySet ? 'Key set' : 'No key',
       kind: keySet ? StatusKind.positive : StatusKind.attention,
@@ -633,14 +611,12 @@ class _ProviderCard extends StatelessWidget {
         ? null
         : Semantics(
             button: true,
-            enabled: blocked == null,
             label: '${keySet ? 'Edit' : 'Add'} key for ${provider.name}',
             excludeSemantics: true,
             child: Actions(
               actions: {
                 EditProviderKeyIntent: IntentAction<EditProviderKeyIntent>(
                   (_, _) => controls.onEdit(provider),
-                  enabled: (_) => blocked == null,
                 ),
               },
               child: Button.secondary(
@@ -715,11 +691,6 @@ class _ProviderCard extends StatelessWidget {
                   _Hint(
                     'Saved. The host applies the key after it restarts.',
                     key: ValueKey('provider-key-restart-${provider.name}'),
-                  ),
-                if (blocked != null)
-                  _Hint(
-                    blocked,
-                    key: ValueKey('provider-key-blocked-${provider.name}'),
                   ),
                 if (provider.models.isEmpty)
                   Padding(

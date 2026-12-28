@@ -20,7 +20,6 @@ final _office = fakeSavedHost(
 final _studio = fakeSavedHost(
   id: 'STUD-4444-5555-6666',
   label: 'Studio mini',
-  profile: 'read',
 );
 final _shed = fakeSavedHost(
   id: 'SHED-7777-8888-9999',

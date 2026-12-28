@@ -57,7 +57,7 @@ sleep 2
 # open on fd 3 lets this script answer when the test reports the number.
 mkfifo "$work/pair.in"
 exec 3<>"$work/pair.in"
-bp remote pair --profile full --json <&3 > "$out/pair.log" 2> "$out/pair.err" &
+bp remote pair --json <&3 > "$out/pair.log" 2> "$out/pair.err" &
 payload=
 for _ in $(seq 1 30); do
   payload=$(python3 - "$out/pair.log" <<'PY'

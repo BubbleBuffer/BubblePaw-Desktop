@@ -149,14 +149,10 @@ void main() {
 
   group('a new chat in a project', () {
     final requests = <(String, Map<String, Object?>)>[];
-    final refused = <String>{};
 
     Future<Object?> raw(String method, Map<String, Object?> params) async {
       requests.add((method, params));
       final path = params['workspace']! as String;
-      if (refused.contains(path)) {
-        throw RpcRefusal(workspaceRefusedCode, 'refused', {'workspace': path});
-      }
       return {
         'id': 'new-1',
         'title': 'New chat',
@@ -167,7 +163,6 @@ void main() {
 
     setUp(() {
       requests.clear();
-      refused.clear();
     });
 
     test(
@@ -213,40 +208,17 @@ void main() {
       expect(requests, isEmpty);
     });
 
-    test('a refusal names the project and starts no chat', () async {
-      refused.add('/home/maya/garden-api');
-      final inner = _Inner();
-      final rows = RemoteChatRows();
-      final backend = RemoteBackend(inner, rows, rawRequest: raw);
-
-      await expectLater(
-        backend.createChat(workspace: '/home/maya/garden-api'),
-        throwsA(
-          isA<KitInvalid>()
-              .having((e) => e.hostCode, 'hostCode', -32003)
-              .having(
-                (e) => e.message,
-                'message',
-                allOf(
-                  contains('garden-api'),
-                  contains('choose another project'),
-                ),
-              ),
-        ),
-      );
-      expect(inner.created, isEmpty);
-      expect(rows.of('new-1'), isNull);
-    });
-
     test(
-      'an older host refusal without a path shows its own message',
+      'an older host refusal shows its own message',
       () async {
+        final inner = _Inner();
+        final rows = RemoteChatRows();
         final backend = RemoteBackend(
-          _Inner(),
-          RemoteChatRows(),
+          inner,
+          rows,
           rawRequest: (method, params) async => throw const RpcRefusal(
-            workspaceRefusedCode,
-            'Host profile does not permit session.open',
+            -32003,
+            'The host refused this workspace.',
           ),
         );
         await expectLater(
@@ -255,28 +227,14 @@ void main() {
             isA<KitDenied>().having(
               (e) => e.message,
               'message',
-              allOf(
-                contains('Host profile does not permit session.open'),
-                isNot(contains('garden-api')),
-              ),
+              'The host refused this workspace.',
             ),
           ),
         );
+        expect(inner.created, isEmpty);
+        expect(rows.of('new-1'), isNull);
       },
     );
-
-    test('another host error is a plain failure, not a refusal', () async {
-      final backend = RemoteBackend(
-        _Inner(),
-        RemoteChatRows(),
-        rawRequest: (method, params) async =>
-            throw const RpcRefusal(-32000, 'broke'),
-      );
-      await expectLater(
-        backend.createChat(workspace: '/home/maya/garden-api'),
-        throwsA(isA<KitFailed>()),
-      );
-    });
   });
 
   group('title search', () {

@@ -176,8 +176,7 @@ class RemoteFixture {
     bool waitingFor = true,
     bool context = false,
     this.titleSearch = true,
-    String profile = 'edit',
-  }) : host = fakeSavedHost(lastConnected: 1700000100, profile: profile),
+  }) : host = fakeSavedHost(lastConnected: 1700000100),
        backend = ListedBackend(sampleRemoteChats, context: context) {
     rows.absorb(sampleRemoteRows(waitingFor: waitingFor));
   }
@@ -195,7 +194,7 @@ class RemoteFixture {
   /// The params of each `session.open` the app sent with a workspace.
   final opened = <Map<String, Object?>>[];
 
-  /// Workspaces the host refuses over the tunnel (-32003).
+  /// Workspaces the host refuses.
   final refused = <String>{};
 
   /// The host's answer to a raw request: opens a chat in the workspace, or
@@ -209,7 +208,10 @@ class RemoteFixture {
     opened.add(params);
     final path = params['workspace']! as String;
     if (refused.contains(path)) {
-      throw RpcRefusal(workspaceRefusedCode, 'refused', {'workspace': path});
+      throw RpcRefusal(
+        -32000,
+        'workspace $path must be an existing directory',
+      );
     }
     return {
       'id': 'new-${opened.length}',

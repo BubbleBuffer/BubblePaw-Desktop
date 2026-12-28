@@ -1,8 +1,7 @@
 // Provider keys (Core v0.13.0) on Settings > Models: the Add key and Edit key
-// dialog, Remove key, the environment source, a saved host that does not give
-// this device the Full profile, a host that refuses, a host without the
-// methods, and that a key value never stays anywhere in the app. Runs against
-// fake host settings: no host, no model.
+// dialog, Remove key, the environment source, a saved host, a host that
+// refuses, a host without the methods, and that a key value never stays
+// anywhere in the app. Runs against fake host settings: no host, no model.
 
 import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui_testing/bb_ui_testing.dart';
@@ -42,26 +41,25 @@ Played _host(FakeHostSettings settings, {ProviderSetup? providers}) => Played(
   settings: settings,
 );
 
-/// Settings > Models of this computer's host, or of a saved host this device
-/// holds [profile] on.
+/// Settings > Models of this computer's host, or of a saved host when [saved].
 Future<HostController> _models(
   WidgetTester tester,
   FakeHostSettings settings, {
-  String? profile,
+  bool saved = false,
   Size size = wide,
 }) async {
   final HostController controller;
-  if (profile == null) {
+  if (!saved) {
     controller = _host(settings).controller();
     await pumpApp(tester, controller, size: size);
   } else {
-    final saved = fakeSavedHost(profile: profile);
+    final host = fakeSavedHost();
     final remote = _host(settings);
-    controller = Played(hostLinks: FakeHostLinks(hosts: [saved]))
+    controller = Played(hostLinks: FakeHostLinks(hosts: [host]))
         .controller(remoteStarter: (links, id) => remote.start(sampleConfig));
     addTearDown(controller.close);
     await pumpApp(tester, controller, size: size);
-    await tester.runAsync(() => controller.openRemoteHost(saved.id));
+    await tester.runAsync(() => controller.openRemoteHost(host.id));
     await settle(tester);
   }
   await _show(tester, 'models');
@@ -76,12 +74,6 @@ Future<void> _enterKey(WidgetTester tester, String value) async {
 /// The field's controller, to look at after the dialog is gone.
 TextEditingController _fieldController(WidgetTester tester) =>
     editable(tester, 'key-field').controller;
-
-/// Whether the Add key or Edit key button of that key responds to a tap.
-bool _enabled(WidgetTester tester, String key) => takeControlInventory(
-  tester,
-  view: 'models',
-).controls.singleWhere((c) => c.key == key).enabled;
 
 void main() {
   group('Add key and Edit key', () {
@@ -340,71 +332,13 @@ void main() {
   });
 
   group('a saved host', () {
-    testWidgets('with the Full profile takes a key', (tester) async {
+    testWidgets('a saved host takes a key', (tester) async {
       final settings = keyedHostSettings();
-      await _models(tester, settings, profile: 'full');
-      expect(
-        find.byKey(const ValueKey('provider-key-blocked-openrouter')),
-        findsNothing,
-      );
+      await _models(tester, settings, saved: true);
       await _tap(tester, 'key-button-openrouter');
       await _enterKey(tester, markerKey);
       await _tap(tester, 'key-save');
       expect(settings.storedKeys['openrouter'], markerKey);
-    });
-
-    for (final profile in ['read', 'edit']) {
-      testWidgets('with the $profile profile shows the state and says why '
-          'the buttons do not work', (tester) async {
-        final settings = keyedHostSettings();
-        await _models(tester, settings, profile: profile);
-        final name = profile == 'read' ? 'Read' : 'Edit';
-        final reason =
-            'Changing a key needs the Full profile. This device has the '
-            '$name profile on this host.';
-        // The state is read (the Read profile may do that).
-        expect(settings.keyCalls, contains('get:openrouter'));
-        final card = find.byKey(const ValueKey('provider-openrouter'));
-        await tester.ensureVisible(card);
-        expect(
-          find.descendant(of: card, matching: find.text('No key')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: card, matching: find.text(reason)),
-          findsOneWidget,
-        );
-        // The buttons are there and unavailable, before any key is typed.
-        for (final provider in ['openrouter', 'deepseek', 'anthropic']) {
-          expect(find.byKey(ValueKey('key-button-$provider')), findsOneWidget);
-          expect(_enabled(tester, 'key-button-$provider'), isFalse);
-        }
-        await tester.tap(find.byKey(const ValueKey('key-button-openrouter')));
-        await settle(tester);
-        expect(find.text('Add key for openrouter'), findsNothing);
-        expect(settings.keyCalls.where((c) => !c.startsWith('get:')), isEmpty);
-      });
-    }
-
-    testWidgets('that kept no profile is left to refuse', (tester) async {
-      final settings = keyedHostSettings()
-        ..keyFails = const HostSettingsException(
-          "This device's profile does not allow changing provider keys. It "
-          'needs the Full profile.',
-          code: profileRefusedCode,
-        );
-      await _models(tester, settings, profile: '');
-      expect(
-        find.byKey(const ValueKey('provider-key-blocked-openrouter')),
-        findsNothing,
-      );
-      await _tap(tester, 'key-button-openrouter');
-      await _enterKey(tester, markerKey);
-      await _tap(tester, 'key-save');
-      // Core's refusal is shown in the dialog, which stays open.
-      expect(find.text('Add key for openrouter'), findsOneWidget);
-      expect(find.textContaining('It needs the Full profile.'), findsOneWidget);
-      expect(_markerOutsideField(), isEmpty);
     });
   });
 

@@ -12,7 +12,7 @@ use bubblepaw_sdk::{
 };
 use serde_json::json;
 
-use crate::api::host::{BubblePawHost, HostErrorKind};
+use crate::api::host::BubblePawHost;
 use crate::api::hosts::{self, SavedHostEntry};
 use crate::api::remote::*;
 use crate::host_setup;
@@ -111,8 +111,8 @@ impl Fixture {
     }
 
     /// Pairs a device the way two people comparing the same number would.
-    async fn pair(&self, name: &str, profile: &str) -> (RemoteConnect, DeviceEntry) {
-        let offer = self.share.pair(profile.into(), false).await.unwrap();
+    async fn pair(&self, name: &str) -> (RemoteConnect, DeviceEntry) {
+        let offer = self.share.pair(false).await.unwrap();
         let (pair, connect) = self.device(name, &offer.qr_payload());
         assert_eq!(pair.code, offer.code());
         let (pending, request) = tokio::join!(remote::pair(pair), offer.next_request());
@@ -128,7 +128,7 @@ impl Fixture {
 }
 
 #[tokio::test]
-async fn a_read_device_pairs_connects_and_is_revoked() {
+async fn a_device_pairs_connects_and_is_revoked() {
     let f = fixture().await;
     let off = f.share.state().await;
     assert_eq!(off.status, ShareStatus::Off);
@@ -141,8 +141,7 @@ async fn a_read_device_pairs_connects_and_is_revoked() {
     assert!(state.address.unwrap().starts_with("ws://127.0.0.1:"));
     assert!(f.share.devices().await.unwrap().is_empty());
 
-    let (connect, device) = f.pair("phone", "read").await;
-    assert_eq!(device.profile, "read");
+    let (connect, device) = f.pair("phone").await;
     assert_eq!(device.kind, "phone");
     assert_eq!(device.label, "Test phone");
     assert!(device.paired_at.is_some());
@@ -150,19 +149,18 @@ async fn a_read_device_pairs_connects_and_is_revoked() {
     let client = Client::connect_remote(connect.clone()).await.unwrap();
     let listed = client.call("session.list", json!({})).await.unwrap();
     assert!(listed.as_array().unwrap().is_empty());
-    // A read device is held to its profile.
-    match client
-        .call("config.set", json!({"key": "x", "value": 1}))
+    // A paired device may call host methods that older Core limited.
+    client
+        .call(
+            "config.set",
+            json!({"key": "agents.wake_debounce_ms", "value": 77}),
+        )
         .await
-    {
-        Err(ClientError::Rpc { code, .. }) => assert_eq!(code, -32003),
-        other => panic!("a read device must be refused config.set, got {other:?}"),
-    }
+        .unwrap();
 
     let devices = f.share.devices().await.unwrap();
     assert_eq!(devices.len(), 1);
     assert_eq!(devices[0].id, device.id);
-    assert_eq!(devices[0].profile, "read");
     assert_eq!(devices[0].kind, "phone");
     assert!(
         devices[0].last_seen.is_some(),
@@ -202,7 +200,7 @@ async fn a_wrong_code_a_decline_and_a_cancel_store_nothing() {
     f.started().await;
 
     // A wrong code with the right shape: refused, the offer stays open.
-    let offer = f.share.pair("read".into(), false).await.unwrap();
+    let offer = f.share.pair(false).await.unwrap();
     let (mut pair, _) = f.device("wrong", &offer.qr_payload());
     let first = if pair.code.starts_with('0') { '1' } else { '0' };
     pair.code = format!("{first}{}", &pair.code[1..]);
@@ -213,7 +211,7 @@ async fn a_wrong_code_a_decline_and_a_cancel_store_nothing() {
     offer.cancel();
 
     // Declined: the device learns it, nothing is stored.
-    let offer = f.share.pair("edit".into(), false).await.unwrap();
+    let offer = f.share.pair(false).await.unwrap();
     let (pair, _) = f.device("declined", &offer.qr_payload());
     let (pending, request) = tokio::join!(remote::pair(pair), offer.next_request());
     let pending = pending.unwrap();
@@ -225,7 +223,7 @@ async fn a_wrong_code_a_decline_and_a_cancel_store_nothing() {
     assert!(f.share.devices().await.unwrap().is_empty());
 
     // Cancelled: a waiting next_request returns None, so does a later one.
-    let offer = f.share.pair("read".into(), false).await.unwrap();
+    let offer = f.share.pair(false).await.unwrap();
     let (waiting, ()) = tokio::join!(offer.next_request(), async {
         tokio::time::sleep(Duration::from_millis(100)).await;
         offer.cancel();
@@ -238,9 +236,6 @@ async fn a_wrong_code_a_decline_and_a_cancel_store_nothing() {
         "a cancelled code is dead"
     );
     assert!(f.share.devices().await.unwrap().is_empty());
-
-    let bad = f.share.pair("root".into(), false).await.err().unwrap();
-    assert_eq!(bad.kind, ShareErrorKind::Other);
 
     f.host.close().await.unwrap();
     f.relay.shutdown().await;
@@ -285,7 +280,7 @@ async fn watch_reports_each_change_and_ends_when_sharing_stops() {
     assert_eq!(seen.last(), Some(&ShareStatus::Online));
 
     // A device tunnel changes the count.
-    let (connect, _) = f.pair("phone", "read").await;
+    let (connect, _) = f.pair("phone").await;
     let client = Client::connect_remote(connect).await.unwrap();
     client.call("session.list", json!({})).await.unwrap();
     let state = tokio::time::timeout(Duration::from_secs(5), shared.next_change(&mut cursor))
@@ -557,7 +552,7 @@ async fn the_device_key_exports_imports_and_regenerates() {
     // Regenerating on a host with a paired device clears it, stops sharing
     // and leaves it stopped.
     f.started().await;
-    let (_, device) = f.pair("phone", "read").await;
+    let (_, device) = f.pair("phone").await;
     assert_eq!(f.share.devices().await.unwrap().len(), 1);
     let change = f.share.regenerate_key().await.unwrap();
     assert_eq!(change.old_id.as_deref(), Some(key.id.as_str()));
@@ -571,7 +566,7 @@ async fn the_device_key_exports_imports_and_regenerates() {
 
     // Importing the old key back on a host with a paired device clears it too.
     f.started().await;
-    f.pair("tablet", "edit").await;
+    f.pair("tablet").await;
     let change = f
         .share
         .import_key(exported.display().to_string(), "pass phrase".into())
@@ -643,13 +638,13 @@ fn app_data(f: &Fixture) -> String {
 
 /// Pairs the app with the fixture's host as two people comparing the same
 /// number would, and returns the saved host.
-async fn pair_app(f: &Fixture, app: &str, profile: &str) -> SavedHostEntry {
-    pair_app_with(f, app, profile, false).await
+async fn pair_app(f: &Fixture, app: &str) -> SavedHostEntry {
+    pair_app_with(f, app, false).await
 }
 
 /// [`pair_app`], with the host's owner granting model traffic when `egress`.
-async fn pair_app_with(f: &Fixture, app: &str, profile: &str, egress: bool) -> SavedHostEntry {
-    let offer = f.share.pair(profile.into(), egress).await.unwrap();
+async fn pair_app_with(f: &Fixture, app: &str, egress: bool) -> SavedHostEntry {
+    let offer = f.share.pair(egress).await.unwrap();
     let link = offer.qr_payload();
     let (pairing, request) = tokio::join!(
         hosts::pair_with_host(app.to_owned(), link, "Test desktop".into()),
@@ -673,7 +668,7 @@ async fn model_traffic_is_granted_only_when_the_host_owner_allows_it() {
     let app = app_data(&f);
 
     // No grant by default: neither side reports one.
-    let plain = pair_app(&f, &app, "read").await;
+    let plain = pair_app(&f, &app).await;
     assert!(!plain.egress);
     let devices = f.share.devices().await.unwrap();
     assert_eq!(devices.len(), 1);
@@ -684,7 +679,7 @@ async fn model_traffic_is_granted_only_when_the_host_owner_allows_it() {
     let other = f.root.path().join("other").join("data");
     std::fs::create_dir_all(&other).unwrap();
     let other = other.display().to_string();
-    let granted = pair_app_with(&f, &other, "read", true).await;
+    let granted = pair_app_with(&f, &other, true).await;
     assert!(granted.egress);
     let listed = hosts::list_saved_hosts(other).await.unwrap();
     assert_eq!(listed.len(), 1);
@@ -716,10 +711,9 @@ async fn the_app_pairs_with_a_second_host_opens_it_and_lists_its_chats() {
         .await
         .unwrap();
 
-    let saved = pair_app(&f, &app, "edit").await;
+    let saved = pair_app(&f, &app).await;
     assert_eq!(saved.label, "Test PC");
     assert_eq!(saved.via, hosts::HostVia::Relay);
-    assert_eq!(saved.profile, "edit");
     assert!(saved.paired_at.is_some());
     assert!(saved.last_connected.is_none());
     assert!(saved.address.starts_with("ws://127.0.0.1:"));
@@ -785,7 +779,7 @@ async fn a_saved_host_searches_chat_titles_across_its_projects() {
             .await
             .unwrap();
     }
-    let saved = pair_app(&f, &app, "read").await;
+    let saved = pair_app(&f, &app).await;
     let remote = BubblePawHost::connect_saved(app.clone(), saved.id.clone())
         .await
         .unwrap();
@@ -841,56 +835,35 @@ async fn a_saved_host_searches_chat_titles_across_its_projects() {
 }
 
 #[tokio::test]
-async fn a_saved_host_opens_chats_only_in_workspaces_it_knows() {
+async fn a_saved_host_opens_a_chat_in_a_folder_no_chat_used_before() {
     let f = fixture().await;
     f.started().await;
     let app = app_data(&f);
-    let saved = pair_app(&f, &app, "edit").await;
+    let saved = pair_app(&f, &app).await;
     let remote = BubblePawHost::connect_saved(app.clone(), saved.id.clone())
         .await
         .unwrap();
 
-    // A chat in the host's default workspace; the list names that path as the
-    // host writes it (so it is a workspace the host knows).
-    remote
-        .call("session.open".into(), "{}".into())
-        .await
-        .unwrap();
-    let listed = remote
-        .call("session.list".into(), String::new())
-        .await
-        .unwrap();
-    let listed: serde_json::Value = serde_json::from_str(&listed).unwrap();
-    let known = listed[0]["workspace"]
-        .as_str()
-        .expect("the row names its workspace")
-        .to_owned();
+    // A folder no chat has used is accepted over the tunnel.
+    let elsewhere = f.root.path().join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    let elsewhere = elsewhere.canonicalize().unwrap();
     let opened = remote
         .call(
             "session.open".into(),
-            json!({"workspace": known}).to_string(),
+            json!({"workspace": elsewhere}).to_string(),
         )
         .await
         .unwrap();
     let opened: serde_json::Value = serde_json::from_str(&opened).unwrap();
     let id = opened["id"].as_str().expect("a session id").to_owned();
+    assert_eq!(
+        opened["workspace"].as_str(),
+        Some(elsewhere.to_str().unwrap()),
+        "{opened}"
+    );
 
-    // A path the host has never used is refused with -32003 and its path.
-    let elsewhere = f.root.path().join("elsewhere");
-    std::fs::create_dir_all(&elsewhere).unwrap();
-    let refused = remote
-        .call(
-            "session.open".into(),
-            json!({"workspace": elsewhere.display().to_string()}).to_string(),
-        )
-        .await
-        .unwrap_err();
-    assert_eq!(refused.kind, HostErrorKind::Rpc);
-    assert_eq!(refused.code, -32003);
-    let data = refused.data_json.expect("the refusal names the workspace");
-    assert!(data.contains("elsewhere"), "{data}");
-
-    // The list says what each chat waits for (null for a chat that does not).
+    // The list carries the new chat in that folder and says what it waits for.
     let listed = remote
         .call("session.list".into(), String::new())
         .await
@@ -902,6 +875,11 @@ async fn a_saved_host_opens_chats_only_in_workspaces_it_knows() {
         .iter()
         .find(|row| row["id"] == id.as_str())
         .expect("the new chat is listed");
+    assert_eq!(
+        row["workspace"].as_str(),
+        Some(elsewhere.to_str().unwrap()),
+        "{row}"
+    );
     assert!(row["waiting_for"].is_null(), "{row}");
     assert!(row.get("waiting_for").is_some(), "{row}");
 
@@ -915,7 +893,7 @@ async fn a_host_that_stopped_sharing_reads_offline_and_is_unreachable() {
     let f = fixture().await;
     f.started().await;
     let app = app_data(&f);
-    let saved = pair_app(&f, &app, "read").await;
+    let saved = pair_app(&f, &app).await;
     f.share.stop().await.unwrap();
     // Wait for the relay to drop the registration.
     let deadline = tokio::time::Instant::now() + Duration::from_secs(10);
@@ -953,7 +931,7 @@ async fn pairing_links_are_read_and_wrong_ones_are_refused() {
     let f = fixture().await;
     f.started().await;
     let app = app_data(&f);
-    let offer = f.share.pair("read".into(), false).await.unwrap();
+    let offer = f.share.pair(false).await.unwrap();
     let target = hosts::parse_pairing_link(offer.qr_payload()).unwrap();
     assert_eq!(target.via, hosts::HostVia::Relay);
     assert_eq!(Some(target.host_id.clone()), f.share.state().await.host_id);
