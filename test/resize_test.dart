@@ -257,23 +257,67 @@ void main() {
       await open(tester);
       tester.platformDispatcher.textScaleFactorTestValue = 1.5;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      tester.view.physicalSize = const Size(360, 480);
-      await settle(tester);
-      expect(tester.takeException(), isNull);
-      final buttons = find.descendant(
-        of: find.byType(DialogButtons),
-        matching: find.byType(Button),
-      );
-      expect(buttons, findsWidgets);
-      expect(
-        buttons.hitTestable().evaluate().length,
-        buttons.evaluate().length,
-      );
+      addTearDown(tester.view.resetViewInsets);
+      for (final (size, keyboard) in const [
+        (Size(360, 480), 0.0),
+        (Size(360, 480), 200.0),
+        (Size(780, 360), 0.0),
+      ]) {
+        tester.view.physicalSize = size;
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await settle(tester);
+        final where = '$size, keyboard $keyboard';
+        expect(tester.takeException(), isNull, reason: where);
+        final buttons = find.descendant(
+          of: find.byType(DialogButtons),
+          matching: find.byType(Button),
+        );
+        expect(buttons, findsWidgets);
+        for (var i = 0; i < buttons.evaluate().length; i++) {
+          final button = buttons.at(i);
+          // Next to a keyboard there may be no room for all of them at once.
+          if (keyboard > 0) await tester.ensureVisible(button);
+          await tester.pump();
+          expect(button.hitTestable(), findsOne, reason: where);
+        }
+      }
+      tester.view.resetViewInsets();
       // Pairing counts down until its dialog closes.
       final close = find.byKey(const ValueKey('dialog-close'));
       if (close.evaluate().isNotEmpty) {
         await tester.tap(close);
         await settle(tester);
+      }
+    });
+  }
+
+  for (final phone in const [false, true]) {
+    testWidgets('${phone ? 'the phone' : 'the rail'} reaches every host in a '
+        'low window', (tester) async {
+      final controller = Played(
+        hostLinks: FakeHostLinks(
+          hosts: [
+            for (var i = 0; i < 12; i++)
+              fakeSavedHost(id: 'host-$i', label: 'Studio $i'),
+          ],
+        ),
+      ).controller(localHost: !phone);
+      addTearDown(controller.close);
+      await pumpApp(tester, controller, size: const Size(780, 360));
+      final rail = find.byKey(const ValueKey('rail-show'));
+      if (rail.evaluate().isNotEmpty) await _tap(tester, 'rail-show');
+      await tester.tap(
+        phone
+            ? find.byKey(const ValueKey('phone-host-button'))
+            : find.text('project').first,
+      );
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      for (final key in const ['host-menu-item-host-0', 'host-menu-add']) {
+        final row = find.byKey(ValueKey(key));
+        await tester.ensureVisible(row);
+        await tester.pump();
+        expect(row.hitTestable(), findsOne, reason: key);
       }
     });
   }

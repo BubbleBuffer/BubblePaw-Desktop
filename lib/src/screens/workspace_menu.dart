@@ -154,13 +154,16 @@ class WorkspaceMenu extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: Space.xxs),
-                  child: menu == null
-                      ? _body(theme, const [])
-                      : ListenableBuilder(
-                          listenable: menu.listenable,
-                          builder: (context, _) =>
-                              _body(theme, menu.choices(), menu: menu),
-                        ),
+                  // A low window or many hosts: the rows scroll.
+                  child: SingleChildScrollView(
+                    child: menu == null
+                        ? _body(theme, const [])
+                        : ListenableBuilder(
+                            listenable: menu.listenable,
+                            builder: (context, _) =>
+                                _body(theme, menu.choices(), menu: menu),
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -284,8 +287,9 @@ class HostSheet extends StatelessWidget {
         ),
         AddHostIntent: IntentAction<AddHostIntent>((_, _) => hosts.onAdd()),
       },
-      child: Align(
+      child: Container(
         alignment: Alignment.bottomCenter,
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -339,20 +343,33 @@ class HostSheet extends StatelessWidget {
                         ],
                       ),
                     ),
-                    for (final choice in hosts.choices())
-                      SheetItem(
-                        key: ValueKey('host-menu-item-${choice.id ?? 'local'}'),
-                        label: choice.name,
-                        detail: choice.state,
-                        leading: _statusDot(theme, choice.dot),
-                        selected: choice.selected,
-                        intent: PickHostIntent(choice.id),
+                    // The title and Close stay; the hosts scroll.
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final choice in hosts.choices())
+                              SheetItem(
+                                key: ValueKey(
+                                  'host-menu-item-${choice.id ?? 'local'}',
+                                ),
+                                label: choice.name,
+                                detail: choice.state,
+                                leading: _statusDot(theme, choice.dot),
+                                selected: choice.selected,
+                                intent: PickHostIntent(choice.id),
+                              ),
+                            SheetItem(
+                              key: const ValueKey('host-menu-add'),
+                              label: 'Add a host',
+                              icon: Ico.plus,
+                              intent: const AddHostIntent(),
+                            ),
+                          ],
+                        ),
                       ),
-                    SheetItem(
-                      key: const ValueKey('host-menu-add'),
-                      label: 'Add a host',
-                      icon: Ico.plus,
-                      intent: const AddHostIntent(),
                     ),
                   ],
                 ),
