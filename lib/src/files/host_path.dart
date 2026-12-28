@@ -22,20 +22,23 @@ List<String> _split(String path, RegExp pattern) =>
 /// Joins [name] inside [folder] with the host's separator.
 ///
 /// A [name] that is already an absolute path, including a drive such as
-/// `C:\`, stays as it is.
+/// `C:\` at the drive root, stays as it is. Only [folder] decides whether
+/// the join is a Windows or a Unix one; a name with a colon or a backslash
+/// inside a Unix folder is one plain Unix name.
 String join(String folder, String name) {
   if (name.isEmpty) return folder;
-  if (_driveName.hasMatch(name) ||
-      name.startsWith('/') ||
-      name.startsWith(r'\')) {
-    return name;
-  }
+  if (name.startsWith('/')) return name;
+  if (folder == '/' && _driveName.hasMatch(name)) return name;
   if (folder.isEmpty) return name;
-  if (_isWindows(folder) || _isWindows(name)) {
+  if (_isWindows(folder)) {
     var base = folder;
     while (base.length > 1 && (base.endsWith(r'\') || base.endsWith('/'))) {
       base = base.substring(0, base.length - 1);
     }
+    while (name.startsWith(r'\') || name.startsWith('/')) {
+      name = name.substring(1);
+    }
+    if (name.isEmpty) return folder;
     return '$base\\$name';
   }
   var base = folder;
@@ -44,6 +47,13 @@ String join(String folder, String name) {
   }
   return base == '/' ? '/$name' : '$base/$name';
 }
+
+/// Whether [path] is absolute on its host: a Unix `/` path, a Windows drive
+/// path or a UNC path.
+bool isAbsolute(String path) =>
+    path.startsWith('/') ||
+    path.startsWith(r'\') ||
+    _drive.hasMatch(path);
 
 /// The breadcrumb from the root to the last part of [path].
 ///

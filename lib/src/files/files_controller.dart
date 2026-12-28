@@ -57,6 +57,8 @@ class FilesController extends ChangeNotifier {
   bool _fileLoading = false;
   bool _saving = false;
   bool _conflict = false;
+  bool _bom = false;
+  bool _crlf = false;
   FilesError? _fileError;
   bool _disposed = false;
 
@@ -74,6 +76,9 @@ class FilesController extends ChangeNotifier {
 
   /// Why the last folder request failed; the old folder stays reachable.
   FilesError? get folderError => _folderError;
+
+  /// Whether the host named a folder above the one on show.
+  bool get canUp => _folderParent != null;
 
   /// The open file's path; null when no file is open.
   String? get filePath => _filePath;
@@ -127,6 +132,15 @@ class FilesController extends ChangeNotifier {
     await _loadFolder(parent);
   }
 
+  /// Asks for the current folder again, keeping any open file.
+  Future<void> reloadFolder() async {
+    if (_folderPath != null) {
+      await _loadFolder(_folderPath);
+    } else if (_started) {
+      await _loadFolder(_requestedFolder);
+    }
+  }
+
   /// Reloads the open file from the host, keeping its draft, or the current
   /// folder when no file is open.
   Future<void> reload() async {
@@ -148,12 +162,25 @@ class FilesController extends ChangeNotifier {
     _fileLoading = true;
     _saving = false;
     _conflict = false;
+    _bom = false;
+    _crlf = false;
     _fileError = null;
     _notify();
     try {
       final file = await _files.read(sessionId: _sessionId, path: path);
       if (_disposed || ticket != _fileTicket) return;
-      _savedText = file.text;
+      var text = file.text;
+      _bom = text.startsWith('\uFEFF');
+      if (_bom) text = text.substring(1);
+      _crlf = false;
+      if (text.contains('\r\n')) {
+        final rest = text.replaceAll('\r\n', '');
+        if (!rest.contains('\n') && !rest.contains('\r')) {
+          _crlf = true;
+          text = text.replaceAll('\r\n', '\n');
+        }
+      }
+      _savedText = text;
       _fileVersion = file.version;
       _fileLoading = false;
       _fileError = null;
@@ -247,10 +274,14 @@ class FilesController extends ChangeNotifier {
     _fileError = null;
     _notify();
     try {
+      var wire = _crlf
+          ? text.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')
+          : text;
+      if (_bom) wire = '\uFEFF$wire';
       final savedVersion = await _files.save(
         sessionId: _sessionId,
         path: path,
-        text: text,
+        text: wire,
         version: version,
       );
       final current = drafts[path];
@@ -286,6 +317,8 @@ class FilesController extends ChangeNotifier {
     _fileLoading = false;
     _saving = false;
     _conflict = false;
+    _bom = false;
+    _crlf = false;
     _fileError = null;
   }
 

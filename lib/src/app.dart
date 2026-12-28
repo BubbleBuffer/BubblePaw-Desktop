@@ -7,15 +7,22 @@ import 'dart:ui' show AppExitResponse;
 import 'package:bb_mascots/bb_mascots.dart' show MascotPose;
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
+import 'package:bb_ui/code_languages.dart';
 import 'package:flutter/foundation.dart' show LicenseEntry;
 import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
 import 'app_tokens.dart';
+import 'code_languages.dart';
 import 'config.dart' show sameWorkspace;
 import 'feedback/feedback_controller.dart';
 import 'feedback/feedback_sheet.dart';
+import 'files/files_controller.dart';
+import 'files/files_kind.dart';
+import 'files/files_pane.dart';
+import 'files/host_files.dart';
+import 'files/host_path.dart' show isAbsolute, join;
 import 'guarded_backend.dart';
 import 'host_controller.dart';
 import 'search/chat_search.dart' show ChatSearchController, ChatSearcher;
@@ -127,7 +134,10 @@ class _BubblePawAppState extends State<BubblePawApp> {
                 ThemeSetting.system => MediaQuery.platformBrightnessOf(context),
               },
           density: widget.density,
-          child: child!,
+          child: CodeLanguages(
+            languages: appCodeLanguages,
+            child: child!,
+          ),
         ),
       ),
     ),
@@ -373,6 +383,7 @@ class _AppShellState extends State<AppShell> {
       remoteRail: controller.remoteRail,
       remoteSearch: controller.remoteSearch,
       remoteName: controller.openHost?.label ?? 'Host',
+      files: controller.files,
       finishedTurnsOpen: controller.prefs.turnLayout == TurnLayoutSetting.open,
       mascot: controller.prefs.mascot,
       openLink: widget.services.open,
@@ -474,6 +485,7 @@ class _AppShellState extends State<AppShell> {
         remoteRail: controller.remoteRail,
         remoteSearch: controller.remoteSearch,
         remoteName: controller.openHost?.label ?? 'Host',
+        files: controller.files,
         finishedTurnsOpen:
             controller.prefs.turnLayout == TurnLayoutSetting.open,
         mascot: controller.prefs.mascot,
@@ -503,6 +515,7 @@ class Workbench extends StatefulWidget {
     this.remoteRail,
     this.remoteSearch,
     this.remoteName = 'Host',
+    this.files,
     this.localSearch,
     this.localWorkspaceOf,
     this.onOpenChatIn,
@@ -576,6 +589,10 @@ class Workbench extends StatefulWidget {
   final ChatSearcher? remoteSearch;
   final String remoteName;
 
+  /// The open host's files calls; null for a backend that has none (the
+  /// scripted one).
+  final HostFiles? files;
+
   @override
   State<Workbench> createState() => _WorkbenchState();
 }
@@ -593,18 +610,38 @@ class _WorkbenchState extends State<Workbench> {
       ? ChatSearchController(searcher: widget.localSearch!)
       : null;
 
-  // The workspace holds the Context pane. Without the capability the pane
-  // has nothing to show, so the workbench gets no workspace at all. The
-  // phone has no room beside the chat.
+  final _localKey = GlobalKey(debugLabel: 'local workbench');
+  final _remoteKey = GlobalKey<RemoteWorkbenchState>(
+    debugLabel: 'remote workbench',
+  );
+  final Drafts _drafts = Drafts();
+  final Map<String, FilesController> _files = {};
+  final Map<String, String?> _fileSessions = {};
+  bool _pruneScheduled = false;
+
+  // The workspace holds the Context pane when the backend has it, and the
+  // Files panes the person opens when the backend has files. The phone has no
+  // room beside the chat.
   late final WorkspaceController? _workspace =
-      !widget.phone && widget.backend.capabilities.has(KitCapability.context)
-      ? (WorkspaceController()..addPane(WorkspaceKind.context.id))
-      : null;
+      widget.phone ||
+          (widget.files == null &&
+              !widget.backend.capabilities.has(KitCapability.context))
+      ? null
+      : _makeWorkspace();
+
+  WorkspaceController _makeWorkspace() {
+    final controller = WorkspaceController();
+    if (widget.backend.capabilities.has(KitCapability.context)) {
+      controller.addPane(WorkspaceKind.context.id);
+    }
+    return controller;
+  }
 
   @override
   void initState() {
     super.initState();
     _openChatId = widget.initialChatId;
+    _workspace?.addListener(_workspaceChanged);
     // Not a focus shortcut: Ctrl+K works from the chat as well.
     if (_search != null) HardwareKeyboard.instance.addHandler(_onSearchKey);
     // A rewind makes a new chat; open it. The key also refreshes the rail.
@@ -619,8 +656,195 @@ class _WorkbenchState extends State<Workbench> {
     HardwareKeyboard.instance.removeHandler(_onSearchKey);
     _search?.dispose();
     _rail.dispose();
+    _workspace?.removeListener(_workspaceChanged);
+    for (final controller in _files.values) {
+      controller.dispose();
+    }
+    _files.clear();
     _workspace?.dispose();
     super.dispose();
+  }
+
+  /// Drops the controllers of Files tabs that were closed, after the tree
+  /// has stopped drawing them.
+  void _workspaceChanged() {
+    if (_pruneScheduled) return;
+    _pruneScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pruneScheduled = false;
+      if (!mounted || _workspace == null) return;
+      final active = {for (final tab in _workspace!.layout.tabs) tab.id};
+      final gone = [
+        for (final id in _files.keys)
+          if (!active.contains(id)) id,
+      ];
+      for (final id in gone) {
+        _files.remove(id)?.dispose();
+        _fileSessions.remove(id);
+      }
+    });
+  }
+
+  FilesController _makeFilesController(
+    String tabId, {
+    String? sessionId,
+    String? openPath,
+  }) {
+    final controller = FilesController(widget.files!, drafts: _drafts);
+    _files[tabId] = controller;
+    _fileSessions[tabId] = sessionId;
+    unawaited(_startFiles(controller, tabId, sessionId, openPath));
+    return controller;
+  }
+
+  Future<void> _startFiles(
+    FilesController controller,
+    String tabId,
+    String? sessionId,
+    String? openPath,
+  ) async {
+    await controller.start(sessionId: sessionId);
+    if (!identical(_files[tabId], controller)) return;
+    if (openPath != null) await controller.openFile(openPath);
+  }
+
+  Widget _filesForTab(BuildContext context, WorkspaceTab tab) {
+    if (tab.kind != filesKind.id) return const SizedBox.shrink();
+    if (widget.files == null) {
+      return Center(
+        child: Text(
+          'Files are not available from this host.',
+          style: ts(context.type.ui, context.colors.textSecondary),
+        ),
+      );
+    }
+    final controller =
+        _files[tab.id] ??
+        _makeFilesController(
+          tab.id,
+          sessionId: widget.backend.currentChat.value,
+        );
+    return FilesPane(
+      key: ValueKey('files-pane-${tab.id}'),
+      controller: controller,
+    );
+  }
+
+  String? _basePath(String? chatId) {
+    final id = chatId ?? widget.backend.currentChat.value;
+    if (widget.remoteRows != null) {
+      return id == null ? null : widget.remoteRows!.workspaceOf(id);
+    }
+    final local = id == null ? null : widget.localWorkspaceOf?.call(id);
+    if (local != null && local.isNotEmpty) return local;
+    return widget.workspace.isEmpty ? null : widget.workspace;
+  }
+
+  String? _resolveFileTarget(String target, {String? chatId}) {
+    final raw = target.trim();
+    if (raw.isEmpty || raw.startsWith('#')) return null;
+    if (isAbsolute(raw)) return raw;
+    final uri = Uri.tryParse(raw);
+    if (uri != null && uri.scheme == 'file') {
+      var path = Uri.decodeComponent(uri.path);
+      if (RegExp(r'^/[A-Za-z]:[\\/]').hasMatch(path)) {
+        path = path.substring(1);
+      }
+      return path.isEmpty ? null : path;
+    }
+    if (uri != null && uri.hasScheme) return null;
+    final base = _basePath(chatId);
+    if (base == null || base.isEmpty) return null;
+    return join(base, raw);
+  }
+
+  String? _fileTab(String? path, {required bool first}) {
+    final workspace = _workspace;
+    if (workspace == null) return null;
+    for (final tab in workspace.layout.tabs) {
+      if (tab.kind != filesKind.id) continue;
+      if (!first) {
+        final controller = _files[tab.id];
+        if (controller == null || controller.filePath != path) continue;
+      }
+      return tab.id;
+    }
+    return null;
+  }
+
+  void _openPathInFiles(String path, {String? chatId}) {
+    final workspace = _workspace;
+    if (workspace == null || widget.files == null) return;
+    final sessionId = chatId ?? widget.backend.currentChat.value;
+    final matching = _fileTab(path, first: false);
+    if (matching != null) {
+      workspace.activate(matching);
+      _showWorkspace();
+      return;
+    }
+    final existing = _fileTab(null, first: true);
+    if (existing != null) {
+      final controller =
+          _files[existing] ??
+          _makeFilesController(
+            existing,
+            sessionId: _fileSessions[existing] ?? sessionId,
+          );
+      workspace.activate(existing);
+      unawaited(controller.openFile(path));
+      _showWorkspace();
+      return;
+    }
+    final before = {for (final tab in workspace.layout.tabs) tab.id};
+    workspace.addPane(filesKind.id);
+    final added = workspace.layout.tabs
+        .where((tab) => !before.contains(tab.id))
+        .firstOrNull;
+    if (added == null) return;
+    _makeFilesController(added.id, sessionId: sessionId, openPath: path);
+    _showWorkspace();
+  }
+
+  /// Shows the workspace beside the chat, as the kit's header button or
+  /// context meter would.
+  void _showWorkspace() {
+    if (widget.remoteRows != null && widget.remoteRail != null) {
+      final state = _remoteKey.currentState;
+      if (state != null) {
+        state.showWorkspace();
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _remoteKey.currentState?.showWorkspace();
+        });
+      }
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final root = _localKey.currentContext;
+      if (root == null) return;
+      ChatHeader? header;
+      void visit(Element element) {
+        if (header != null) return;
+        final child = element.widget;
+        if (child is ChatHeader) {
+          header = child;
+          return;
+        }
+        element.visitChildren(visit);
+      }
+
+      root.visitChildElements(visit);
+      final found = header;
+      if (found != null && !found.workspaceShown) {
+        found.onToggleWorkspace?.call();
+      }
+    });
+  }
+
+  void _openFromChat(String target) {
+    final path = _resolveFileTarget(target);
+    if (path != null) _openPathInFiles(path);
   }
 
   /// Ctrl+K (Cmd+K) puts the cursor in the search box, showing the rail
@@ -694,12 +918,18 @@ class _WorkbenchState extends State<Workbench> {
 
   void _showDiff(FileDiff diff) => setState(() => _review = diff);
 
-  // The target is a model's text: only web and mail addresses open, and the
-  // rest do nothing.
+  // The target is a model's text: web and mail addresses open outside, and
+  // links to local files open in the Files pane. Other schemes do nothing.
   void _openLink(String target) {
-    final parsed = Uri.tryParse(target.trim());
+    final raw = target.trim();
+    if (raw.isEmpty) return;
+    final parsed = Uri.tryParse(raw);
     final url = parsed == null ? null : safeLink(parsed);
-    if (url != null) unawaited(_open(url));
+    if (url != null) {
+      unawaited(_open(url));
+      return;
+    }
+    _openFromChat(raw);
   }
 
   Future<void> _open(Uri url) async {
@@ -713,6 +943,8 @@ class _WorkbenchState extends State<Workbench> {
   TranscriptActions get _transcriptActions => TranscriptActions(
     now: widget.now,
     onReviewDiff: (edit) => _showDiff(edit.diff),
+    onOpenFile: (edit) => _openFromChat(edit.diff.path),
+    openEveryEdit: true,
     onLinkTap: _openLink,
     finishedActivityOpen: widget.finishedTurnsOpen,
     awaiting: (_) => Align(
@@ -739,6 +971,7 @@ class _WorkbenchState extends State<Workbench> {
       Positioned.fill(
         child: widget.remoteRows != null && widget.remoteRail != null
             ? RemoteWorkbench(
+                key: _remoteKey,
                 backend: widget.backend,
                 rows: widget.remoteRows!,
                 state: widget.remoteRail!,
@@ -751,6 +984,7 @@ class _WorkbenchState extends State<Workbench> {
                 onSettings: widget.onSettings,
                 onSwitchHost: _openWorkspaceMenu,
                 workspaceController: _workspace,
+                filesPaneBuilder: _filesForTab,
                 transcriptActions: _transcriptActions,
                 emptyPicture: _emptyCat,
                 onReviewApproval: (approval) {
@@ -758,52 +992,56 @@ class _WorkbenchState extends State<Workbench> {
                   if (diff != null) _showDiff(diff);
                 },
               )
-            : AgentWorkbench(
-                key: ValueKey(_openChatId),
-                backend: widget.backend,
-                initialChatId: _openChatId,
-                railController: _rail,
-                railSearch: _search == null
-                    ? null
-                    : Padding(
-                        padding: const EdgeInsets.only(bottom: Space.xs),
-                        child: ChatSearchBox(
-                          search: _search,
-                          showKeyHint: true,
-                        ),
-                      ),
-                railSearchResults: _search == null
-                    ? null
-                    : (context, sessions, selectedId, select) =>
-                          ListenableBuilder(
-                            listenable: _search,
-                            builder: (context, _) => _search.active
-                                ? ChatSearchResults(
-                                    search: _search,
-                                    hostName: 'this computer',
-                                    pathOf: widget.localWorkspaceOf,
-                                    selectedId: selectedId,
-                                    now: widget.now,
-                                    onSelect: (chat) =>
-                                        _openResult(chat, select),
-                                  )
-                                : sessions,
+            : KeyedSubtree(
+                key: _localKey,
+                child: AgentWorkbench(
+                  key: ValueKey(_openChatId),
+                  backend: widget.backend,
+                  initialChatId: _openChatId,
+                  railController: _rail,
+                  railSearch: _search == null
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(bottom: Space.xs),
+                          child: ChatSearchBox(
+                            search: _search,
+                            showKeyHint: true,
                           ),
-                workspaceName: widget.workspaceName,
-                initials: widget.initials,
-                workspaceController: _workspace,
-                workspacePaneBuilder: _workspace == null
-                    ? null
-                    : (context, tab) => const SizedBox.shrink(),
-                now: widget.now,
-                onSettings: widget.onSettings,
-                onSwitchWorkspace: _openWorkspaceMenu,
-                onReviewApproval: (approval) {
-                  final diff = approval.diff;
-                  if (diff != null) _showDiff(diff);
-                },
-                transcriptActions: _transcriptActions,
-                emptyPicture: _emptyCat,
+                        ),
+                  railSearchResults: _search == null
+                      ? null
+                      : (context, sessions, selectedId, select) =>
+                            ListenableBuilder(
+                              listenable: _search,
+                              builder: (context, _) => _search.active
+                                  ? ChatSearchResults(
+                                      search: _search,
+                                      hostName: 'this computer',
+                                      pathOf: widget.localWorkspaceOf,
+                                      selectedId: selectedId,
+                                      now: widget.now,
+                                      onSelect: (chat) =>
+                                          _openResult(chat, select),
+                                    )
+                                  : sessions,
+                            ),
+                  workspaceName: widget.workspaceName,
+                  initials: widget.initials,
+                  workspaceController: _workspace,
+                  workspaceKinds: [if (widget.files != null) filesKind],
+                  workspacePaneBuilder: _workspace == null
+                      ? null
+                      : _filesForTab,
+                  now: widget.now,
+                  onSettings: widget.onSettings,
+                  onSwitchWorkspace: _openWorkspaceMenu,
+                  onReviewApproval: (approval) {
+                    final diff = approval.diff;
+                    if (diff != null) _showDiff(diff);
+                  },
+                  transcriptActions: _transcriptActions,
+                  emptyPicture: _emptyCat,
+                ),
               ),
       ),
       if (_review != null)

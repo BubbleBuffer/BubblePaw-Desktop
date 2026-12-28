@@ -67,6 +67,14 @@ void main() {
     expect(join('/', 'notes.txt'), '/notes.txt');
     expect(join('/home/maya/', 'notes.txt'), '/home/maya/notes.txt');
     expect(join('/home/maya', '/etc'), '/etc');
+    expect(join('/home/maya', 'a:b'), '/home/maya/a:b');
+    expect(join('/home/maya', r'\x'), r'/home/maya/\x');
+    expect(join('/home/maya', r'C:\'), r'/home/maya/C:\');
+    expect(join(r'C:\Users\maya', r'\notes.txt'), r'C:\Users\maya\notes.txt');
+    expect(join(r'C:\Users\maya', 'sub/notes.txt'), r'C:\Users\maya\sub/notes.txt');
+    expect(isAbsolute('/a'), isTrue);
+    expect(isAbsolute(r'C:\a'), isTrue);
+    expect(isAbsolute('a/b'), isFalse);
   });
 
   test('a late folder answer never replaces a newer one', () async {
@@ -125,6 +133,43 @@ void main() {
     expect(second.savedText, 'on disk');
     expect(second.dirty, isTrue);
     expect(drafts['/note.txt']?.version, 'v1');
+  });
+
+  test('Windows line endings and a BOM survive a round trip', () async {
+    final saved = <String>[];
+    var onDisk = '\uFEFFone\r\ntwo\r\n';
+    final files = HostFiles((method, params) async {
+      switch (method) {
+        case 'files.read':
+          return {
+            'path': '/note.txt',
+            'text': onDisk,
+            'size': onDisk.length,
+            'version': 'v1',
+          };
+        case 'files.save':
+          saved.add(params['text']! as String);
+          onDisk = params['text']! as String;
+          return {'version': 'v${saved.length + 1}'};
+      }
+      throw StateError(method);
+    });
+    final controller = FilesController(files, drafts: Drafts());
+    addTearDown(controller.dispose);
+    await controller.openFile('/note.txt');
+    expect(controller.savedText, 'one\ntwo\n');
+    controller.edit('one\ntwo\nthree\n');
+    await controller.save();
+    expect(saved.single, '\uFEFFone\r\ntwo\r\nthree\r\n');
+    expect(controller.savedText, 'one\ntwo\nthree\n');
+
+    // Mixed endings stay as they are and are saved back untouched.
+    onDisk = 'a\r\nb\nc';
+    await controller.openFile('/note.txt');
+    expect(controller.savedText, 'a\r\nb\nc');
+    controller.edit('a\r\nb\nchanged');
+    await controller.save();
+    expect(saved.last, 'a\r\nb\nchanged');
   });
 
   test('text typed while saving stays as a newer draft', () async {

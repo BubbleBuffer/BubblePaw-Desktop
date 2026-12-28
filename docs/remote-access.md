@@ -24,6 +24,7 @@ The Share tab's status block always shows a danger-toned `Stopped` pill when the
 | Provider keys: Add key, Edit key, Remove key | `lib/src/settings/models_page.dart`, `provider_key_dialog.dart` |
 | Rail host switcher | `lib/src/screens/workspace_menu.dart` (`HostMenu`), wired in `lib/src/app.dart` |
 | Chat list of a saved host (rows, backend wrapper, grouping, rail, workbench) | `lib/src/remote/remote_chats.dart`, `project_groups.dart`, `remote_rail.dart`, `remote_workbench.dart` |
+| Files pane on this computer and a saved host | See [files.md](files.md) |
 | Chat search (controller, debounce, stale answers, highlight) | `lib/src/search/chat_search.dart` |
 | Chat search widgets (box, results, rows), shared by a saved host's rail and this computer's | `lib/src/search/search_widgets.dart` |
 
@@ -179,8 +180,8 @@ capability has no button and no pane, and the phone never has one.
 
 Limits:
 
-- No workspace column next to a saved host's chat beyond the Context pane;
-  the crew shows as the strip under the header.
+- No workspace column next to a saved host's chat beyond the Context and Files
+  panes; the crew shows as the strip under the header.
 - The picker lists only projects that have chats in the loaded list, so a
   project whose chats are all older than the loaded pages is not offered.
 

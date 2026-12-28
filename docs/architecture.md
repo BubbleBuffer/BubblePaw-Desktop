@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the tag `v0.47.0`. `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the tag `v0.48.0`. `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `surface.dart` pages
 drawn from data. The BubblePaw backend is the app's own, in `lib/src/bubblepaw/`. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -258,12 +258,15 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
   draws these from the snapshot, each only when the backend reports data and has
   the capability. The host reports plan, questions and usage (not the branch);
   they appear as it sends them. The **Context pane** needs the `context`
-  capability, which the stdio host has since BubblePaw-Core v0.3.0, so `Workbench` creates the workspace
-  (and the header's context button) only for a backend that has it and only
-  on desktop. A saved host's chat (`RemoteWorkbench`) gets the same pane from
+  capability, which the stdio host has since BubblePaw-Core v0.3.0, so the
+  desktop `Workbench` creates the workspace for every backend and adds the
+  Context pane (and the header's context button) only when the backend has the
+  capability. The workspace also holds the **Files** pane
+  ([files.md](files.md)), offered in the + menu beside Context on this computer
+  and on a saved host; the phone has neither. A saved host's chat (`RemoteWorkbench`) gets the same pane from
   the same button: it reads `loadContext` and the snapshot's context view from
   the open host, nothing is stored here, and a host without the capability
-  has no button. The phone has no pane. The scripted
+  has no context button. The phone has no pane. The scripted
   backend has it.
 - **Rewind from here**: the kit puts this on user messages when the backend has
   the rewind capability, and calls the port's `rewind`. `BubblePawBackend`
@@ -302,6 +305,9 @@ Settings > Remote access is described in [remote-access.md](remote-access.md). `
 | `test/local_search_test.dart` | Chat search on this computer's rail: the box, grouped and marked results, no match, a stale answer, no box without the feature, Ctrl+K, a result in the same project and in another (switch and open), `sameWorkspace` |
 | `test/chat_search_test.dart` | Chat search on a saved host: debounce, a stale answer dropped, grouped and marked results, no match, a failed search that says why, no box without `session.list.title_search`, Ctrl+K, Escape and clear |
 | `test/remote_context_test.dart` | The Context pane on a saved host (opens, shows the host's data), absent without the capability, absent on the phone |
+| `test/files_logic_test.dart` | Host paths, `files.*` calls and error sentences, the folder/file controller, drafts, line endings and BOM |
+| `test/files_pane_test.dart` | The Files pane with a fake host: folders, editing, Ctrl+S, conflicts, resizing across 720 px, and an edit row opening its file |
+| `test/files_golden_test.dart` | The Files pane light and dark: folder list narrow, open file narrow, list and file wide |
 | `test/rewind_test.dart` | The kit's rewind action reaches the backend and the announced chat opens; no action without the capability |
 | `test/scenes.dart` | Scripted hosts the tests and goldens share |
 | `test/guarded_backend_test.dart` | The host-exit detector |
