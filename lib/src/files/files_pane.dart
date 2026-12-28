@@ -42,6 +42,10 @@ class _FilesPaneState extends State<FilesPane> {
   String? _path;
   String? _syncedText;
   bool _wantsBack = false;
+  int _lineTicket = 0;
+  int? _pendingLine;
+  int _pendingLineTicket = 0;
+  bool _lineScheduled = false;
 
   FilesController get _files => widget.controller;
 
@@ -110,6 +114,37 @@ class _FilesPaneState extends State<FilesPane> {
           ? const CodeSelection.at(CodePosition(0, 0))
           : selection;
       _syncedText = text;
+    }
+    final ticket = _files.lineTicket;
+    if (ticket != _lineTicket) {
+      _lineTicket = ticket;
+      _pendingLine = _files.lineTarget;
+      _pendingLineTicket = ticket;
+      if (_pendingLine != null) _mode = _Mode.view;
+    }
+    if (_pendingLine != null &&
+        !_lineScheduled &&
+        _mode == _Mode.view &&
+        !_files.fileLoading &&
+        _files.savedText != null &&
+        _files.filePath != null) {
+      _lineScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _lineScheduled = false;
+        if (!mounted) return;
+        final line = _pendingLine;
+        if (line == null) return;
+        if (_mode != _Mode.view ||
+            _files.filePath == null ||
+            _files.fileLoading ||
+            _files.savedText == null) {
+          return;
+        }
+        final lineTicket = _pendingLineTicket;
+        _pendingLine = null;
+        _view.goToLine(line);
+        _files.lineShown(lineTicket);
+      });
     }
   }
 

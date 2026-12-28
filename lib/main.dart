@@ -15,6 +15,7 @@ import 'src/host_controller.dart';
 import 'src/platform/desktop_adapters.dart';
 import 'src/platform/desktop_integration.dart';
 import 'src/platform/download.dart';
+import 'src/platform/drafts_store.dart';
 import 'src/platform/releases.dart';
 import 'src/updates/update_controller.dart';
 
@@ -48,6 +49,7 @@ void main(List<String> args) {
   );
   final controller = HostController(
     store: ConfigStore(directory),
+    draftsStoreFor: (hostKey) => FileDraftsStore(directory, hostKey),
     log: LogBuffer.instance,
     scripted: scripted,
     updates: updates,

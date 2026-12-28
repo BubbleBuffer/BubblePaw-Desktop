@@ -2,12 +2,16 @@
 // controller's state and its drafts.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bubblepaw_desktop/src/files/files_controller.dart';
 import 'package:bubblepaw_desktop/src/files/host_files.dart';
 import 'package:bubblepaw_desktop/src/files/host_path.dart';
+import 'package:bubblepaw_desktop/src/platform/drafts_store.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'files_fakes.dart';
 
 Map<String, Object?> folderListing(
   String path, {
@@ -351,5 +355,87 @@ void main() {
       const FilesError(FilesErrorKind.oldHost).sentence,
       'Update BubblePaw on that computer.',
     );
+  });
+
+  test('a stored draft comes back and a changed host is a conflict', () async {
+    final store = MemoryDraftsStore();
+    var onDisk = 'on disk';
+    var version = 'v1';
+    final files = HostFiles((method, params) async {
+      expect(method, 'files.read');
+      return {
+        'path': params['path'],
+        'text': onDisk,
+        'size': onDisk.length,
+        'version': version,
+      };
+    });
+    final firstDrafts = Drafts(store: store);
+    final first = FilesController(files, drafts: firstDrafts);
+    await first.openFile('/note.txt');
+    first.edit('mine');
+    await firstDrafts.flush();
+    first.dispose();
+    expect(store.drafts['/note.txt']?.text, 'mine');
+    expect(store.drafts['/note.txt']?.version, 'v1');
+
+    final rebuiltDrafts = Drafts(store: store);
+    final second = FilesController(files, drafts: rebuiltDrafts);
+    addTearDown(second.dispose);
+    await second.openFile('/note.txt');
+    expect(second.text, 'mine');
+    expect(second.dirty, isTrue);
+    expect(second.conflict, isFalse);
+
+    onDisk = 'changed on the PC';
+    version = 'v2';
+    await second.openFile('/note.txt');
+    expect(second.text, 'mine');
+    expect(second.dirty, isTrue);
+    expect(second.conflict, isTrue);
+  });
+
+  test('saving and discarding remove the stored draft', () async {
+    final store = MemoryDraftsStore();
+    final files = HostFiles((method, params) async {
+      switch (method) {
+        case 'files.read':
+          return {
+            'path': '/note.txt',
+            'text': 'on disk',
+            'size': 7,
+            'version': 'v1',
+          };
+        case 'files.save':
+          return {'version': 'v2'};
+      }
+      throw StateError(method);
+    });
+    final drafts = Drafts(store: store);
+    final controller = FilesController(files, drafts: drafts);
+    addTearDown(controller.dispose);
+    await controller.openFile('/note.txt');
+    controller.edit('mine');
+    await controller.save();
+    await drafts.flush();
+    expect(store.drafts, isEmpty);
+
+    controller.edit('again');
+    await controller.discard();
+    await drafts.flush();
+    expect(store.drafts, isEmpty);
+  });
+
+  test('an unreadable drafts file is kept aside as .bad', () async {
+    final dir = await Directory.systemTemp.createTemp('bp-drafts-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}${Platform.pathSeparator}drafts-local.json');
+    await file.writeAsString('{not drafts');
+    final store = FileDraftsStore(dir, 'local');
+    expect(await store.load(), isEmpty);
+    expect(await file.exists(), isFalse);
+    final bad = File('${file.path}.bad');
+    expect(await bad.exists(), isTrue);
+    expect(await bad.readAsString(), '{not drafts');
   });
 }

@@ -352,8 +352,8 @@ void main() {
       await settle(tester);
       expect(find.byType(CodeView), findsOneWidget);
       expect(find.byType(FileBrowser), findsNothing);
-      // The name is in the crumbs only, not in the code title row.
-      expect(find.text('README.md'), findsOneWidget);
+      // The name is in the crumbs and in the tab, not in the code title row.
+      expect(find.text('README.md'), findsNWidgets(2));
 
       await _tap(tester, 'files-edit');
       final editor = tester.widget<CodeEditor>(find.byType(CodeEditor));
@@ -363,7 +363,9 @@ void main() {
       );
       await tester.pump();
       expect(find.byKey(const ValueKey('files-save')), findsOneWidget);
+      expect(find.bySemanticsLabel('README.md, unsaved'), findsOneWidget);
       await _tap(tester, 'files-save');
+      expect(find.bySemanticsLabel('README.md, unsaved'), findsNothing);
       expect(
         started.fixture.hostFiles.files['$gardenApi/README.md'],
         startsWith('Edited\n'),
@@ -380,6 +382,7 @@ void main() {
       expect(find.text('Discard changes?'), findsNothing);
       expect(find.byType(FileBrowser), findsOneWidget);
       expect(pane.controller.filePath, isNull);
+      expect(find.text('Files'), findsOneWidget);
       expect(
         pane.controller.drafts['$gardenApi/README.md']?.text,
         startsWith('Draft\nEdited\n'),
@@ -387,6 +390,27 @@ void main() {
 
       await _back(tester);
       expect(find.byKey(const ValueKey('needs-row-c1')), findsOneWidget);
+    });
+
+    testWidgets('Files from the chat list pressed twice leaves one tab', (
+      tester,
+    ) async {
+      await _open(tester, hosts: [_maya]);
+      int tabs() => find
+          .byWidgetPredicate(
+            (widget) =>
+                widget.key is ValueKey<String> &&
+                (widget.key! as ValueKey<String>).value.startsWith(
+                  'wp-ws-tab-',
+                ),
+          )
+          .evaluate()
+          .length;
+      await _tap(tester, 'rail-files');
+      expect(tabs(), 1);
+      await _back(tester);
+      await _tap(tester, 'rail-files');
+      expect(tabs(), 1);
     });
 
     testWidgets('an edit row opens its file in Files', (tester) async {

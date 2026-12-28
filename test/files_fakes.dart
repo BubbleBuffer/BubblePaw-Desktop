@@ -1,8 +1,31 @@
 // An in-memory host for the Files tests: the files.list, files.read and
 // files.save calls over a map of folders and text files.
 
+import 'package:bubblepaw_desktop/src/files/drafts_store.dart';
 import 'package:bubblepaw_desktop/src/files/host_files.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart';
+
+/// A drafts store kept in memory, for tests.
+class MemoryDraftsStore implements DraftsStore {
+  Map<String, Draft> drafts = {};
+  int writes = 0;
+  int removals = 0;
+
+  @override
+  Future<Map<String, Draft>> load() async => Map<String, Draft>.of(drafts);
+
+  @override
+  Future<void> save(Map<String, Draft> value) async {
+    writes++;
+    drafts = Map<String, Draft>.of(value);
+  }
+
+  @override
+  Future<void> remove() async {
+    removals++;
+    drafts.clear();
+  }
+}
 
 class FakeHostFiles {
   FakeHostFiles({this.home = '/home/maya/project'}) {

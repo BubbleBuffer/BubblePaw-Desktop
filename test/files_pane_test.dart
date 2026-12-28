@@ -185,4 +185,77 @@ void main() {
     final view = tester.widget<CodeView>(find.byType(CodeView));
     expect(view.code, contains('Garden API'));
   });
+
+  testWidgets('a rebuilt store restores the draft with its dot and conflict', (
+    tester,
+  ) async {
+    final host = FakeHostFiles()
+      ..addFile('/home/maya/project/notes.txt', 'one\n');
+    final store = MemoryDraftsStore();
+    final firstDrafts = Drafts(store: store);
+    final first = FilesController(host.host, drafts: firstDrafts);
+    await tester.runAsync(() async {
+      await first.start();
+      await first.openFile('/home/maya/project/notes.txt');
+      first.edit('mine\n');
+      await firstDrafts.flush();
+    });
+    first.dispose();
+
+    final secondDrafts = Drafts(store: store);
+    final second = FilesController(host.host, drafts: secondDrafts);
+    addTearDown(second.dispose);
+    await tester.runAsync(() async {
+      await second.start();
+      await second.openFile('/home/maya/project/notes.txt');
+    });
+    await _pumpFiles(tester, second, size: const Size(640, 700));
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+    expect(second.text, 'mine\n');
+    expect(second.dirty, isTrue);
+    expect(second.conflict, isFalse);
+    expect(find.byType(CodeView), findsOneWidget);
+    expect(find.bySemanticsLabel('Unsaved changes'), findsOneWidget);
+
+    host.setDisk('/home/maya/project/notes.txt', 'other\n');
+    await tester.runAsync(() => second.openFile('/home/maya/project/notes.txt'));
+    await tester.pump();
+    expect(second.text, 'mine\n');
+    expect(second.dirty, isTrue);
+    expect(second.conflict, isTrue);
+    expect(find.text('Changed on the PC'), findsOneWidget);
+    expect(find.byKey(const ValueKey('files-reload')), findsOneWidget);
+    expect(find.byKey(const ValueKey('files-overwrite')), findsOneWidget);
+  });
+
+  testWidgets('a path in the chat opens the file at its line', (tester) async {
+    final fixture = RemoteFixture();
+    final lines = [for (var i = 1; i <= 15; i++) 'line $i'];
+    fixture.hostFiles.addFile('$gardenApi/lib/a.dart', '${lines.join('\n')}\n');
+    fixture.backend.items = const [
+      AssistantMessage(
+        id: 'a1',
+        markdown: 'See `lib/a.dart:12` and `lib/a.dart:999`.',
+      ),
+    ];
+    final controller = fixture.controller();
+    addTearDown(controller.close);
+    await pumpApp(tester, controller);
+    await tester.runAsync(() => controller.openRemoteHost(fixture.host.id));
+    await settle(tester);
+
+    await tester.tap(find.text('lib/a.dart:12'));
+    await settle(tester);
+    expect(find.byType(AgentWorkspace), findsOneWidget);
+    expect(find.byType(CodeView), findsOneWidget);
+    var view = tester.widget<CodeView>(find.byType(CodeView));
+    expect(view.code, contains('line 12'));
+    expect(view.controller!.selection.start.line, 11);
+
+    await tester.tap(find.text('lib/a.dart:999'));
+    await settle(tester);
+    view = tester.widget<CodeView>(find.byType(CodeView));
+    expect(view.controller!.selection.start.line, 14);
+  });
 }
