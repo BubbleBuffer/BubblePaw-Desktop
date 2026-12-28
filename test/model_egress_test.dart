@@ -17,10 +17,7 @@ final _office = fakeSavedHost(
   label: 'Office PC',
   egress: true,
 );
-final _studio = fakeSavedHost(
-  id: 'STUD-4444-5555-6666',
-  label: 'Studio mini',
-);
+final _studio = fakeSavedHost(id: 'STUD-4444-5555-6666', label: 'Studio mini');
 final _shed = fakeSavedHost(
   id: 'SHED-7777-8888-9999',
   label: 'Shed laptop',

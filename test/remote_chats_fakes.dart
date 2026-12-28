@@ -208,10 +208,7 @@ class RemoteFixture {
     opened.add(params);
     final path = params['workspace']! as String;
     if (refused.contains(path)) {
-      throw RpcRefusal(
-        -32000,
-        'workspace $path must be an existing directory',
-      );
+      throw RpcRefusal(-32000, 'workspace $path must be an existing directory');
     }
     return {
       'id': 'new-${opened.length}',

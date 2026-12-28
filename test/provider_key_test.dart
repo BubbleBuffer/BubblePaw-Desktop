@@ -4,7 +4,6 @@
 // anywhere in the app. Runs against fake host settings: no host, no model.
 
 import 'package:bb_ui/chat_model.dart';
-import 'package:bb_ui_testing/bb_ui_testing.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:flutter/widgets.dart';

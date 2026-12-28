@@ -246,11 +246,11 @@ Scene _localSearch(
 Scene _keysScene({String? open, bool typed = false}) {
   return (
     controller: () => Played(
-        capabilities: hostControlCapabilities,
-        providers: sampleKeyProviders,
-        models: sampleModels,
-        settings: keyedHostSettings(),
-      ).controller(),
+      capabilities: hostControlCapabilities,
+      providers: sampleKeyProviders,
+      models: sampleModels,
+      settings: keyedHostSettings(),
+    ).controller(),
     after: (tester) async {
       await openSettings(tester, 'models');
       if (open == null) return;

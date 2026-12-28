@@ -208,33 +208,28 @@ void main() {
       expect(requests, isEmpty);
     });
 
-    test(
-      'an older host refusal shows its own message',
-      () async {
-        final inner = _Inner();
-        final rows = RemoteChatRows();
-        final backend = RemoteBackend(
-          inner,
-          rows,
-          rawRequest: (method, params) async => throw const RpcRefusal(
-            -32003,
+    test('an older host refusal shows its own message', () async {
+      final inner = _Inner();
+      final rows = RemoteChatRows();
+      final backend = RemoteBackend(
+        inner,
+        rows,
+        rawRequest: (method, params) async =>
+            throw const RpcRefusal(-32003, 'The host refused this workspace.'),
+      );
+      await expectLater(
+        backend.createChat(workspace: '/home/maya/garden-api'),
+        throwsA(
+          isA<KitDenied>().having(
+            (e) => e.message,
+            'message',
             'The host refused this workspace.',
           ),
-        );
-        await expectLater(
-          backend.createChat(workspace: '/home/maya/garden-api'),
-          throwsA(
-            isA<KitDenied>().having(
-              (e) => e.message,
-              'message',
-              'The host refused this workspace.',
-            ),
-          ),
-        );
-        expect(inner.created, isEmpty);
-        expect(rows.of('new-1'), isNull);
-      },
-    );
+        ),
+      );
+      expect(inner.created, isEmpty);
+      expect(rows.of('new-1'), isNull);
+    });
   });
 
   group('title search', () {
