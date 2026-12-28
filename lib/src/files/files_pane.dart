@@ -470,7 +470,7 @@ class _FilesPaneState extends State<FilesPane> {
       child: LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= FilesSizes.wide;
-          _syncBack(!wide && TickerMode.of(context));
+          _syncBack(!wide && TickerMode.valuesOf(context).enabled);
           final hasFile = _files.hasFile;
           final list = KeyedSubtree(key: _listKey, child: _browser(context));
           final file = KeyedSubtree(
