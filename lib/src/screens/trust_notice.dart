@@ -39,7 +39,7 @@ class TrustNotice extends StatelessWidget {
           key: const ValueKey('trust-notice'),
           decoration: BlockDecoration(
             color: theme.surface,
-            borderRadius: BorderRadius.circular(Radii.lg),
+            borderRadius: context.shape.panel,
             border: Border.all(color: theme.thread),
           ),
           child: Padding(

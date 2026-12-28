@@ -552,7 +552,10 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
         child: ColoredBox(color: t.surface, child: content),
       );
     }
-    final radius = BorderRadius.vertical(top: Radius.circular(Radii.sheet));
+    final radius = context.shape.panel.copyWith(
+      bottomLeft: Radius.zero,
+      bottomRight: Radius.zero,
+    );
     return KeyedSubtree(
       key: _sheetKey,
       child: Padding(

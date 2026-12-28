@@ -417,7 +417,7 @@ class _PickerMenu extends StatelessWidget {
         decoration: BlockDecoration(
           color: theme.surface,
           border: Border.all(color: theme.seam),
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(

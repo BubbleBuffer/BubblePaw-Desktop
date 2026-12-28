@@ -784,7 +784,6 @@ class _ToolsetRow extends StatelessWidget {
       excludeSemantics: true,
       child: Hover(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.md),
         padding: const EdgeInsets.symmetric(
           horizontal: Space.xxs,
           vertical: Space.md,
@@ -837,7 +836,7 @@ class _Card extends StatelessWidget {
       child: DecoratedBox(
         decoration: BlockDecoration(
           color: theme.surface2,
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: child,
       ),
@@ -900,7 +899,6 @@ class _Chevron extends StatelessWidget {
       child: Hover(
         key: idKey,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.md),
         padding: const EdgeInsets.all(Space.xs),
         child: Icon20(
           open ? Ico.chevronDown : Ico.chevronRight,
@@ -943,7 +941,6 @@ class _CheckRow extends StatelessWidget {
         opacity: onTap == null ? Alpha.muted : 1,
         child: Hover(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Radii.sm),
           padding: const EdgeInsets.symmetric(vertical: Space.xs),
           child: Row(
             children: [
@@ -1020,7 +1017,7 @@ class _BuiltInTag extends StatelessWidget {
     return DecoratedBox(
       decoration: BlockDecoration(
         color: theme.surface2,
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: Radii.uneven(Radii.sm),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -1078,12 +1075,12 @@ class _FullWidthSelectState extends State<_FullWidthSelect> {
           child: Hover(
             key: const ValueKey('main-toolset-field'),
             onTap: enabled ? () => setState(() => _open = !_open) : null,
-            borderRadius: BorderRadius.circular(Radii.lg),
+            borderRadius: context.shape.field,
             padding: EdgeInsets.zero,
             child: DecoratedBox(
               decoration: BlockDecoration(
                 border: border,
-                borderRadius: BorderRadius.circular(Radii.lg),
+                borderRadius: context.shape.field,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -1121,7 +1118,6 @@ class _FullWidthSelectState extends State<_FullWidthSelect> {
                 setState(() => _open = false);
                 if (o != widget.value) widget.onChanged?.call(o);
               },
-              borderRadius: BorderRadius.circular(Radii.md),
               padding: const EdgeInsets.symmetric(
                 horizontal: Space.lg,
                 vertical: Space.md,

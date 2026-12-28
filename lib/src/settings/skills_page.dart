@@ -265,7 +265,7 @@ class _SkillRow extends StatelessWidget {
                     DecoratedBox(
                       decoration: BlockDecoration(
                         color: theme.surface2,
-                        borderRadius: BorderRadius.circular(Radii.sm),
+                        borderRadius: Radii.uneven(Radii.sm),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(

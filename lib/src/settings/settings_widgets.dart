@@ -210,7 +210,7 @@ class ChoiceCard extends StatelessWidget {
             border: Border.all(
               color: selected ? theme.threadStrong : theme.seam,
             ),
-            borderRadius: BorderRadius.circular(Radii.lg),
+            borderRadius: context.shape.panel,
             lift: 0,
             padding: const EdgeInsets.all(Space.md),
             child: Row(
@@ -303,10 +303,10 @@ class GroupCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BlockDecoration(
           border: Border.all(color: theme.seam),
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: BlockClip(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: context.shape.panel,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

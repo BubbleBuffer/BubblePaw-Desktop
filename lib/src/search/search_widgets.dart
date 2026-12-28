@@ -247,7 +247,7 @@ class RailChatRow extends StatelessWidget {
                         DecoratedBox(
                           decoration: BlockDecoration(
                             border: Border.all(color: theme.railLine),
-                            borderRadius: BorderRadius.circular(Radii.sm),
+                            borderRadius: Radii.uneven(Radii.sm),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(

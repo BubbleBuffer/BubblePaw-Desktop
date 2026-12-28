@@ -213,7 +213,6 @@ class _CheckRow extends StatelessWidget {
       child: Hover(
         onTap: onTap,
         lift: 0,
-        borderRadius: BorderRadius.circular(Radii.md),
         padding: const EdgeInsets.symmetric(
           vertical: Space.xs,
           horizontal: Space.hair,

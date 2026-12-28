@@ -465,7 +465,6 @@ class _ServerCard extends StatelessWidget {
     final title = Hover(
       key: ValueKey('server-open-$name'),
       onTap: onOpen,
-      borderRadius: BorderRadius.circular(Radii.md),
       padding: const EdgeInsets.symmetric(vertical: Space.xxs),
       child: Semantics(
         button: true,
@@ -612,10 +611,10 @@ class _ServerCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BlockDecoration(
           border: Border.all(color: theme.seam),
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: BlockClip(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: context.shape.panel,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

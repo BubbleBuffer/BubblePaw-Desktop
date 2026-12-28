@@ -90,7 +90,7 @@ class UpdateDialog extends StatelessWidget {
                         key: const ValueKey('update-dialog'),
                         decoration: BlockDecoration(
                           color: theme.surface,
-                          borderRadius: BorderRadius.circular(Radii.sheet),
+                          borderRadius: context.shape.panel,
                           border: Border.all(color: theme.thread),
                         ),
                         child: Padding(

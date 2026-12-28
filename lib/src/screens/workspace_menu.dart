@@ -150,7 +150,7 @@ class WorkspaceMenu extends StatelessWidget {
                 decoration: BlockDecoration(
                   color: theme.surface,
                   border: Border.all(color: theme.seam),
-                  borderRadius: BorderRadius.circular(Radii.lg),
+                  borderRadius: context.shape.panel,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: Space.xxs),
@@ -273,7 +273,10 @@ class HostSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    final radius = BorderRadius.vertical(top: Radius.circular(Radii.sheet));
+    final radius = context.shape.panel.copyWith(
+      bottomLeft: Radius.zero,
+      bottomRight: Radius.zero,
+    );
     return Actions(
       actions: {
         PickHostIntent: IntentAction<PickHostIntent>(

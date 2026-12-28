@@ -174,7 +174,7 @@ class _Empty extends StatelessWidget {
       decoration: BlockDecoration(
         color: theme.surface2,
         border: Border.all(color: theme.seam),
-        borderRadius: BorderRadius.circular(Radii.lg),
+        borderRadius: context.shape.panel,
       ),
       child: Padding(
         padding: const EdgeInsets.all(Space.xl),
