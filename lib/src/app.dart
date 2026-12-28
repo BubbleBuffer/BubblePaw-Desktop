@@ -623,7 +623,7 @@ class _WorkbenchState extends State<Workbench> {
   // screen the kit shows it as a full-screen sheet, closed at the start.
   late final WorkspaceController? _workspace =
       widget.files == null &&
-              !widget.backend.capabilities.has(KitCapability.context)
+          !widget.backend.capabilities.has(KitCapability.context)
       ? null
       : _makeWorkspace();
 
@@ -1000,9 +1000,8 @@ class _WorkbenchState extends State<Workbench> {
                 workspaceController: _workspace,
                 filesPaneBuilder: _filesForTab,
                 back: _filesBack,
-                onOpenFiles: widget.phone &&
-                        _workspace != null &&
-                        widget.files != null
+                onOpenFiles:
+                    widget.phone && _workspace != null && widget.files != null
                     ? _openFilesAtHome
                     : null,
                 transcriptActions: _transcriptActions,

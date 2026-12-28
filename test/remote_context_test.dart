@@ -54,12 +54,7 @@ void main() {
       remoteStarter: fixture.start,
     );
     addTearDown(controller.close);
-    await pumpApp(
-      tester,
-      controller,
-      size: _phone,
-      density: Density.touch,
-    );
+    await pumpApp(tester, controller, size: _phone, density: Density.touch);
     await tester.runAsync(() => controller.openRemoteHost(fixture.host.id));
     await settle(tester);
 

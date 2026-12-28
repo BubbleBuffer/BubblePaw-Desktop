@@ -407,12 +407,7 @@ class _FilesPaneState extends State<FilesPane> {
         focusNode: _editorFocus,
       );
     }
-    return CodeView(
-      text,
-      controller: _view,
-      language: name,
-      wrap: wrap,
-    );
+    return CodeView(text, controller: _view, language: name, wrap: wrap);
   }
 
   Widget _fileContent(BuildContext context) {

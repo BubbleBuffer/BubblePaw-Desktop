@@ -64,9 +64,11 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
   FakeViewPadding? bars,
   FakeRemoteAccess? access,
   FakeFiles? files,
+  void Function(RemoteFixture fixture)? prepare,
 }) async {
   final links = FakeHostLinks(hosts: hosts);
   final started = _Started();
+  prepare?.call(started.fixture);
   final controller = Played(hostLinks: links).controller(
     localHost: false,
     phoneAccess: (_) => access ?? FakeRemoteAccess(),
@@ -388,10 +390,18 @@ void main() {
     });
 
     testWidgets('an edit row opens its file in Files', (tester) async {
-      final (_, _, started) = await _open(tester, hosts: [_maya]);
-      started.fixture.backend.items = [
-        FileEdit(id: 'edit-1', diff: FileDiff(path: 'README.md')),
-      ];
+      await _open(
+        tester,
+        hosts: [_maya],
+        prepare: (fixture) {
+          fixture.backend.items = [
+            FileEdit(
+              id: 'edit-1',
+              diff: FileDiff(path: 'README.md'),
+            ),
+          ];
+        },
+      );
       await _tap(tester, 'needs-row-c1');
       expect(find.text('Open'), findsOneWidget);
       await tester.tap(find.text('Open'));
