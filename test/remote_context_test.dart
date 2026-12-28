@@ -1,6 +1,7 @@
 // The Context pane next to a saved host's chat: the same pane as on this
-// computer, read from the open host. Desktop only.
+// computer, read from the open host, on desktop and on the phone.
 
+import 'package:bb_ui/bb_ui.dart' show Density;
 import 'package:bb_ui/chat.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:flutter/widgets.dart';
@@ -45,7 +46,7 @@ void main() {
     expect(find.text('Compacted memory'), findsNothing);
   });
 
-  testWidgets('the phone has no pane', (tester) async {
+  testWidgets('the phone opens the pane from the header too', (tester) async {
     final fixture = RemoteFixture(context: true);
     final controller = Played(hostLinks: fixture.links).controller(
       localHost: false,
@@ -53,16 +54,30 @@ void main() {
       remoteStarter: fixture.start,
     );
     addTearDown(controller.close);
-    await pumpApp(tester, controller, size: _phone);
+    await pumpApp(
+      tester,
+      controller,
+      size: _phone,
+      density: Density.touch,
+    );
     await tester.runAsync(() => controller.openRemoteHost(fixture.host.id));
     await settle(tester);
 
     expect(controller.phase, HostPhase.running);
-    // Open a chat from the list: the header has no context button.
+    // Open a chat from the list, then the context view from its header.
     await tester.tap(find.byKey(const ValueKey('needs-row-c1')));
     await settle(tester);
     expect(find.text('Quota bar flickers on reconnect'), findsWidgets);
-    expect(find.byType(AgentWorkspace), findsNothing);
-    expect(find.text('Compacted memory'), findsNothing);
+    final semantics = tester.ensureSemantics();
+    final meter = find.bySemanticsLabel(RegExp('Open the context view'));
+    await tester.tap(
+      meter.evaluate().isNotEmpty
+          ? meter
+          : find.byKey(const ValueKey('header-workspace')),
+    );
+    await settle(tester);
+    semantics.dispose();
+    expect(find.byType(AgentWorkspace), findsOneWidget);
+    expect(find.text('Compacted memory'), findsOneWidget);
   });
 }

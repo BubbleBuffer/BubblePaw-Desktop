@@ -15,6 +15,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
+import '../files/files_back.dart';
 import '../files/files_kind.dart';
 import '../screens/host_open_notice.dart';
 import '../screens/screen_intents.dart';
@@ -42,6 +43,8 @@ class RemoteWorkbench extends StatefulWidget {
     this.onReviewApproval,
     this.workspaceController,
     this.filesPaneBuilder,
+    this.back,
+    this.onOpenFiles,
     this.barColor,
   });
 
@@ -84,6 +87,12 @@ class RemoteWorkbench extends StatefulWidget {
   /// What a Files pane shows; supplied by the app's workbench.
   final WorkspacePaneBuilder? filesPaneBuilder;
 
+  /// Answers system Back inside an open file before the workspace closes.
+  final FilesBack? back;
+
+  /// Opens Files from the chat list; null on a layout without the row.
+  final VoidCallback? onOpenFiles;
+
   @override
   State<RemoteWorkbench> createState() => RemoteWorkbenchState();
 }
@@ -120,6 +129,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
   bool _workspaceShown = false;
   bool _workspaceInFront = false;
   bool _oneAtATime = false;
+  bool _restoreRail = false;
   final _workspaceFocus = FocusNode(
     debugLabel: 'remote workspace',
     canRequestFocus: false,
@@ -147,6 +157,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
     _selected = widget.initialChatId;
     if (widget.startOnList && widget.initialChatId == null) _rail.open = true;
     _rail.addListener(_syncBars);
+    widget.back?.addListener(_onBackChanged);
     // Not a focus shortcut: Ctrl+K works from the chat as well.
     if (_search != null && !widget.startOnList) {
       HardwareKeyboard.instance.addHandler(_onKey);
@@ -186,6 +197,10 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
   @override
   void didUpdateWidget(RemoteWorkbench oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.back, widget.back)) {
+      oldWidget.back?.removeListener(_onBackChanged);
+      widget.back?.addListener(_onBackChanged);
+    }
     if (oldWidget.initialChatId != widget.initialChatId &&
         widget.initialChatId != null) {
       _selected = widget.initialChatId;
@@ -204,9 +219,14 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
         : t.surface;
   }
 
+  void _onBackChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _rail.removeListener(_syncBars);
+    widget.back?.removeListener(_onBackChanged);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _search?.dispose();
     _workspaceFocus.dispose();
@@ -327,10 +347,19 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
 
   void _toggleWorkspace() => _showWorkspace(!_workspaceVisible);
 
-  void _showWorkspace(bool shown) => setState(() {
-    _workspaceShown = shown;
-    _workspaceInFront = shown;
-  });
+  void _showWorkspace(bool shown) {
+    if (shown && !_workspaceVisible) {
+      _restoreRail = widget.startOnList && _rail.open;
+      if (_restoreRail) _rail.open = false;
+    } else if (!shown && _restoreRail) {
+      _restoreRail = false;
+      _rail.open = true;
+    }
+    setState(() {
+      _workspaceShown = shown;
+      _workspaceInFront = shown;
+    });
+  }
 
   /// When the room runs out the chat stays, and the workspace only with the
   /// focus in it.
@@ -411,7 +440,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
     if (widget.barColor != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _syncBars());
     }
-    return ColoredBox(
+    final body = ColoredBox(
       color: t.canvas,
       child: Stack(
         children: [
@@ -464,6 +493,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
                     loadingMore: _loadingMore,
                     loadMoreFailed: _loadMoreFailed,
                     onLoadMore: _loadMore,
+                    onOpenFiles: widget.onOpenFiles,
                   );
                 },
               ),
@@ -504,6 +534,18 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
             ),
         ],
       ),
+    );
+    final back = widget.back;
+    if (back == null) return body;
+    final workspaceOpen = _hasWorkspace && _workspaceVisible;
+    return PopScope(
+      canPop: !back.canCloseFile && !workspaceOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (back.closeFile()) return;
+        if (workspaceOpen) _showWorkspace(false);
+      },
+      child: body,
     );
   }
 
