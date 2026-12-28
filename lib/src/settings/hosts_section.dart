@@ -95,9 +95,8 @@ class _HostsSectionState extends State<HostsSection> {
       context,
       title: 'Remove ${host.label}?',
       message:
-          'This device forgets ${host.label}. Its chats stay on that host. '
-          'To open it again, add the host with a new code.',
-      confirmLabel: 'Remove ${host.label}',
+          'Its chats stay on that host. Opening it again needs a new code.',
+      confirmLabel: 'Remove',
       danger: true,
     );
     if (sure) await widget.hosts.forget(host.id);
@@ -105,6 +104,7 @@ class _HostsSectionState extends State<HostsSection> {
 
   Widget _remove(BuildContext context, SavedHostEntry h) => Button.quiet(
     label: 'Remove',
+    semanticLabel: 'Remove ${h.label}',
     key: ValueKey('host-remove-${h.id}'),
     intent: RemoveHostIntent(h.id),
   );
@@ -151,7 +151,8 @@ class _HostsSectionState extends State<HostsSection> {
               ),
               Button.secondary(
                 key: const ValueKey('hosts-add'),
-                label: 'Add a host',
+                label: 'Add',
+                semanticLabel: 'Add a host',
                 icon: Ico.plus,
                 intent: const OpenAddHostDialogIntent(),
               ),
@@ -164,7 +165,7 @@ class _HostsSectionState extends State<HostsSection> {
               tone: NoticeTone.danger,
               trailing: Button.secondary(
                 key: const ValueKey('hosts-retry'),
-                label: 'Try again',
+                label: 'Retry',
                 icon: Ico.refresh,
                 intent: const ReloadHostsIntent(),
               ),
@@ -404,44 +405,38 @@ class _AddHostDialogState extends State<AddHostDialog> {
         title: title,
         step: step,
         body: body,
-        footer: dialogFooter(actions, leading: leading),
+        footer: DialogButtons(leading: leading, children: actions),
       );
     }
     return ScreenScaffold(
       title: title,
-      body: Padding(
-        // The keyboard covers the bottom of the screen.
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Space.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: body,
-                ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(Space.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: body,
               ),
             ),
-            if (actions.isNotEmpty || leading != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.lg,
-                  Space.sm,
-                  Space.lg,
-                  Space.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.sm,
-                  children: [?leading, ...actions],
-                ),
+          ),
+          if (actions.isNotEmpty || leading != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                Space.sm,
+                Space.lg,
+                Space.lg,
               ),
-          ],
-        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.sm,
+                children: [?leading, ...actions],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -490,7 +485,8 @@ class _AddHostDialogState extends State<AddHostDialog> {
         if (scanner) ...[
           Button.primary(
             key: const ValueKey('add-host-scan'),
-            label: 'Scan QR code',
+            label: 'Scan',
+            semanticLabel: 'Scan QR code',
             expand: touch,
             icon: Ico.scanLine,
             intent: const ScanHostCodeIntent(),
@@ -511,14 +507,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
                 ),
               ),
             ),
-        ] else if (!touch)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.md),
-            child: Text(
-              'Paste the pairing link shown by the host.',
-              style: ts(theme.typeScale.ui, theme.ink),
-            ),
-          ),
+        ],
         Field(
           label: touch
               ? (scanner ? 'Or paste the link' : 'Pairing link')
@@ -527,8 +516,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
           // an error: an expired code is when they are needed.
           hint: touch
               ? null
-              : 'On the host: Settings, Remote access, Share this host, Pair a '
-                    'device, Copy pairing link.',
+              : 'On the host: Settings, Remote access, Pair, Copy link.',
           keepHint: true,
           error: touch ? null : _flow.error,
           invalid: _flow.error != null,
@@ -612,12 +600,14 @@ class _AddHostDialogState extends State<AddHostDialog> {
           children: [
             Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
             const Gap(Space.sm),
-            Text(
-              'Waiting for the host to confirm.',
-              style: ts(
-                theme.typeScale.uiSmall,
-                theme.muted,
-                weight: Weight.regular,
+            Flexible(
+              child: Text(
+                'Waiting for the host to confirm.',
+                style: ts(
+                  theme.typeScale.uiSmall,
+                  theme.muted,
+                  weight: Weight.regular,
+                ),
               ),
             ),
           ],

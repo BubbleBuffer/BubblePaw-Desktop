@@ -49,6 +49,7 @@ Future<McpFormResult?> showServerForm(
   ),
   width: Panels.mcpServer.width,
   height: Panels.mcpServer.height,
+  shrink: true,
 );
 
 class McpServerDialog extends StatefulWidget {
@@ -242,9 +243,8 @@ class _McpServerDialogState extends State<McpServerDialog> {
       context,
       title: 'Remove $name?',
       message:
-          'The server $name and its settings are removed. Its tools are no '
-          'longer available.',
-      confirmLabel: 'Remove $name',
+          'Its settings are deleted and its tools are no longer available.',
+      confirmLabel: 'Remove',
       danger: true,
     );
     if (!sure || !mounted) return;
@@ -306,162 +306,86 @@ class _McpServerDialogState extends State<McpServerDialog> {
           }),
         ),
       },
-      child: Semantics(
-        scopesRoute: true,
-        explicitChildNodes: true,
-        namesRoute: true,
-        label: title,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      child: DialogFrame(
+        title: title,
+        body: [
+          Field(
+            label: 'Name',
+            error: _orNull(errors.name),
+            controller: _name,
+            fieldKey: const ValueKey('srv-name'),
+            placeholder: 'filesystem',
+            readOnly: _editing,
+          ),
+          const Gap(Space.lg),
+          Labelled(
+            label: 'Type',
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentedChoice<McpKind>(
+                options: McpKind.values,
+                value: _form.kind,
+                labelOf: (k) => k == McpKind.command ? 'Command' : 'URL',
+                onChanged: _setKind,
+                idPrefix: 'srv-kind',
+              ),
+            ),
+          ),
+          const Gap(Space.lg),
+          if (_form.kind == McpKind.command)
+            ..._commandFields(errors)
+          else
+            ..._urlFields(errors),
+          const Gap(Space.lg),
+          Field(
+            label: 'Request timeout',
+            hint: 'Seconds.',
+            error: _orNull(errors.timeout) ?? _refused['timeout'],
+            controller: _timeout,
+            fieldKey: const ValueKey('srv-timeout'),
+            placeholder: '$defaultCallTimeout',
+            mono: true,
+          ),
+          const Gap(Space.lg),
+          if (_refused['general'] != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.xl,
-                Space.md,
-                Space.md,
-                Space.md,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: ts(
-                          theme.typeScale.h2,
-                          theme.ink,
-                          weight: Weight.strong,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Button.icon(
-                    Ico.close,
-                    key: const ValueKey('srv-close'),
-                    semanticLabel: 'Close',
-                    intent: const DismissIntent(),
-                  ),
-                ],
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: theme.seam)),
-              ),
-              child: const SizedBox(width: double.infinity),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.xl,
-                  Space.lg,
-                  Space.xl,
-                  Space.sm,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Field(
-                      label: 'Name',
-                      error: _orNull(errors.name),
-                      controller: _name,
-                      fieldKey: const ValueKey('srv-name'),
-                      placeholder: 'filesystem',
-                      readOnly: _editing,
-                    ),
-                    const Gap(Space.lg),
-                    Labelled(
-                      label: 'Type',
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: SegmentedChoice<McpKind>(
-                          options: McpKind.values,
-                          value: _form.kind,
-                          labelOf: (k) =>
-                              k == McpKind.command ? 'Command' : 'URL',
-                          onChanged: _setKind,
-                          idPrefix: 'srv-kind',
-                        ),
-                      ),
-                    ),
-                    const Gap(Space.lg),
-                    if (_form.kind == McpKind.command)
-                      ..._commandFields(errors)
-                    else
-                      ..._urlFields(errors),
-                    const Gap(Space.lg),
-                    Field(
-                      label: 'Request timeout',
-                      hint: 'Seconds.',
-                      error: _orNull(errors.timeout) ?? _refused['timeout'],
-                      controller: _timeout,
-                      fieldKey: const ValueKey('srv-timeout'),
-                      placeholder: '$defaultCallTimeout',
-                      mono: true,
-                    ),
-                    const Gap(Space.lg),
-                    if (_refused['general'] != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            'Could not save. ${_refused['general']}',
-                            key: const ValueKey('srv-error'),
-                            style: ts(theme.typeScale.ui, theme.dangerInk),
-                          ),
-                        ),
-                      ),
-                  ],
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  'Could not save. ${_refused['general']}',
+                  key: const ValueKey('srv-error'),
+                  style: ts(theme.typeScale.ui, theme.dangerInk),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.xl,
-                Space.sm,
-                Space.xl,
-                Space.lg,
-              ),
-              child: _footer(),
-            ),
-          ],
-        ),
+        ],
+        footer: _footer(),
       ),
     );
   }
 
   Widget _footer() {
-    final compact = sizeClassOf(context).isCompact;
     final remove = Button.danger(
       key: const ValueKey('srv-remove'),
-      label: 'Remove server',
+      label: 'Remove',
       icon: Ico.trash,
       intent: const RemoveMcpServerIntent(),
     );
     final save = Button.primary(
       key: const ValueKey('srv-save'),
-      label: _editing ? 'Done' : 'Add server',
+      label: _editing ? 'Done' : 'Add',
       intent: const SaveMcpServerIntent(),
     );
     if (_editing) {
-      return Row(children: [remove, const Spacer(), save]);
+      return DialogButtons(leading: remove, children: [save]);
     }
     final cancel = Button.secondary(
       key: const ValueKey('srv-cancel'),
       label: 'Cancel',
       intent: const DismissIntent(),
     );
-    return compact
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [save, const Gap(Space.sm), cancel],
-          )
-        : Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [cancel, const Gap(Space.sm), save],
-          );
+    return DialogButtons(children: [cancel, save]);
   }
 
   List<Widget> _commandFields(McpFormErrors errors) {
@@ -524,7 +448,8 @@ class _McpServerDialogState extends State<McpServerDialog> {
             Align(
               alignment: Alignment.centerLeft,
               child: Button.quiet(
-                label: 'Add variable',
+                label: 'Add',
+                semanticLabel: 'Add variable',
                 key: const ValueKey('env-add'),
                 intent: const AddMcpEnvEntryIntent(),
                 icon: Ico.plus,
@@ -629,7 +554,8 @@ class _McpServerDialogState extends State<McpServerDialog> {
             Align(
               alignment: Alignment.centerLeft,
               child: Button.quiet(
-                label: 'Add header',
+                label: 'Add',
+                semanticLabel: 'Add header',
                 key: const ValueKey('hdr-add'),
                 intent: const AddMcpHeaderEntryIntent(),
                 icon: Ico.plus,

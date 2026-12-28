@@ -12,7 +12,6 @@ import 'package:flutter/widgets.dart';
 import '../app_tokens.dart';
 import '../core/host_settings.dart';
 import 'remote_dialog_intents.dart';
-import 'remote_dialogs.dart' show DialogFrame, dialogFooter;
 import 'settings_intents.dart';
 
 /// Opens the dialog for [provider]. Resolves with what the host reported
@@ -203,8 +202,15 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
             ),
           ],
         ],
-        footer: dialogFooter(
-          [
+        footer: DialogButtons(
+          leading: _stored
+              ? const Button.danger(
+                  key: ValueKey('key-remove'),
+                  label: 'Remove',
+                  intent: RemoveProviderKeyIntent(),
+                )
+              : null,
+          children: [
             Button.secondary(
               key: const ValueKey('key-cancel'),
               label: 'Cancel',
@@ -212,20 +218,10 @@ class _ProviderKeyDialogState extends State<ProviderKeyDialog> {
             ),
             Button.primary(
               key: const ValueKey('key-save'),
-              label: _busy ? 'Saving…' : 'Save key',
+              label: _busy ? 'Saving…' : 'Save',
               intent: const SaveProviderKeyIntent(),
             ),
           ],
-          leading: _stored
-              ? Align(
-                  alignment: Alignment.centerLeft,
-                  child: const Button.danger(
-                    key: ValueKey('key-remove'),
-                    label: 'Remove key',
-                    intent: RemoveProviderKeyIntent(),
-                  ),
-                )
-              : null,
         ),
       ),
     );

@@ -148,7 +148,7 @@ class _AboutPageState extends State<AboutPage> {
           ),
           const SettingsHeading('Licences', top: Space.xl),
           SettingsRow(
-            label: 'Open source licences',
+            label: 'Open source',
             trailing: Button.secondary(
               key: const ValueKey('about-licences'),
               label: 'View',
@@ -190,7 +190,7 @@ class _AboutPageState extends State<AboutPage> {
         children: [
           const SettingsHeading('Updates'),
           SettingsRow(
-            label: 'Check for updates automatically',
+            label: 'Check automatically',
             description:
                 'Looks at GitHub releases when BubblePaw starts, at most once '
                 'a day.',
@@ -213,12 +213,14 @@ class _AboutPageState extends State<AboutPage> {
                 if (available)
                   Button.primary(
                     key: const ValueKey('update-review'),
-                    label: 'Review update',
+                    label: 'Review',
+                    semanticLabel: 'Review update',
                     intent: const ReviewUpdateIntent(),
                   ),
                 Button.secondary(
                   key: const ValueKey('update-check'),
-                  label: 'Check for updates',
+                  label: 'Check',
+                  semanticLabel: 'Check for updates',
                   intent: const CheckForUpdatesIntent(),
                   icon: Ico.refresh,
                 ),
@@ -283,7 +285,8 @@ class _AboutPageState extends State<AboutPage> {
                 'computer. Nothing is sent. Shortcut: Ctrl+Shift+F',
             trailing: Button.primary(
               key: const ValueKey('about-feedback'),
-              label: 'Send feedback',
+              label: 'Send',
+              semanticLabel: 'Send feedback',
               intent: const SendFeedbackIntent(),
             ),
           ),
@@ -308,7 +311,7 @@ class _AboutPageState extends State<AboutPage> {
           ),
           const SettingsHeading('Licences', top: Space.xl),
           SettingsRow(
-            label: 'Open source licences',
+            label: 'Open source',
             description:
                 'Packages, crates, fonts and icons bundled with this app.',
             trailing: Button.secondary(

@@ -118,7 +118,7 @@ class _SkillsPageState extends State<SkillsPage> {
                 const Gap(Space.sm),
                 const Button.secondary(
                   key: ValueKey('skills-retry'),
-                  label: 'Try again',
+                  label: 'Retry',
                   expand: true,
                   intent: RetrySkillsLoadIntent(),
                 ),
@@ -265,7 +265,7 @@ class _SkillRow extends StatelessWidget {
                     DecoratedBox(
                       decoration: BlockDecoration(
                         color: theme.surface2,
-                        borderRadius: BorderRadius.circular(Radii.sm),
+                        borderRadius: Radii.uneven(Radii.sm),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(

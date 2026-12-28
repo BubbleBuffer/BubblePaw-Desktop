@@ -69,6 +69,10 @@ class _SettingsShellState extends State<SettingsShell> {
   late SettingsSection? _section = widget.controller.settingsSection;
   bool _licences = false;
 
+  /// The open page moves between beside the section list and a screen of its
+  /// own with everything in it.
+  final GlobalKey _pageKey = GlobalKey(debugLabel: 'settings page');
+
   @override
   void initState() {
     super.initState();
@@ -302,7 +306,10 @@ class _SettingsShellState extends State<SettingsShell> {
           if (size.isCompact) {
             final section = _section;
             if (section != null) {
-              return _page(section, onBack: () => _select(null));
+              return KeyedSubtree(
+                key: _pageKey,
+                child: _page(section, onBack: () => _select(null)),
+              );
             }
             final hosts = widget.controller.hosts;
             return ListenableBuilder(
@@ -326,7 +333,8 @@ class _SettingsShellState extends State<SettingsShell> {
               ),
             );
           }
-          final section = _section ?? SettingsSection.general;
+          // A page shown here stays open when the window gets narrow.
+          final section = _section ??= SettingsSection.general;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -337,7 +345,9 @@ class _SettingsShellState extends State<SettingsShell> {
                 onClose: widget.onClose,
                 sections: _sections,
               ),
-              Expanded(child: _page(section)),
+              Expanded(
+                child: KeyedSubtree(key: _pageKey, child: _page(section)),
+              ),
             ],
           );
         },

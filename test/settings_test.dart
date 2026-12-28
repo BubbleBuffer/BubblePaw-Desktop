@@ -343,7 +343,7 @@ void main() {
         await pumpApp(tester, _controller(updates: rig.updates));
         await _open(tester, 'about');
         expect(find.text('Latest version not checked.'), findsOneWidget);
-        expect(find.text('Check for updates'), findsOneWidget);
+        expect(find.text('Check'), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('update-check')));
         await settle(tester);
@@ -438,26 +438,25 @@ void main() {
       expect(find.byKey(const ValueKey('nightly-notice')), findsOneWidget);
     });
 
-    testWidgets(
-      'Check for updates automatically is on and can be switched off',
-      (tester) async {
-        final store = MemoryConfigStore(sampleConfig);
-        await pumpApp(tester, _controller(store: store));
-        await _open(tester, 'about');
-        expect(find.text('Check for updates automatically'), findsOneWidget);
-        expect(
-          find.text(
-            'Looks at GitHub releases when BubblePaw starts, at most once a '
-            'day.',
-          ),
-          findsOneWidget,
-        );
-        expect(store.prefs.checkUpdates, isTrue);
-        await tester.tap(find.byKey(const ValueKey('toggle-auto-update')));
-        await settle(tester);
-        expect(store.prefs.checkUpdates, isFalse);
-      },
-    );
+    testWidgets('Checking automatically is on and can be switched off', (
+      tester,
+    ) async {
+      final store = MemoryConfigStore(sampleConfig);
+      await pumpApp(tester, _controller(store: store));
+      await _open(tester, 'about');
+      expect(find.text('Check automatically'), findsOneWidget);
+      expect(
+        find.text(
+          'Looks at GitHub releases when BubblePaw starts, at most once a '
+          'day.',
+        ),
+        findsOneWidget,
+      );
+      expect(store.prefs.checkUpdates, isTrue);
+      await tester.tap(find.byKey(const ValueKey('toggle-auto-update')));
+      await settle(tester);
+      expect(store.prefs.checkUpdates, isFalse);
+    });
 
     testWidgets('Licences are grouped, searchable and expandable', (
       tester,

@@ -26,7 +26,7 @@ class SavedNotice extends StatelessWidget {
         key: const ValueKey('feedback-saved'),
         decoration: BlockDecoration(
           color: theme.surface,
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
           border: Border.all(color: theme.thread),
         ),
         child: Padding(
@@ -54,7 +54,8 @@ class SavedNotice extends StatelessWidget {
               const Gap(Space.md),
               if (canOpen)
                 Button.quiet(
-                  label: 'Open folder',
+                  label: 'Open',
+                  semanticLabel: 'Open folder',
                   key: const ValueKey('feedback-saved-open'),
                   intent: const OpenSavedFeedbackIntent(),
                 ),

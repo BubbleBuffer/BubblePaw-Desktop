@@ -45,7 +45,7 @@ class NoticeBox extends StatelessWidget {
     return DecoratedBox(
       decoration: BlockDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(Radii.lg),
+        borderRadius: context.shape.panel,
       ),
       child: Padding(
         padding: const EdgeInsets.all(Space.md),
@@ -176,7 +176,6 @@ class LinkButton extends StatelessWidget {
       excludeSemantics: true,
       child: Hover(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.sm),
         padding: const EdgeInsets.symmetric(vertical: Space.xxs),
         child: Row(
           mainAxisSize: MainAxisSize.min,

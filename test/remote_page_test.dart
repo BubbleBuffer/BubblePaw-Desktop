@@ -207,7 +207,7 @@ void main() {
       expect(find.text('Edit'), findsOneWidget);
       await _tap(tester, 'revoke-${_phone.id}');
       expect(find.text("Revoke Maya's phone?"), findsOneWidget);
-      await tester.tap(find.text("Revoke Maya's phone"));
+      await tester.tap(find.text('Revoke').last);
       await settle(tester);
       expect(access.calls, contains('revoke:${_phone.id}'));
       expect(find.byKey(const ValueKey('remote-no-devices')), findsOneWidget);
@@ -297,7 +297,7 @@ void main() {
       await _type(tester, 'export-pass2', 'long enough');
       await _tap(tester, 'export-save');
       expect(access.exported, 'long enough');
-      expect(find.byKey(const ValueKey('export-saved')), findsOneWidget);
+      expect(find.text('Key file saved'), findsOneWidget);
     });
 
     testWidgets('the number step asks for the device name before adding', (

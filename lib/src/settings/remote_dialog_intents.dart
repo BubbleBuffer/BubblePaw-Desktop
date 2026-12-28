@@ -79,7 +79,7 @@ class OpenAddHostDialogIntent extends Intent {
   const OpenAddHostDialogIntent();
 }
 
-/// "Try again" after the list of hosts failed to load.
+/// "Retry" after the list of hosts failed to load.
 class ReloadHostsIntent extends Intent {
   const ReloadHostsIntent();
 }

@@ -110,7 +110,7 @@ class RemoteRail extends StatelessWidget {
     final clock = now ?? DateTime.now();
     void select(ChatSummary chat) {
       onSelect?.call(chat);
-      if (scope != null && scope.sizeClass.isCompact) {
+      if (scope != null && scope.over) {
         scope.controller.open = false;
       }
     }
@@ -417,7 +417,7 @@ class _PickerMenu extends StatelessWidget {
         decoration: BlockDecoration(
           color: theme.surface,
           border: Border.all(color: theme.seam),
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(

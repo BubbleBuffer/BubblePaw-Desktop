@@ -408,7 +408,8 @@ class _AppShellState extends State<AppShell> {
         actions: [
           Button.primary(
             key: const ValueKey('notice-start'),
-            label: 'Start the host',
+            label: 'Start',
+            semanticLabel: 'Start the host',
             icon: Ico.turnInto,
             intent: const RestartHostIntent(),
           ),
@@ -632,7 +633,8 @@ class _WorkbenchState extends State<Workbench> {
             HardwareKeyboard.instance.isMetaPressed)) {
       return false;
     }
-    _rail.show(SizeClass.forWidth(MediaQuery.sizeOf(context).width));
+    // The room this page has, as the kit's rail measures it.
+    _rail.show(SizeClass.forWidth(context.size!.width));
     _focusSearch();
     return true;
   }

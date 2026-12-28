@@ -252,7 +252,7 @@ class _McpPageState extends State<McpPage> {
                 const Gap(Space.sm),
                 const Button.secondary(
                   key: ValueKey('mcp-retry'),
-                  label: 'Try again',
+                  label: 'Retry',
                   expand: true,
                   intent: RetryMcpLoadIntent(),
                 ),
@@ -266,7 +266,8 @@ class _McpPageState extends State<McpPage> {
             title: 'Servers',
             action: Button.secondary(
               key: const ValueKey('add-server'),
-              label: 'Add server',
+              label: 'Add',
+              semanticLabel: 'Add server',
               intent: const AddMcpServerIntent(),
               icon: Ico.plus,
             ),
@@ -441,15 +442,16 @@ class _ServerCard extends StatelessWidget {
         (phase == McpPhase.needsSignIn && !waiting) || phase == McpPhase.expired
         ? Button.primary(
             key: ValueKey('sign-in-$name'),
-            label: phase == McpPhase.expired ? 'Sign in again' : 'Sign in',
+            label: 'Sign in',
+            semanticLabel: 'Sign in to $name',
             intent: SignInMcpServerIntent(name),
           )
         : null;
-    final actions = <Widget>[
-      StatusPill(pillText, kind: kind),
+    final controls = <Widget>[
       ?signIn,
       Button.quiet(
         label: 'Edit',
+        semanticLabel: 'Edit $name',
         key: ValueKey('server-edit-$name'),
         intent: EditMcpServerIntent(name),
       ),
@@ -461,11 +463,9 @@ class _ServerCard extends StatelessWidget {
         semanticLabel: 'Server $name',
       ),
     ];
-    final compact = sizeClassOf(context).isCompact;
     final title = Hover(
       key: ValueKey('server-open-$name'),
       onTap: onOpen,
-      borderRadius: BorderRadius.circular(Radii.md),
       padding: const EdgeInsets.symmetric(vertical: Space.xxs),
       child: Semantics(
         button: true,
@@ -519,34 +519,37 @@ class _ServerCard extends StatelessWidget {
         Space.md,
         Space.sm,
       ),
-      child: compact
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      // By the row's own width. One tree for both, so a button keeps the focus.
+      child: AdaptiveLayout(
+        builder: (context, size) => Flex(
+          direction: size.isCompact ? Axis.vertical : Axis.horizontal,
+          crossAxisAlignment: size.isCompact
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.center,
+          children: [
+            Expanded(flex: size.isCompact ? 0 : 1, child: title),
+            Gap(size.isCompact ? Space.xxs : Space.md),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.sm,
+              runSpacing: Space.xs,
               children: [
-                title,
-                const Gap(Space.xxs),
+                StatusPill(pillText, kind: kind),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    actions.first,
-                    const Spacer(),
-                    ...[
-                      for (final w in actions.skip(1)) ...[
-                        w,
-                        const Gap(Space.sm),
-                      ],
-                    ]..removeLast(),
+                    for (final (i, control) in controls.indexed) ...[
+                      if (i > 0) const Gap(Space.sm),
+                      control,
+                    ],
                   ],
                 ),
               ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(child: title),
-                const Gap(Space.md),
-                for (final w in actions) ...[w, const Gap(Space.sm)],
-              ]..removeLast(),
             ),
+          ],
+        ),
+      ),
     );
     final rows = <Widget>[];
     final errorText = phase == McpPhase.error
@@ -612,10 +615,10 @@ class _ServerCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BlockDecoration(
           border: Border.all(color: theme.seam),
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: BlockClip(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: context.shape.panel,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

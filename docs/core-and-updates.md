@@ -94,18 +94,17 @@ are injected (`HttpFetcher`, a download folder, `UpdateInstaller`).
   about a skipped one. Check now always shows what it finds. Switching channel clears
   the skip and the offer; it never downgrades.
 - **About.** The Updates section reads, in the mockups' wording: the automatic-check
-  switch ("Check for updates automatically"), the BubblePaw row with its status line
+  switch ("Check automatically"), the BubblePaw row with its status line
   (`Latest version not checked.`, `Checking GitHub releases…`, `Latest version X.`,
   `Downloading X, N%.`, `X is ready to install.` or `X is downloaded.` on Linux,
-  `Up to date.`, `Could not check. ...`) and the Check for updates button (Review update
+  `Up to date.`, `Could not check. ...`) and the Check button (Review
   appears beside it while a build is offered), the channel, the Core row and Last checked.
 - **Download.** Verified against the manifest's SHA256. A mismatch
   deletes the file and the dialog shows the expected and received hashes with Retry.
-- **Install.** Windows: "Install and restart" runs the Inno installer with `/VERYSILENT
+- **Install.** Windows: "Install" runs the Inno installer with `/VERYSILENT
   /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS` from a small `.cmd` that starts the
   app again afterwards, then quits Desktop. If the installer cannot start the download is
-  kept and the dialog says so. Linux: the dialog shows where the tar.gz is, with Copy
-  path; Desktop does not replace itself.
+  kept and the dialog says so. Linux: the dialog shows where the tar.gz is, with Copy; Desktop does not replace itself.
 - **Version of this app.** `buildVersion` (`lib/src/versions.dart`) is
   `--dart-define=BP_APP_VERSION`, else `appVersion`. CI sets it for nightly builds.
 

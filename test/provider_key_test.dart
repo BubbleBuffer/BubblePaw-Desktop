@@ -95,7 +95,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.text('Add key')),
+        find.descendant(of: card, matching: find.text('Add')),
         findsOneWidget,
       );
       expect(
@@ -113,7 +113,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.descendant(of: other, matching: find.text('Edit key')),
+          find.descendant(of: other, matching: find.text('Edit')),
           findsOneWidget,
         );
       }
@@ -157,7 +157,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.text('Edit key')),
+        find.descendant(of: card, matching: find.text('Edit')),
         findsOneWidget,
       );
       expect(
@@ -259,7 +259,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.text('Add key')),
+        find.descendant(of: card, matching: find.text('Add')),
         findsOneWidget,
       );
     });

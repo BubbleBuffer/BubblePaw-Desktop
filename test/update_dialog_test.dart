@@ -59,7 +59,7 @@ void main() {
     await pumpApp(tester, rig.host);
     expect(_key('update-dialog'), findsOneWidget);
     expect(find.text('BubblePaw 0.2.0 is available'), findsOneWidget);
-    expect(find.text('Download and install'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
     expect(_key('update-later'), findsOneWidget);
     expect(_key('update-skip'), findsOneWidget);
     expect(_key('update-notes'), findsOneWidget);
@@ -110,7 +110,7 @@ void main() {
     final rig = _rig();
     rig.updates.debugShow(UpdateReady(_manifest(), File('/tmp/setup.exe')));
     await pumpApp(tester, rig.host);
-    expect(find.text('Install and restart'), findsOneWidget);
+    expect(find.text('Install'), findsOneWidget);
     await tester.tap(_key('update-install'));
     await settle(tester);
     expect(rig.installer.installed, ['/tmp/setup.exe']);

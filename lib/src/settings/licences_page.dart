@@ -295,7 +295,7 @@ class _LicenceRow extends StatelessWidget {
                   DecoratedBox(
                     decoration: BlockDecoration(
                       border: Border.all(color: theme.thread),
-                      borderRadius: BorderRadius.circular(Radii.sm),
+                      borderRadius: Radii.uneven(Radii.sm),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -336,7 +336,7 @@ class _LicenceRow extends StatelessWidget {
             child: DecoratedBox(
               decoration: BlockDecoration(
                 color: theme.surface2,
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: context.shape.field,
               ),
               child: Padding(
                 padding: const EdgeInsets.all(Space.md),

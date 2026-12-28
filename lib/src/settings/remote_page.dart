@@ -248,7 +248,7 @@ class _RemotePageState extends State<RemotePage> {
             tone: NoticeTone.danger,
             trailing: Button.secondary(
               key: const ValueKey('remote-retry'),
-              label: 'Try again',
+              label: 'Retry',
               intent: const RetryRemoteLoadIntent(),
               icon: Ico.refresh,
             ),
@@ -336,8 +336,7 @@ class _RemotePageState extends State<RemotePage> {
       title: 'This device',
       action: Button.secondary(
         key: const ValueKey('remote-manage-key'),
-        // The dots say a dialog follows; on a phone they read as cut-off text.
-        label: widget.phone ? 'Manage key' : 'Manage key…',
+        label: 'Manage key',
         intent: const ManageDeviceKeyIntent(),
         icon: Ico.keyRound,
       ),
@@ -401,7 +400,7 @@ class _RemotePageState extends State<RemotePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SettingsRow(
-            label: 'Share this host',
+            label: 'This computer',
             description: on
                 ? 'Paired devices can open chats on this computer while '
                       'BubblePaw is running.'
@@ -646,7 +645,8 @@ class _RemotePageState extends State<RemotePage> {
               children: [
                 Button.primary(
                   key: const ValueKey('cf-token-save'),
-                  label: 'Save token',
+                  label: 'Save',
+                  semanticLabel: 'Save token',
                   intent: const SaveCloudflareTokenIntent(),
                 ),
                 const Gap(Space.sm),
@@ -682,13 +682,14 @@ class _RemotePageState extends State<RemotePage> {
             children: [
               Button.primary(
                 key: const ValueKey('cf-sign-in'),
-                label: 'Sign in with Cloudflare',
+                label: 'Sign in',
+                semanticLabel: 'Sign in with Cloudflare',
                 intent: const SignInCloudflareIntent(),
                 icon: Ico.cloud,
               ),
               Button.secondary(
                 key: const ValueKey('cf-use-token'),
-                label: 'Use an API token',
+                label: 'Use token',
                 intent: const UseCloudflareTokenIntent(),
                 icon: Ico.keyRound,
               ),
@@ -770,39 +771,43 @@ class _RemotePageState extends State<RemotePage> {
                 ),
               ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    StatusPill(
-                      label,
-                      key: const ValueKey('remote-pill'),
-                      kind: kind,
-                    ),
-                    if (why.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.xxs),
-                        child: Text(
-                          why,
-                          key: const ValueKey('remote-why'),
-                          style: ts(
-                            theme.typeScale.uiSmall,
-                            theme.muted,
-                            weight: Weight.regular,
+                // The button goes under the state when both do not fit.
+                child: InlineOrStacked(
+                  gap: Space.sm,
+                  main: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusPill(
+                        label,
+                        key: const ValueKey('remote-pill'),
+                        kind: kind,
+                      ),
+                      if (why.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.xxs),
+                          child: Text(
+                            why,
+                            key: const ValueKey('remote-why'),
+                            style: ts(
+                              theme.typeScale.uiSmall,
+                              theme.muted,
+                              weight: Weight.regular,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
+                  trailing: canRetry
+                      ? Button.secondary(
+                          key: const ValueKey('remote-start-again'),
+                          label: 'Restart',
+                          semanticLabel: 'Restart sharing',
+                          intent: const StartSharingAgainIntent(),
+                          icon: Ico.refresh,
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ),
-              if (canRetry) ...[
-                const Gap(Space.sm),
-                Button.secondary(
-                  key: const ValueKey('remote-start-again'),
-                  label: 'Start again',
-                  intent: const StartSharingAgainIntent(),
-                  icon: Ico.refresh,
-                ),
-              ],
             ],
           ),
         ),
@@ -869,7 +874,8 @@ class _RemotePageState extends State<RemotePage> {
           ),
           download: Button.primary(
             key: const ValueKey('cloudflared-download'),
-            label: 'Download cloudflared',
+            label: 'Download',
+            semanticLabel: 'Download cloudflared',
             intent: const InstallCloudflaredIntent(),
             icon: Ico.download,
           ),
@@ -928,14 +934,14 @@ class _RemotePageState extends State<RemotePage> {
       if (canChoose && (chosen || download != null))
         Button.secondary(
           key: const ValueKey('cloudflared-choose'),
-          label: chosen ? 'Choose another file…' : 'Choose file…',
+          label: chosen ? 'Change file' : 'Choose file',
           intent: const ChooseCloudflaredIntent(),
           icon: Ico.folderOpen,
         ),
       if (canChoose && chosen)
         Button.secondary(
           key: const ValueKey('cloudflared-use-managed'),
-          label: 'Use managed copy',
+          label: 'Use managed',
           intent: const UseManagedCloudflaredIntent(),
         ),
     ];
@@ -1010,13 +1016,15 @@ class _RemotePageState extends State<RemotePage> {
       action: r.share.status == ShareStatus.online
           ? Button.primary(
               key: const ValueKey('remote-pair'),
-              label: 'Pair a device',
+              label: 'Pair',
+              semanticLabel: 'Pair a device',
               intent: const PairDeviceIntent(),
               icon: Ico.plus,
             )
           : Button.secondary(
               key: const ValueKey('remote-pair'),
-              label: 'Pair a device',
+              label: 'Pair',
+              semanticLabel: 'Pair a device',
               intent: const PairDeviceIntent(),
               icon: Ico.plus,
             ),
@@ -1080,6 +1088,7 @@ class _RemotePageState extends State<RemotePage> {
                         const Gap(Space.xxs),
                         Button.quiet(
                           label: 'Revoke',
+                          semanticLabel: 'Revoke ${d.label}',
                           key: ValueKey('revoke-${d.id}'),
                           intent: RevokeDeviceIntent(d.id),
                         ),
@@ -1177,7 +1186,7 @@ class _SubPanel extends StatelessWidget {
       child: DecoratedBox(
         decoration: BlockDecoration(
           color: theme.surface2,
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: Padding(padding: const EdgeInsets.all(Space.md), child: child),
       ),
@@ -1196,7 +1205,7 @@ class _Tag extends StatelessWidget {
     return DecoratedBox(
       decoration: BlockDecoration(
         color: theme.surface2,
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: Radii.uneven(Radii.sm),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

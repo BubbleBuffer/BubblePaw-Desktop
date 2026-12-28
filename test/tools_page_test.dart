@@ -255,7 +255,7 @@ void main() {
       await _tap(tester, 'toolset-no-web');
       await _tap(tester, 'delete-toolset');
       expect(settings.writes, isEmpty);
-      await tester.tap(find.text('Delete no-web'));
+      await tester.tap(find.text('Delete').last);
       await settle(tester);
       expect(_written(settings), ['toolsets.no-web.tools=null']);
       expect(find.byKey(const ValueKey('toolset-no-web')), findsNothing);

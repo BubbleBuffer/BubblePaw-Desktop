@@ -88,7 +88,7 @@ class _List extends StatelessWidget {
             tone: NoticeTone.danger,
             trailing: Button.secondary(
               key: const ValueKey('trust-retry'),
-              label: 'Try again',
+              label: 'Retry',
               intent: const RetryTrustListIntent(),
             ),
             child: Text(controller.listError!),
@@ -133,6 +133,7 @@ class _List extends StatelessWidget {
                   Button.secondary(
                     key: ValueKey('trust-revoke-${row.path}'),
                     label: 'Revoke',
+                    semanticLabel: 'Revoke ${row.path}',
                     intent: RevokeTrustIntent(row.path),
                   ),
                 ],

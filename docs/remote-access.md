@@ -38,7 +38,7 @@ key (`remote/host.bpkey`), which the sharing side uses too. Core's
 `remote::list_hosts`, `forget_host` and `probe_host` read and change them.
 
 - **Adding.** The person pastes the pairing link the host shows (the text of
-  its QR code, which the host's Pair a device dialog copies with "Copy pairing
+  its QR code, which the host's Pair a device dialog copies with "Copy
   link"). A 10-character code alone cannot say which host or address it is for,
   and Desktop has no camera. The link is proved to the host, both sides compare
   the 6-digit number, and the host's owner confirms and picks the profile. A
@@ -163,7 +163,7 @@ and Ctrl+K has nothing to focus).
   a result opens the chat like any row. More than one page ends in "Show more
   matches". No match reads `No chats match "<query>"` / `Search looks at chat
   titles on <host>.`; before the first answer it reads "Searching…". A search
-  that fails reads "Search failed", the host's reason and Try again in the same
+  that fails reads "Search failed", the host's reason and Retry in the same
   place, and never "no match".
 - Ctrl+K (Cmd+K) focuses the box on desktop, showing the rail first when it is
   hidden; Escape or the clear button empties it. The phone has no shortcut hint.
@@ -214,8 +214,8 @@ Limits:
 
 ## cloudflared and Cloudflare sign-out
 
-- **Choose file.** Where cloudflared is missing the row offers "Download
-  cloudflared" and "Choose file…" (a file picker, `PlatformServices.files`).
+- **Choose file.** Where cloudflared is missing the row offers "Download"
+  and "Choose file" (a file picker, `PlatformServices.files`).
   The path goes to Core's `remote.cloudflared.set` (`RemoteShare.set_cloudflared`).
   Core runs `--version` first and refuses a missing, non-executable or wrong
   program; the page shows that reason under the row (`cloudflared-error`) and the
@@ -225,7 +225,7 @@ Limits:
 - **Chosen reads as chosen.** `CloudflaredStatus.chosen` comes from Core's info. A
   chosen file reads "cloudflared 2026.9.0, chosen file at <path>", never "managed by
   BubblePaw" (even when it is the managed copy's path), and has no Update button.
-  "Choose another file…" changes it and "Use managed copy" clears it
+  "Change file" changes it and "Use managed" clears it
   (`set_cloudflared(None)`: the managed copy, else the one on the path). A chosen
   file that no longer exists reads "The chosen file is missing".
 - **Restart.** The running sharing keeps the executable it started with: while
@@ -245,7 +245,7 @@ The profile (read, edit, full) is fixed when the offer is created, so the
 dialog asks for it first: permissions, then a QR code and a 10-character code
 (valid 5 minutes), then the 6-digit number both sides compare, then done.
 The number step also has a "Device name" field, filled with the name the
-device announced (`PairingRequest.deviceName`); "They match" waits while it is
+device announced (`PairingRequest.deviceName`); "Match" waits while it is
 empty and `PairingFlow.approve` stores the device under the trimmed name, which
 the Device added line and the Paired devices list then show. The mockup asks
 for the name in a step of its own after the number check; here both are one
@@ -253,7 +253,7 @@ step because the profile is already fixed. Revoking a device closes its live con
 
 ## Exporting the device key
 
-"Export key file" asks for a passphrase (twice, at least 8 characters) and
+"Export" asks for a passphrase (twice, at least 8 characters) and
 saves `bubblepaw-<first 9 characters of the key ID>.bpkey` straight to the
 Downloads folder, with no save picker, then says "Saved <file> to Downloads."
 `lib/src/platform/key_files.dart` finds the folder: `%USERPROFILE%\Downloads` on
@@ -266,7 +266,7 @@ the protected file's contents (`native/src/key_export.rs`) and
 replace it. A phone hands them to the system's save dialog instead
 ([phone-app.md](phone-app.md#links-files-and-folders)).
 
-"Import key file" shows the name of the chosen file, never its folder.
+"Import" shows the name of the chosen file, never its folder.
 
 ## Model traffic through a paired device
 

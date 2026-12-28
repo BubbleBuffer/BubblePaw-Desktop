@@ -169,7 +169,7 @@ void main() {
       await _tap(tester, 'add-host-connect');
       expect(find.textContaining('The code expired'), findsOneWidget);
       // Where a new code comes from stays readable next to the error.
-      expect(find.textContaining('Copy pairing link'), findsOneWidget);
+      expect(find.textContaining('Copy link'), findsOneWidget);
       expect(find.byKey(const ValueKey('add-host-number')), findsNothing);
     });
 
@@ -205,7 +205,7 @@ void main() {
       await _hostsTab(tester);
       await _tap(tester, 'host-remove-${_maya.id}');
       expect(find.textContaining('Its chats stay on that host'), findsOne);
-      await tester.tap(find.text('Remove Maya desktop').last);
+      await tester.tap(find.text('Remove').last);
       await settle(tester);
       expect(links.forgotten, [_maya.id]);
       expect(find.byKey(const ValueKey('hosts-empty')), findsOneWidget);

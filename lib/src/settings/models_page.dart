@@ -344,7 +344,7 @@ class _ModelsPageState extends State<ModelsPage> {
                 const Gap(Space.sm),
                 const Button.secondary(
                   key: ValueKey('provider-retry'),
-                  label: 'Try again',
+                  label: 'Retry',
                   expand: true,
                   intent: RetryProvidersLoadIntent(),
                 ),
@@ -645,7 +645,7 @@ class _ProviderCard extends StatelessWidget {
               },
               child: Button.secondary(
                 key: ValueKey('key-button-${provider.name}'),
-                label: keySet ? 'Edit key' : 'Add key',
+                label: keySet ? 'Edit' : 'Add',
                 size: ControlSize.sm,
                 intent: EditProviderKeyIntent(provider.name),
               ),

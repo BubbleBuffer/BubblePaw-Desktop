@@ -33,7 +33,7 @@ The file dialogs come from bb-ui's `bb_files`. Links use `url_launcher_android` 
 
 ## Adding a host
 
-Settings > Remote access > Add a host. "Scan QR code" opens the camera (`platform/qr_scan_page.dart`, `mobile_scanner`) and connects with the link it reads; the pairing link can also be pasted. Then the number is compared with the host's, and the host's owner confirms. The scanner is injected through `linkScanner` (`remote/link_scanner.dart`): tests set a fake, and with none set the dialog shows the paste field alone.
+Settings > Remote access > Add. "Scan" opens the camera (`platform/qr_scan_page.dart`, `mobile_scanner`) and connects with the link it reads; the pairing link can also be pasted. Then the number is compared with the host's, and the host's owner confirms. The scanner is injected through `linkScanner` (`remote/link_scanner.dart`): tests set a fake, and with none set the dialog shows the paste field alone.
 
 ## Native crate
 

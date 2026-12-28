@@ -90,7 +90,7 @@ class UpdateDialog extends StatelessWidget {
                         key: const ValueKey('update-dialog'),
                         decoration: BlockDecoration(
                           color: theme.surface,
-                          borderRadius: BorderRadius.circular(Radii.sheet),
+                          borderRadius: context.shape.panel,
                           border: Border.all(color: theme.thread),
                         ),
                         child: Padding(
@@ -129,21 +129,19 @@ class UpdateDialog extends StatelessWidget {
                                 ],
                               ),
                               const Gap(Space.lg),
-                              ...spec.body,
+                              Flexible(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: spec.body,
+                                  ),
+                                ),
+                              ),
                               const Gap(Space.xl),
-                              Row(
-                                children: [
-                                  if (spec.leading != null) spec.leading!,
-                                  const Spacer(),
-                                  for (
-                                    var i = 0;
-                                    i < spec.actions.length;
-                                    i++
-                                  ) ...[
-                                    if (i > 0) const Gap(Space.sm),
-                                    spec.actions[i],
-                                  ],
-                                ],
+                              DialogButtons(
+                                leading: spec.leading,
+                                children: spec.actions,
                               ),
                             ],
                           ),
@@ -193,7 +191,7 @@ class UpdateDialog extends StatelessWidget {
         ],
       ],
       leading: Button.quiet(
-        label: 'Skip this version',
+        label: 'Skip',
         key: const ValueKey('update-skip'),
         intent: const SkipUpdateIntent(),
       ),
@@ -205,7 +203,7 @@ class UpdateDialog extends StatelessWidget {
         ),
         Button.primary(
           key: const ValueKey('update-download'),
-          label: updates.canInstall ? 'Download and install' : 'Download',
+          label: 'Download',
           icon: Ico.download,
           intent: const DownloadUpdateIntent(),
         ),
@@ -278,7 +276,7 @@ class UpdateDialog extends StatelessWidget {
         body: [
           const NoticeBox(
             tone: NoticeTone.good,
-            child: Text('The file is downloaded and its checksum matches.'),
+            child: Text('Its checksum matches.'),
           ),
           const Gap(Space.md),
           Text('Saved to', style: _hint(context)),
@@ -309,7 +307,8 @@ class UpdateDialog extends StatelessWidget {
           ),
           Button.primary(
             key: const ValueKey('update-copy-path'),
-            label: 'Copy path',
+            label: 'Copy',
+            semanticLabel: 'Copy path',
             intent: CopyUpdatePathIntent(phase.file.path),
           ),
         ],
@@ -329,15 +328,13 @@ class UpdateDialog extends StatelessWidget {
         ] else ...[
           const NoticeBox(
             tone: NoticeTone.good,
-            child: Text(
-              'The installer is downloaded and its checksum matches.',
-            ),
+            child: Text('Its checksum matches.'),
           ),
           const Gap(Space.md),
         ],
         Text(
-          'Install and restart runs the installer and quits BubblePaw. It '
-          'opens again when the installer is done.',
+          'BubblePaw quits while it installs, and opens again when that is '
+          'done.',
           style: ts(theme.typeScale.body, theme.ink),
         ),
       ],
@@ -345,7 +342,7 @@ class UpdateDialog extends StatelessWidget {
         later,
         Button.primary(
           key: const ValueKey('update-install'),
-          label: error == null ? 'Install and restart' : 'Try again',
+          label: error == null ? 'Install' : 'Retry',
           icon: Ico.refresh,
           intent: const InstallUpdateIntent(),
         ),
@@ -380,10 +377,7 @@ class UpdateDialog extends StatelessWidget {
           NoticeBox(
             key: const ValueKey('update-error'),
             tone: NoticeTone.danger,
-            child: Text(
-              'The file does not match the checksum published for $version, '
-              'so it was deleted and not installed.',
-            ),
+            child: Text('The file for $version was deleted and not installed.'),
           ),
           const Gap(Space.md),
           GroupCard(
@@ -393,8 +387,8 @@ class UpdateDialog extends StatelessWidget {
             ],
           ),
           Text(
-            'Retry downloads the file again. If it fails again, try later or '
-            'download the installer from the releases page.',
+            'If it fails again, try later or download the installer from the '
+            'releases page.',
             style: _hint(context),
           ),
         ],
@@ -414,8 +408,8 @@ class UpdateDialog extends StatelessWidget {
         ),
         const Gap(Space.md),
         Text(
-          'Check the connection, then retry. Retry starts the download '
-          'again.',
+          'Check the connection first. The download starts from the '
+          'beginning.',
           style: ts(
             theme.typeScale.uiSmall,
             theme.muted,

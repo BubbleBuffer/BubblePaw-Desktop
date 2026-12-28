@@ -44,7 +44,13 @@ class SettingsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!compact) SettingsHeading(title, primary: true),
+              // The key keeps it from being matched with the first child.
+              if (!compact)
+                SettingsHeading(
+                  title,
+                  key: const ValueKey('settings-page-title'),
+                  primary: true,
+                ),
               ...children,
             ],
           ),
@@ -57,19 +63,20 @@ class SettingsPage extends StatelessWidget {
           (_, _) => onBack?.call(),
         ),
       },
-      child: compact
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _CompactBar(
-                  title: title,
-                  hasBack: onBack != null,
-                  backKey: backKey,
-                ),
-                Expanded(child: body),
-              ],
-            )
-          : body,
+      // One tree at every width: the page keeps its scroll position, its
+      // fields and the focus when the bar comes or goes.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (compact)
+            _CompactBar(
+              title: title,
+              hasBack: onBack != null,
+              backKey: backKey,
+            ),
+          Expanded(key: const ValueKey('settings-page-body'), child: body),
+        ],
+      ),
     );
   }
 }
@@ -210,7 +217,7 @@ class ChoiceCard extends StatelessWidget {
             border: Border.all(
               color: selected ? theme.threadStrong : theme.seam,
             ),
-            borderRadius: BorderRadius.circular(Radii.lg),
+            borderRadius: context.shape.panel,
             lift: 0,
             padding: const EdgeInsets.all(Space.md),
             child: Row(
@@ -303,10 +310,10 @@ class GroupCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BlockDecoration(
           border: Border.all(color: theme.seam),
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
         ),
         child: BlockClip(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: context.shape.panel,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -51,7 +51,7 @@ class ChatSearchResults extends StatelessWidget {
             key: const ValueKey('search-failed'),
             title: 'Search failed',
             body: search.error ?? '',
-            action: 'Try again',
+            action: 'Retry',
             onAction: search.retry,
           )
         else if (results.isEmpty && search.phase == ChatSearchPhase.searching)
@@ -247,7 +247,7 @@ class RailChatRow extends StatelessWidget {
                         DecoratedBox(
                           decoration: BlockDecoration(
                             border: Border.all(color: theme.railLine),
-                            borderRadius: BorderRadius.circular(Radii.sm),
+                            borderRadius: Radii.uneven(Radii.sm),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -485,7 +485,7 @@ class SearchNote extends StatelessWidget {
   final String title;
   final String body;
 
-  /// A button under the text, such as "Try again".
+  /// A button under the text, such as "Retry".
   final String? action;
   final VoidCallback? onAction;
 

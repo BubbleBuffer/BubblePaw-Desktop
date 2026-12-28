@@ -104,7 +104,7 @@ class _QrScanPageState extends State<_QrScanPage> {
               child: Padding(
                 padding: const EdgeInsets.all(Space.lg),
                 child: BlockClip(
-                  borderRadius: BorderRadius.circular(Radii.sheet),
+                  borderRadius: context.shape.panel,
                   child: MobileScanner(
                     controller: _controller,
                     onDetect: _detected,

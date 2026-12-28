@@ -21,7 +21,7 @@ class NeedsSetupNotice extends StatelessWidget {
         key: const ValueKey('needs-setup-notice'),
         decoration: BlockDecoration(
           color: theme.surface,
-          borderRadius: BorderRadius.circular(Radii.lg),
+          borderRadius: context.shape.panel,
           border: Border.all(color: theme.thread),
         ),
         child: Padding(
@@ -44,7 +44,8 @@ class NeedsSetupNotice extends StatelessWidget {
               ),
               const Gap(Space.md),
               Button.quiet(
-                label: 'Open Models',
+                label: 'Open',
+                semanticLabel: 'Open Models',
                 key: const ValueKey('needs-setup-open'),
                 intent: const OpenModelsIntent(),
               ),
