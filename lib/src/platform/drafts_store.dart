@@ -16,8 +16,7 @@ class FileDraftsStore implements DraftsStore {
     return 'drafts-$safe.json';
   }
 
-  File get _file =>
-      File('${directory.path}${Platform.pathSeparator}$_name');
+  File get _file => File('${directory.path}${Platform.pathSeparator}$_name');
 
   @override
   Future<Map<String, Draft>> load() async {

@@ -75,9 +75,12 @@ on this computer, on a saved host and on the phone alike.
   host path, or a path relative to the chat's project) open in Files the same
   way; web and mail links keep opening outside. Inline code that parses as a
   file path is pressable through `TranscriptActions.onPathTap` and opens the
-  same way. With a line number the view goes to that line and shows it (a
-  line past the end goes to the last); when the host answers `-32021 folder`
-  the path opens as a folder in the browser.
+  same way; with a line number the view goes to that line and shows it (a
+  line past the end goes to the last). The app passes `_openPathFromChat` in
+  its `TranscriptActions`, but bb-ui v0.49.0's `AgentChatPane._actions()`
+  drops `onPathTap` when it rebuilds the actions for the transcript, so
+  inline code is inert until the kit forwards it. When the host answers
+  `-32021 folder` the path opens as a folder in the browser.
 
 ## Host paths and calls
 

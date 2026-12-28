@@ -13,11 +13,12 @@ export 'drafts_store.dart' show Draft;
 /// The drafts of one host, held by the app across Files tabs and closes, and
 /// written to [store] when one is given.
 class Drafts {
-  Drafts({
+  factory Drafts({
     DraftsStore? store,
     Duration saveDelay = const Duration(milliseconds: 500),
-  }) : _store = store,
-       _saveDelay = saveDelay {
+  }) => Drafts._(store, saveDelay);
+
+  Drafts._(this._store, this._saveDelay) {
     if (_store == null) {
       _ready.complete();
     } else {
@@ -30,7 +31,7 @@ class Drafts {
   final Map<String, Draft> _byPath = {};
   final Completer<void> _ready = Completer<void>();
   Timer? _timer;
-  Future<void> _writes = Future<void>.value();
+  Future<void>? _writes;
   bool _dirty = false;
   bool _discarded = false;
 
@@ -88,10 +89,12 @@ class Drafts {
 
   Future<void> _write() {
     final store = _store;
-    if (store == null || _discarded || !_dirty) return _writes;
+    if (store == null || _discarded || !_dirty) {
+      return _writes ?? Future<void>.value();
+    }
     _dirty = false;
     final snapshot = Map<String, Draft>.of(_byPath);
-    final next = _writes.then((_) async {
+    final next = (_writes ?? Future<void>.value()).then((_) async {
       if (_discarded) return;
       try {
         await store.save(snapshot);
@@ -100,6 +103,11 @@ class Drafts {
       }
     });
     _writes = next;
+    unawaited(
+      next.whenComplete(() {
+        if (identical(_writes, next)) _writes = null;
+      }),
+    );
     return next;
   }
 
@@ -109,7 +117,8 @@ class Drafts {
     _timer = null;
     if (_discarded) return;
     await _write();
-    await _writes;
+    final pending = _writes;
+    if (pending != null) await pending;
   }
 
   /// Stops writing and forgets the drafts, for a host removed from the app.
@@ -120,7 +129,8 @@ class Drafts {
     _byPath.clear();
     _dirty = false;
     try {
-      await _writes;
+      final pending = _writes;
+      if (pending != null) await pending;
     } on Object {
       // Nothing to wait for.
     }

@@ -722,9 +722,7 @@ class _WorkbenchState extends State<Workbench> {
   void _syncTabTitle(String tabId, FilesController controller) {
     final workspace = _workspace;
     if (workspace == null) return;
-    final tab = workspace.layout.tabs
-        .where((t) => t.id == tabId)
-        .firstOrNull;
+    final tab = workspace.layout.tabs.where((t) => t.id == tabId).firstOrNull;
     if (tab == null) return;
     final path = controller.filePath;
     final title = path == null ? filesKind.label : nameOf(path);
@@ -817,7 +815,7 @@ class _WorkbenchState extends State<Workbench> {
           _makeFilesController(
             existing,
             sessionId: _fileSessions[existing] ?? sessionId,
-      );
+          );
       workspace.activate(existing);
       unawaited(controller.openFile(path, line: line));
       _showWorkspace();
@@ -1022,52 +1020,50 @@ class _WorkbenchState extends State<Workbench> {
                 },
               )
             : AgentWorkbench(
-                  key: ValueKey(_openChatId),
-                  backend: widget.backend,
-                  initialChatId: _openChatId,
-                  railController: _rail,
-                  railSearch: _search == null
-                      ? null
-                      : Padding(
-                          padding: const EdgeInsets.only(bottom: Space.xs),
-                          child: ChatSearchBox(
-                            search: _search,
-                            showKeyHint: true,
-                          ),
+                key: ValueKey(_openChatId),
+                backend: widget.backend,
+                initialChatId: _openChatId,
+                railController: _rail,
+                railSearch: _search == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: Space.xs),
+                        child: ChatSearchBox(
+                          search: _search,
+                          showKeyHint: true,
                         ),
-                  railSearchResults: _search == null
-                      ? null
-                      : (context, sessions, selectedId, select) =>
-                            ListenableBuilder(
-                              listenable: _search,
-                              builder: (context, _) => _search.active
-                                  ? ChatSearchResults(
-                                      search: _search,
-                                      hostName: 'this computer',
-                                      pathOf: widget.localWorkspaceOf,
-                                      selectedId: selectedId,
-                                      now: widget.now,
-                                      onSelect: (chat) =>
-                                          _openResult(chat, select),
-                                    )
-                                  : sessions,
-                            ),
-                  workspaceName: widget.workspaceName,
-                  initials: widget.initials,
-                  workspaceController: _workspace,
-                  workspaceKinds: [if (widget.files != null) filesKind],
-                  workspacePaneBuilder: _workspace == null
-                      ? null
-                      : _filesForTab,
-                  now: widget.now,
-                  onSettings: widget.onSettings,
-                  onSwitchWorkspace: _openWorkspaceMenu,
-                  onReviewApproval: (approval) {
-                    final diff = approval.diff;
-                    if (diff != null) _showDiff(diff);
-                  },
-                  transcriptActions: _transcriptActions,
-                  emptyPicture: _emptyCat,
+                      ),
+                railSearchResults: _search == null
+                    ? null
+                    : (context, sessions, selectedId, select) =>
+                          ListenableBuilder(
+                            listenable: _search,
+                            builder: (context, _) => _search.active
+                                ? ChatSearchResults(
+                                    search: _search,
+                                    hostName: 'this computer',
+                                    pathOf: widget.localWorkspaceOf,
+                                    selectedId: selectedId,
+                                    now: widget.now,
+                                    onSelect: (chat) =>
+                                        _openResult(chat, select),
+                                  )
+                                : sessions,
+                          ),
+                workspaceName: widget.workspaceName,
+                initials: widget.initials,
+                workspaceController: _workspace,
+                workspaceKinds: [if (widget.files != null) filesKind],
+                workspacePaneBuilder: _workspace == null ? null : _filesForTab,
+                now: widget.now,
+                onSettings: widget.onSettings,
+                onSwitchWorkspace: _openWorkspaceMenu,
+                onReviewApproval: (approval) {
+                  final diff = approval.diff;
+                  if (diff != null) _showDiff(diff);
+                },
+                transcriptActions: _transcriptActions,
+                emptyPicture: _emptyCat,
               ),
       ),
       if (_review != null)
