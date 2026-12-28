@@ -116,14 +116,14 @@ class SetMcpToolEnabledIntent extends ValueIntent {
   List<Object?> get props => [server, tool, on];
 }
 
-/// "Try again" after the server list failed to load.
+/// "Retry" after the server list failed to load.
 class RetryMcpLoadIntent extends Intent {
   const RetryMcpLoadIntent();
 }
 
 // Skills.
 
-/// "Try again" after the skill list failed to load.
+/// "Retry" after the skill list failed to load.
 class RetrySkillsLoadIntent extends Intent {
   const RetrySkillsLoadIntent();
 }
@@ -139,7 +139,7 @@ class SetSkillEnabledIntent extends ValueIntent {
 
 // Tools.
 
-/// "Try again" after the tool list failed to load.
+/// "Retry" after the tool list failed to load.
 class RetryToolsLoadIntent extends Intent {
   const RetryToolsLoadIntent();
 }
@@ -162,7 +162,7 @@ class DeleteToolsetIntent extends ValueIntent {
 
 // Models.
 
-/// "Try again" after the provider list failed to load.
+/// "Retry" after the provider list failed to load.
 class RetryProvidersLoadIntent extends Intent {
   const RetryProvidersLoadIntent();
 }
@@ -190,7 +190,7 @@ class RemoveProviderKeyIntent extends Intent {
 
 // Buttons of the remote access, trust, about and general pages.
 
-/// "Try again" after the remote access settings failed to load.
+/// "Retry" after the remote access settings failed to load.
 class RetryRemoteLoadIntent extends Intent {
   const RetryRemoteLoadIntent();
 }
@@ -289,7 +289,7 @@ class RevokeDeviceIntent extends ValueIntent {
   List<Object?> get props => [id];
 }
 
-/// "Try again" after the trusted workspaces failed to load.
+/// "Retry" after the trusted workspaces failed to load.
 class RetryTrustListIntent extends Intent {
   const RetryTrustListIntent();
 }

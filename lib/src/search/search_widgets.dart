@@ -485,7 +485,7 @@ class SearchNote extends StatelessWidget {
   final String title;
   final String body;
 
-  /// A button under the text, such as "Try again".
+  /// A button under the text, such as "Retry".
   final String? action;
   final VoidCallback? onAction;
 

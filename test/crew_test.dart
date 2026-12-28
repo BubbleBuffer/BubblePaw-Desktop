@@ -45,7 +45,12 @@ void main() {
         'Yes',
       );
       await settle(tester);
-      await tester.tap(find.text('Send answer'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ChildQuestionRow),
+          matching: find.text('Send'),
+        ),
+      );
       await settle(tester);
 
       final call = played.backend.commands.lastWhere(
