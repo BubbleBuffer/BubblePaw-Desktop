@@ -347,15 +347,12 @@ class RemoteBackend implements AgentBackend, BackendConstraintsProvider {
       if (refusal.code != workspaceRefusedCode) {
         throw const KitFailed('The host could not start the chat.');
       }
-      // -32003 is also the refusal of a profile too small to open chats; only
-      // the workspace refusal names the path.
       throw switch (refusal.data) {
         {'workspace': final String path} when path.isNotEmpty =>
           workspaceRefused(workspace, refusal.data),
-        _ => const KitDenied(
-          'This device cannot start chats on this host. Ask its owner to '
-          'give it the edit profile.',
-        ),
+        // An older host that still limits paired devices refuses without a
+        // workspace; show its own message.
+        _ => KitDenied(refusal.message),
       };
     }
     if (result is! Map || result['id'] is! String) {

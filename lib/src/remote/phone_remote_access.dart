@@ -83,8 +83,7 @@ class PhoneRemoteAccess implements RemoteAccess {
   @override
   Future<void> stop() async {}
   @override
-  Future<PairingOffer> pair(String profile, {bool egress = false}) async =>
-      _unsupported();
+  Future<PairingOffer> pair() async => _unsupported();
   @override
   Future<bool> revoke(String id) async => _unsupported();
   @override

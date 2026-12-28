@@ -515,8 +515,6 @@ class HostController extends ChangeNotifier {
         started.backend,
         onFailure: (_) => _remoteLost(ticket),
         onNeedsSetup: _needsSetup,
-        // The host fixed the profile when this device was paired.
-        readOnly: openHost?.profile == 'read',
       );
       log.host('opened a saved host');
       final lost = started.connectionLost;

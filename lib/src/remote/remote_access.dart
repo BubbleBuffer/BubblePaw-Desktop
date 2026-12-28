@@ -84,10 +84,8 @@ abstract interface class RemoteAccess {
   Future<ShareState> start();
   Future<void> stop();
 
-  /// Opens an offer for a device that will get [profile] (read, edit, full).
-  /// With [egress] the device may also send its model traffic through this
-  /// computer.
-  Future<PairingOffer> pair(String profile, {bool egress = false});
+  /// Opens an offer for a device.
+  Future<PairingOffer> pair();
   Future<List<DeviceEntry>> devices();
 
   /// Removes the device and closes its live connection.
@@ -190,8 +188,11 @@ class NativeRemoteAccess implements RemoteAccess {
   Future<void> stop() => _share.stop();
 
   @override
-  Future<PairingOffer> pair(String profile, {bool egress = false}) async =>
-      _NativeOffer(await _share.pair(profile: profile, egress: egress));
+  Future<PairingOffer> pair() async => _NativeOffer(
+    // Profile levels are going away in Core; until then a paired device is a
+    // full remote that may send its model traffic through this computer.
+    await _share.pair(profile: 'full', egress: true),
+  );
 
   @override
   Future<List<DeviceEntry>> devices() => _share.devices();

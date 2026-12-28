@@ -47,7 +47,7 @@ class SaveProviderKeyIntent extends Intent {
 
 // Pairing dialog.
 
-/// "Make a code" on the permissions step.
+/// "Retry" when the pairing code could not be made.
 class MakePairingCodeIntent extends Intent {
   const MakePairingCodeIntent();
 }

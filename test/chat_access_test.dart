@@ -1,5 +1,4 @@
-// What a chat lets this device do: the links that open, and a saved host that
-// paired it to read only.
+// What a chat lets this device do: the links that open.
 
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/chat_fake.dart';
@@ -115,33 +114,27 @@ void main() {
     });
   }
 
-  for (final (profile, writes) in [('read', false), ('edit', true)]) {
-    testWidgets('a device paired with $profile gets the controls it may use', (
-      tester,
-    ) async {
-      final fixture = RemoteFixture(profile: profile);
-      fixture.backend.approvals = [_approval('p1')];
-      await _openHost(tester, fixture);
-      fixture.backend.push(
-        ApprovalRequested(seq: 16, chat: 'c1', approval: _approval('p2')),
-      );
-      await settle(tester);
+  testWidgets('a saved host gets the composer, approvals and new chat', (
+    tester,
+  ) async {
+    final fixture = RemoteFixture();
+    fixture.backend.approvals = [_approval('p1')];
+    await _openHost(tester, fixture);
+    fixture.backend.push(
+      ApprovalRequested(seq: 16, chat: 'c1', approval: _approval('p2')),
+    );
+    await settle(tester);
 
-      final controls = writes ? findsWidgets : findsNothing;
-      expect(find.byType(AgentComposer), controls);
-      expect(find.byType(ApprovalBar), controls);
-      expect(find.byKey(const ValueKey('remote-new-chat')), controls);
-      expect(find.byKey(const ValueKey('project-picker')), controls);
-      expect(
-        find.byKey(const ValueKey('project-new-chat-$gardenApi')),
-        controls,
-      );
-      expect(
-        find.text('This device can only read.'),
-        writes ? findsNothing : findsOneWidget,
-      );
-      // The chat list still says who waits.
-      expect(find.byKey(const ValueKey('needs-row-c1')), findsOneWidget);
-    });
-  }
+    expect(find.byType(AgentComposer), findsWidgets);
+    expect(find.byType(ApprovalBar), findsWidgets);
+    expect(find.byKey(const ValueKey('remote-new-chat')), findsWidgets);
+    expect(find.byKey(const ValueKey('project-picker')), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('project-new-chat-$gardenApi')),
+      findsWidgets,
+    );
+    expect(find.text('This device can only read.'), findsNothing);
+    // The chat list still says who waits.
+    expect(find.byKey(const ValueKey('needs-row-c1')), findsOneWidget);
+  });
 }

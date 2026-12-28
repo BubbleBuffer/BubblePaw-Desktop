@@ -239,13 +239,15 @@ void main() {
     });
 
     test(
-      'a profile refusal without a path is not blamed on the project',
+      'an older host refusal without a path shows its own message',
       () async {
         final backend = RemoteBackend(
           _Inner(),
           RemoteChatRows(),
-          rawRequest: (method, params) async =>
-              throw const RpcRefusal(workspaceRefusedCode, 'profile'),
+          rawRequest: (method, params) async => throw const RpcRefusal(
+            workspaceRefusedCode,
+            'Host profile does not permit session.open',
+          ),
         );
         await expectLater(
           backend.createChat(workspace: '/home/maya/garden-api'),
@@ -253,7 +255,10 @@ void main() {
             isA<KitDenied>().having(
               (e) => e.message,
               'message',
-              allOf(contains('edit profile'), isNot(contains('garden-api'))),
+              allOf(
+                contains('Host profile does not permit session.open'),
+                isNot(contains('garden-api')),
+              ),
             ),
           ),
         );

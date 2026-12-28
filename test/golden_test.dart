@@ -334,21 +334,6 @@ final _sampleDevices = [
   ),
 ];
 
-/// The same devices, the phone allowed to send model traffic through this
-/// computer.
-final _egressDevices = [
-  DeviceEntry(
-    id: 'PHON-E123-4567-89AB',
-    label: "Maya's phone",
-    profile: 'edit',
-    kind: 'phone',
-    pairedAt: BigInt.from(1700000000),
-    lastSeen: BigInt.from(1700000100),
-    egress: true,
-  ),
-  _sampleDevices.last,
-];
-
 /// Fixed licences, so the page does not depend on the packages in the build.
 Stream<LicenseEntry> sampleLicences() => Stream.fromIterable([
   LicenseEntryWithLineBreaks([
@@ -1015,32 +1000,11 @@ void main() {
         ),
       ),
     ),
-    'settings_remote_pair_profile': _remoteScene(
-      access: (host) => FakeRemoteAccess(hostSettings: host),
-      after: (tester) async {
-        await tapVisible(tester, 'toggle-share');
-        await tapVisible(tester, 'remote-pair');
-      },
-    ),
-    'settings_remote_pair_egress': _remoteScene(
-      access: (host) => FakeRemoteAccess(hostSettings: host),
-      after: (tester) async {
-        await tapVisible(tester, 'toggle-share');
-        await tapVisible(tester, 'remote-pair');
-        await tapVisible(tester, 'pair-egress');
-      },
-    ),
-    'settings_remote_devices_egress': _remoteScene(
-      access: (host) =>
-          FakeRemoteAccess(hostSettings: host, devices: _egressDevices),
-      after: (tester) => tapVisible(tester, 'toggle-share'),
-    ),
     'settings_remote_pair_code': _remoteScene(
       access: (host) => FakeRemoteAccess(hostSettings: host),
       after: (tester) async {
         await tapVisible(tester, 'toggle-share');
         await tapVisible(tester, 'remote-pair');
-        await tapVisible(tester, 'pair-continue');
       },
     ),
     // The number step: the device's announced name, ready to change.
@@ -1049,9 +1013,8 @@ void main() {
       after: (tester) async {
         await tapVisible(tester, 'toggle-share');
         await tapVisible(tester, 'remote-pair');
-        await tapVisible(tester, 'pair-continue');
         final access = _pairAccess!;
-        access.offers.last.requests.add(FakeRequest(access, 'edit'));
+        access.offers.last.requests.add(FakeRequest(access));
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await settle(tester);
       },

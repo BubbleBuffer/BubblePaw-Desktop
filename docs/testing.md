@@ -74,6 +74,15 @@ dart run bb_ui_testing:coverage --lib lib --private \
 
 `test/control_inventory_test.dart` lists the bb-ui controls on stage in the chat shell and in the settings pages (`takeControlInventory`) and fails when one action sits on two controls or two actions look alike (`expectDistinctControls`). A deliberate repeat goes in an allowlist file with a reason; see the bb-ui testing documentation above.
 
+## Formatting and changed pictures
+
+Dispatching `ci` by hand also runs the patch step after the other checks: it
+generates the bridge code, runs `dart format lib test`, renders the goldens
+with `--update-goldens`, and uploads `git diff --binary` as the `fix-patch`
+artifact (`fix.patch`). Download it and apply it to take the formatting and
+changed pictures. The job log also carries `fix.patch` gzip-compressed and
+base64-encoded between `PATCH-BEGIN` and `PATCH-END`.
+
 ## Phone end to end (emulator)
 
 `integration_test/phone_e2e_test.dart` is not a journey: it runs the real phone app on an Android emulator against a released Core host and relay started on the CI runner. It covers pairing, the chat list, a chat with tool activity and two approvals. It runs in the `android-smoke` job through `tool/android_e2e.sh` and uploads the `phone-e2e` artifact (screenshots per step, logs). What it covers and cannot cover is in [phone-app](phone-app.md#the-phone-against-a-real-host-ci). Change the pinned Core version in `ci.yml` together with the expectations of the demo run.
