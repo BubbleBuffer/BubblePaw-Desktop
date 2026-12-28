@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the commit `28aa167f` (a trial; a release tag before it is merged). `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the commit `f17ffdfc` (a trial; a release tag before it is merged). `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `surface.dart` pages
 drawn from data. The BubblePaw backend is the app's own, in `lib/src/bubblepaw/`. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -280,8 +280,12 @@ Layout follows the kit's size classes (`AdaptiveLayout`, measured on the widget'
 own width, never the window's); the app adds no breakpoints. The window can be resized to
 anything from 360x480 up without losing state or cutting something off: a page that
 changes its place in the tree keeps a `GlobalKey` (`SettingsShell`, `RemoteWorkbench`), and
-a row whose parts no longer fit side by side puts its actions below. The update, pairing and key
-dialogs and the context pane over the chat are not covered yet. The theme follows the platform's light or
+a row whose parts no longer fit side by side puts its actions below. An open
+Context pane and the chat go before the chat list below 840 px, and the chat before the pane
+below 600 px; both come back with the room. The buttons of a dialog (`DialogButtons`) stand
+under each other when their labels do not fit, and stay in view while its text scrolls.
+`test/resize_test.dart` drags the window over the settings pages, a saved host's chat with
+its Context pane, and the dialogs. The theme follows the platform's light or
 dark setting, and the form factor is always desktop.
 
 ## Remote access

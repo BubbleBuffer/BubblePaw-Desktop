@@ -404,7 +404,7 @@ class _AddHostDialogState extends State<AddHostDialog> {
         title: title,
         step: step,
         body: body,
-        footer: dialogFooter(actions, leading: leading),
+        footer: DialogButtons(leading: leading, children: actions),
       );
     }
     return ScreenScaffold(
@@ -612,12 +612,14 @@ class _AddHostDialogState extends State<AddHostDialog> {
           children: [
             Icon20(Ico.loader, size: IconSize.sm, color: theme.muted),
             const Gap(Space.sm),
-            Text(
-              'Waiting for the host to confirm.',
-              style: ts(
-                theme.typeScale.uiSmall,
-                theme.muted,
-                weight: Weight.regular,
+            Flexible(
+              child: Text(
+                'Waiting for the host to confirm.',
+                style: ts(
+                  theme.typeScale.uiSmall,
+                  theme.muted,
+                  weight: Weight.regular,
+                ),
               ),
             ),
           ],

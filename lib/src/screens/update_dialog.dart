@@ -129,21 +129,19 @@ class UpdateDialog extends StatelessWidget {
                                 ],
                               ),
                               const Gap(Space.lg),
-                              ...spec.body,
+                              Flexible(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: spec.body,
+                                  ),
+                                ),
+                              ),
                               const Gap(Space.xl),
-                              Row(
-                                children: [
-                                  if (spec.leading != null) spec.leading!,
-                                  const Spacer(),
-                                  for (
-                                    var i = 0;
-                                    i < spec.actions.length;
-                                    i++
-                                  ) ...[
-                                    if (i > 0) const Gap(Space.sm),
-                                    spec.actions[i],
-                                  ],
-                                ],
+                              DialogButtons(
+                                leading: spec.leading,
+                                children: spec.actions,
                               ),
                             ],
                           ),

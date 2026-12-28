@@ -433,7 +433,6 @@ class _McpServerDialogState extends State<McpServerDialog> {
   }
 
   Widget _footer() {
-    final compact = sizeClassOf(context).isCompact;
     final remove = Button.danger(
       key: const ValueKey('srv-remove'),
       label: 'Remove server',
@@ -446,22 +445,14 @@ class _McpServerDialogState extends State<McpServerDialog> {
       intent: const SaveMcpServerIntent(),
     );
     if (_editing) {
-      return Row(children: [remove, const Spacer(), save]);
+      return DialogButtons(leading: remove, children: [save]);
     }
     final cancel = Button.secondary(
       key: const ValueKey('srv-cancel'),
       label: 'Cancel',
       intent: const DismissIntent(),
     );
-    return compact
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [save, const Gap(Space.sm), cancel],
-          )
-        : Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [cancel, const Gap(Space.sm), save],
-          );
+    return DialogButtons(children: [cancel, save]);
   }
 
   List<Widget> _commandFields(McpFormErrors errors) {

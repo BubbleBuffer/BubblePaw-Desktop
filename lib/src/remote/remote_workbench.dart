@@ -109,7 +109,18 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
   final ContextPaneController _context = ContextPaneController();
   final GlobalKey _workspaceKey = GlobalKey(debugLabel: 'remote workspace');
   ContextView? _contextView;
+
+  // Whether the user wants the workspace, and where chat and workspace do not
+  // fit next to each other, whether it is in front of the chat; as the kit's
+  // workbench does.
   bool _workspaceShown = false;
+  bool _workspaceInFront = false;
+  bool _oneAtATime = false;
+  final _workspaceFocus = FocusNode(
+    debugLabel: 'remote workspace',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
 
   // The size class of the whole layout, for showing the rail from the keys.
   SizeClass _whole = SizeClass.expanded;
@@ -191,6 +202,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
     _rail.removeListener(_syncBars);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _search?.dispose();
+    _workspaceFocus.dispose();
     _rail.dispose();
     super.dispose();
   }
@@ -299,11 +311,27 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
     } else {
       controller.activate(existing.id);
     }
-    setState(() => _workspaceShown = true);
+    _showWorkspace(true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _context.showNow());
   }
 
-  void _toggleWorkspace() => setState(() => _workspaceShown = !_workspaceShown);
+  bool get _workspaceVisible =>
+      _hasWorkspace && _workspaceShown && (!_oneAtATime || _workspaceInFront);
+
+  void _toggleWorkspace() => _showWorkspace(!_workspaceVisible);
+
+  void _showWorkspace(bool shown) => setState(() {
+    _workspaceShown = shown;
+    _workspaceInFront = shown;
+  });
+
+  /// When the room runs out the chat stays, and the workspace only with the
+  /// focus in it.
+  void _fit({required bool oneAtATime}) {
+    if (oneAtATime == _oneAtATime) return;
+    _oneAtATime = oneAtATime;
+    _workspaceInFront = oneAtATime && _workspaceFocus.hasFocus;
+  }
 
   Widget _paneBuilder(BuildContext context, WorkspaceTab tab) {
     final chat = _selected;
@@ -379,6 +407,10 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
           Positioned.fill(
             child: RailLayout(
               controller: _rail,
+              // Chat and workspace before the list.
+              childMinWidth: _hasWorkspace && _workspaceShown
+                  ? SizeClass.mediumWidth
+                  : 0,
               rail: ListenableBuilder(
                 listenable: widget.state,
                 builder: (context, _) {
@@ -434,6 +466,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
                       RailScope.maybeOf(context)?.sizeClass ??
                       SizeClass.expanded;
                   _whole = whole;
+                  _fit(oneAtATime: whole.isCompact);
                   if (!_hasWorkspace) return _sheet(context, t, whole);
                   return AdaptiveLayout(
                     builder: (context, area) => LayoutBuilder(
@@ -477,19 +510,23 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
     double width,
   ) {
     final sheet = _sheet(context, t, whole);
-    final shown = _workspaceShown;
+    final shown = _workspaceVisible;
     final workspace = KeyedSubtree(
       key: _workspaceKey,
-      child: AgentWorkspace(
-        controller: widget.workspaceController!,
-        kinds: const [WorkspaceKind.context],
-        paneBuilder: _paneBuilder,
-        open: shown,
-        onClose: _toggleWorkspace,
-        sizeClass: area,
+      child: Focus(
+        focusNode: _workspaceFocus,
+        includeSemantics: false,
+        child: AgentWorkspace(
+          controller: widget.workspaceController!,
+          kinds: const [WorkspaceKind.context],
+          paneBuilder: _paneBuilder,
+          open: shown,
+          onClose: _toggleWorkspace,
+          sizeClass: area,
+        ),
       ),
     );
-    if (area.isCompact) {
+    if (_oneAtATime) {
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -542,7 +579,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
             transcriptActions: widget.transcriptActions,
             composerBuilder: _canSend ? null : (_, _) => _readOnly(t),
             onReviewApproval: widget.onReviewApproval,
-            workspaceShown: _hasWorkspace && _workspaceShown,
+            workspaceShown: _workspaceVisible,
             onToggleWorkspace: _hasWorkspace ? _toggleWorkspace : null,
             onOpenContext: _hasWorkspace ? _openContext : null,
           );

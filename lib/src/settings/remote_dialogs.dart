@@ -17,7 +17,8 @@ import 'remote_dialog_intents.dart';
 import 'settings_widgets.dart';
 
 /// The frame every Remote access dialog shares: a title with an optional
-/// step line, the body and a footer row of actions.
+/// step line, the body and its [DialogButtons]. Only the body scrolls, so the
+/// buttons stay in view.
 class DialogFrame extends StatelessWidget {
   const DialogFrame({
     super.key,
@@ -122,17 +123,6 @@ class DialogFrame extends StatelessWidget {
     );
   }
 }
-
-/// A footer: [leading] on the left, the actions on the right.
-Widget dialogFooter(List<Widget> actions, {Widget? leading}) => Row(
-  children: [
-    if (leading != null) Expanded(child: leading) else const Spacer(),
-    for (var i = 0; i < actions.length; i++) ...[
-      if (i > 0) const Gap(Space.sm),
-      actions[i],
-    ],
-  ],
-);
 
 /// "Pair a device". Resolves when the dialog closes.
 Future<void> showPairDialog(
@@ -370,18 +360,20 @@ class PairDialog extends StatelessWidget {
           ),
         ],
       ],
-      footer: dialogFooter([
-        Button.secondary(
-          key: const ValueKey('pair-cancel'),
-          label: 'Cancel',
-          intent: const DismissIntent(),
-        ),
-        Button.primary(
-          key: const ValueKey('pair-continue'),
-          label: 'Make a code',
-          intent: const MakePairingCodeIntent(),
-        ),
-      ]),
+      footer: DialogButtons(
+        children: [
+          Button.secondary(
+            key: const ValueKey('pair-cancel'),
+            label: 'Cancel',
+            intent: const DismissIntent(),
+          ),
+          Button.primary(
+            key: const ValueKey('pair-continue'),
+            label: 'Make a code',
+            intent: const MakePairingCodeIntent(),
+          ),
+        ],
+      ),
     );
   }
 
@@ -498,7 +490,7 @@ class PairDialog extends StatelessWidget {
           ),
         ],
       ],
-      footer: dialogFooter(
+      footer: DialogButtons(
         leading: flow.expired
             ? null
             : Row(
@@ -517,7 +509,7 @@ class PairDialog extends StatelessWidget {
                   ),
                 ],
               ),
-        [
+        children: [
           Button.secondary(
             key: const ValueKey('pair-new-code'),
             label: 'New code',
@@ -593,18 +585,20 @@ class PairDialog extends StatelessWidget {
           ),
         ],
       ],
-      footer: dialogFooter([
-        Button.secondary(
-          key: const ValueKey('pair-mismatch'),
-          label: "They don't match",
-          intent: const PairingMismatchIntent(),
-        ),
-        Button.primary(
-          key: const ValueKey('pair-match'),
-          label: 'They match',
-          intent: const PairingMatchIntent(),
-        ),
-      ]),
+      footer: DialogButtons(
+        children: [
+          Button.secondary(
+            key: const ValueKey('pair-mismatch'),
+            label: "They don't match",
+            intent: const PairingMismatchIntent(),
+          ),
+          Button.primary(
+            key: const ValueKey('pair-match'),
+            label: 'They match',
+            intent: const PairingMatchIntent(),
+          ),
+        ],
+      ),
     );
   }
 
@@ -633,13 +627,15 @@ class PairDialog extends StatelessWidget {
           ],
         ),
       ],
-      footer: dialogFooter([
-        Button.primary(
-          key: const ValueKey('pair-done'),
-          label: 'Done',
-          intent: const DismissIntent(),
-        ),
-      ]),
+      footer: DialogButtons(
+        children: [
+          Button.primary(
+            key: const ValueKey('pair-done'),
+            label: 'Done',
+            intent: const DismissIntent(),
+          ),
+        ],
+      ),
     );
   }
 }

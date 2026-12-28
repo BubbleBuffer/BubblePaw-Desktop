@@ -302,13 +302,15 @@ class _ExportDialogState extends State<_ExportDialog> {
             ),
           ),
         ],
-        footer: dialogFooter([
-          Button.primary(
-            key: const ValueKey('export-done'),
-            label: 'Done',
-            intent: const DismissIntent(),
-          ),
-        ]),
+        footer: DialogButtons(
+          children: [
+            Button.primary(
+              key: const ValueKey('export-done'),
+              label: 'Done',
+              intent: const DismissIntent(),
+            ),
+          ],
+        ),
       );
     }
     return Actions(
@@ -351,15 +353,17 @@ class _ExportDialogState extends State<_ExportDialog> {
               style: ts(theme.typeScale.ui, theme.dangerInk),
             ),
         ],
-        footer: dialogFooter([
-          Button.secondary(label: 'Cancel', intent: const DismissIntent()),
-          Button.primary(
-            key: const ValueKey('export-save'),
-            label: 'Save key file',
-            icon: Ico.download,
-            intent: const SaveKeyFileIntent(),
-          ),
-        ]),
+        footer: DialogButtons(
+          children: [
+            Button.secondary(label: 'Cancel', intent: const DismissIntent()),
+            Button.primary(
+              key: const ValueKey('export-save'),
+              label: 'Save key file',
+              icon: Ico.download,
+              intent: const SaveKeyFileIntent(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -450,13 +454,15 @@ class _ImportDialogState extends State<_ImportDialog> {
             ),
           ),
         ],
-        footer: dialogFooter([
-          Button.primary(
-            key: const ValueKey('import-close'),
-            label: 'Done',
-            intent: const DismissIntent(),
-          ),
-        ]),
+        footer: DialogButtons(
+          children: [
+            Button.primary(
+              key: const ValueKey('import-close'),
+              label: 'Done',
+              intent: const DismissIntent(),
+            ),
+          ],
+        ),
       );
     }
     final count = widget.remote.devices.length;
@@ -523,17 +529,19 @@ class _ImportDialogState extends State<_ImportDialog> {
           ),
           const Gap(Space.lg),
         ],
-        footer: dialogFooter([
-          Button.secondary(label: 'Cancel', intent: const DismissIntent()),
-          Opacity(
-            opacity: ready ? 1 : Alpha.muted,
-            child: const Button.danger(
-              key: ValueKey('import-key'),
-              label: 'Import key',
-              intent: ImportKeyIntent(),
+        footer: DialogButtons(
+          children: [
+            Button.secondary(label: 'Cancel', intent: const DismissIntent()),
+            Opacity(
+              opacity: ready ? 1 : Alpha.muted,
+              child: const Button.danger(
+                key: ValueKey('import-key'),
+                label: 'Import key',
+                intent: ImportKeyIntent(),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -587,13 +595,15 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
             ),
           ),
         ],
-        footer: dialogFooter([
-          Button.primary(
-            key: const ValueKey('regen-close'),
-            label: 'Done',
-            intent: const DismissIntent(),
-          ),
-        ]),
+        footer: DialogButtons(
+          children: [
+            Button.primary(
+              key: const ValueKey('regen-close'),
+              label: 'Done',
+              intent: const DismissIntent(),
+            ),
+          ],
+        ),
       );
     }
     return Actions(
@@ -627,15 +637,17 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
             ),
           ],
         ],
-        footer: dialogFooter([
-          Button.secondary(label: 'Cancel', intent: const DismissIntent()),
-          Button.danger(
-            key: const ValueKey('regen-confirm'),
-            label: 'Regenerate and clear pairings',
-            icon: Ico.trash,
-            intent: const RegenerateKeyIntent(),
-          ),
-        ]),
+        footer: DialogButtons(
+          children: [
+            Button.secondary(label: 'Cancel', intent: const DismissIntent()),
+            Button.danger(
+              key: const ValueKey('regen-confirm'),
+              label: 'Regenerate and clear pairings',
+              icon: Ico.trash,
+              intent: const RegenerateKeyIntent(),
+            ),
+          ],
+        ),
       ),
     );
   }
