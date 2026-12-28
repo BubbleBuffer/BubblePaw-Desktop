@@ -129,8 +129,7 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
   // The size class of the whole layout, for showing the rail from the keys.
   SizeClass _whole = SizeClass.expanded;
 
-  bool get _hasWorkspace =>
-      widget.workspaceController != null;
+  bool get _hasWorkspace => widget.workspaceController != null;
 
   bool get _canContext =>
       widget.backend.capabilities.has(KitCapability.context);
@@ -185,9 +184,9 @@ class RemoteWorkbenchState extends State<RemoteWorkbench> {
   }
 
   @override
-  void didUpdateWidget(RemoteWorkbench old) {
-    super.didUpdateWidget(old);
-    if (old.initialChatId != widget.initialChatId &&
+  void didUpdateWidget(RemoteWorkbench oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialChatId != widget.initialChatId &&
         widget.initialChatId != null) {
       _selected = widget.initialChatId;
       unawaited(_refresh());

@@ -5,9 +5,7 @@
 import 'dart:async';
 
 import 'package:bb_ui/bb_ui.dart';
-import 'package:bb_ui/code.dart';
 import 'package:bb_ui/code_editor.dart';
-import 'package:bb_ui/code_languages.dart';
 import 'package:bb_ui/files.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
@@ -15,7 +13,6 @@ import 'package:flutter/widgets.dart';
 import '../app_tokens.dart';
 import '../code_languages.dart';
 import 'files_controller.dart';
-import 'host_files.dart';
 import 'host_path.dart';
 
 enum _Mode { view, edit }
@@ -180,7 +177,9 @@ class _FilesPaneState extends State<FilesPane> {
   bool _wrapFor(String name) {
     final language = CodeLanguage.find(appCodeLanguages, name);
     if (language == null) return true;
-    return language.aliases.any((alias) => alias == 'md' || alias == 'markdown');
+    return language.aliases.any(
+      (alias) => alias == 'md' || alias == 'markdown',
+    );
   }
 
   Widget _dot(BuildContext context) => Semantics(
@@ -207,9 +206,7 @@ class _FilesPaneState extends State<FilesPane> {
     ];
     final message =
         error?.sentence ??
-        (!c.folderLoading &&
-                folder != null &&
-                c.entries.isEmpty
+        (!c.folderLoading && folder != null && c.entries.isEmpty
             ? 'This folder is empty.'
             : null);
     final browser = FileBrowser(
@@ -298,10 +295,7 @@ class _FilesPaneState extends State<FilesPane> {
     ];
     final crumbs = <Crumb>[
       for (final part in parts(path))
-        Crumb(
-          label: part.label,
-          intent: Run(() => _openFileCrumb(part.path)),
-        ),
+        Crumb(label: part.label, intent: Run(() => _openFileCrumb(part.path))),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -370,12 +364,7 @@ class _FilesPaneState extends State<FilesPane> {
         focusNode: _editorFocus,
       );
     }
-    return CodeView(
-      text,
-      controller: _view,
-      title: name,
-      wrap: wrap,
-    );
+    return CodeView(text, controller: _view, title: name, wrap: wrap);
   }
 
   Widget _fileContent(BuildContext context) {

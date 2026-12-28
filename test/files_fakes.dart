@@ -6,7 +6,7 @@ import 'package:bubblepaw_desktop/src/remote/remote_chats.dart';
 
 class FakeHostFiles {
   FakeHostFiles({this.home = '/home/maya/project'}) {
-    _folders.add('/');
+    _folders['/'] = true;
     _addParents(home);
   }
 

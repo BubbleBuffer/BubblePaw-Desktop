@@ -71,7 +71,10 @@ void main() {
     expect(join('/home/maya', r'\x'), r'/home/maya/\x');
     expect(join('/home/maya', r'C:\'), r'/home/maya/C:\');
     expect(join(r'C:\Users\maya', r'\notes.txt'), r'C:\Users\maya\notes.txt');
-    expect(join(r'C:\Users\maya', 'sub/notes.txt'), r'C:\Users\maya\sub/notes.txt');
+    expect(
+      join(r'C:\Users\maya', 'sub/notes.txt'),
+      r'C:\Users\maya\sub/notes.txt',
+    );
     expect(isAbsolute('/a'), isTrue);
     expect(isAbsolute(r'C:\a'), isTrue);
     expect(isAbsolute('a/b'), isFalse);

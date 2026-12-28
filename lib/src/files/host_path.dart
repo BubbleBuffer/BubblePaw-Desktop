@@ -51,9 +51,7 @@ String join(String folder, String name) {
 /// Whether [path] is absolute on its host: a Unix `/` path, a Windows drive
 /// path or a UNC path.
 bool isAbsolute(String path) =>
-    path.startsWith('/') ||
-    path.startsWith(r'\') ||
-    _drive.hasMatch(path);
+    path.startsWith('/') || path.startsWith(r'\') || _drive.hasMatch(path);
 
 /// The breadcrumb from the root to the last part of [path].
 ///

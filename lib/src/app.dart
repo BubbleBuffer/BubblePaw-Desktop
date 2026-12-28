@@ -7,7 +7,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:bb_mascots/bb_mascots.dart' show MascotPose;
 import 'package:bb_ui/chat.dart';
 import 'package:bb_ui/bb_ui.dart';
-import 'package:bb_ui/code_languages.dart';
+import 'package:bb_ui/code.dart' show CodeLanguages;
 import 'package:flutter/foundation.dart' show LicenseEntry;
 import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
@@ -134,10 +134,7 @@ class _BubblePawAppState extends State<BubblePawApp> {
                 ThemeSetting.system => MediaQuery.platformBrightnessOf(context),
               },
           density: widget.density,
-          child: CodeLanguages(
-            languages: appCodeLanguages,
-            child: child!,
-          ),
+          child: CodeLanguages(languages: appCodeLanguages, child: child!),
         ),
       ),
     ),
@@ -673,7 +670,7 @@ class _WorkbenchState extends State<Workbench> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _pruneScheduled = false;
       if (!mounted || _workspace == null) return;
-      final active = {for (final tab in _workspace!.layout.tabs) tab.id};
+      final active = {for (final tab in _workspace.layout.tabs) tab.id};
       final gone = [
         for (final id in _files.keys)
           if (!active.contains(id)) id,

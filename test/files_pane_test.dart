@@ -3,10 +3,7 @@
 
 import 'package:bb_ui/bb_ui.dart';
 import 'package:bb_ui/chat.dart';
-import 'package:bb_ui/chat_model.dart';
-import 'package:bb_ui/code.dart';
 import 'package:bb_ui/code_editor.dart';
-import 'package:bb_ui/code_languages.dart';
 import 'package:bb_ui/files.dart';
 import 'package:bb_ui_testing/bb_ui_testing.dart';
 import 'package:bubblepaw_desktop/src/code_languages.dart';

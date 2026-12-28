@@ -17,14 +17,14 @@ FakeHostFiles _host() => FakeHostFiles()
   ..addFile(
     '/home/maya/project/README.md',
     '# Garden API\n\n'
-    'Water the plants every morning. The notes live in '
-    '[the guide](docs/guide.md).\n',
+        'Water the plants every morning. The notes live in '
+        '[the guide](docs/guide.md).\n',
   )
   ..addFile(
     '/home/maya/project/lib/main.dart',
     'void main() {\n'
-    "  print('hello');\n"
-    '}\n',
+        "  print('hello');\n"
+        '}\n',
   );
 
 Future<void> _pump(
@@ -79,12 +79,7 @@ void main() {
           await controller.start();
           if (file != null) await controller.openFile(file);
         });
-        await _pump(
-          tester,
-          controller,
-          size: size,
-          brightness: theme.value,
-        );
+        await _pump(tester, controller, size: size, brightness: theme.value);
         await expectLater(
           find.byType(FilesPane),
           matchesGoldenFile('goldens/${name}_${theme.key}.png'),
