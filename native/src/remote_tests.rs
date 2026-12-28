@@ -870,9 +870,10 @@ async fn a_saved_host_opens_a_chat_in_a_folder_no_chat_used_before() {
         .iter()
         .find(|row| row["id"] == id.as_str())
         .expect("the new chat is listed");
+    let workspace = row["workspace"].as_str().expect("the row names its workspace");
     assert_eq!(
-        row["workspace"].as_str(),
-        Some(elsewhere.to_str().unwrap()),
+        Path::new(workspace).canonicalize().unwrap(),
+        elsewhere,
         "{row}"
     );
     assert!(row["waiting_for"].is_null(), "{row}");
