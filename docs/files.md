@@ -77,10 +77,9 @@ on this computer, on a saved host and on the phone alike.
   file path is pressable through `TranscriptActions.onPathTap` and opens the
   same way; with a line number the view goes to that line and shows it (a
   line past the end goes to the last). The app passes `_openPathFromChat` in
-  its `TranscriptActions`, but bb-ui v0.49.0's `AgentChatPane._actions()`
-  drops `onPathTap` when it rebuilds the actions for the transcript, so
-  inline code is inert until the kit forwards it. When the host answers
-  `-32021 folder` the path opens as a folder in the browser.
+  its `TranscriptActions`, and the kit forwards it to the transcript, so
+  inline code opens the file. When the host answers `-32021 folder` the path
+  opens as a folder in the browser.
 
 ## Host paths and calls
 

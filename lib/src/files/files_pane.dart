@@ -453,7 +453,6 @@ class _FilesPaneState extends State<FilesPane> {
     final banner = c.conflict
         ? NoticeBanner(
             title: 'Changed on the PC',
-            message: '',
             kind: NoticeKind.attention,
             compact: true,
             actions: [
