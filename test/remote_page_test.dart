@@ -321,9 +321,7 @@ void main() {
       await _type(tester, 'pair-name', 'Kitchen tablet');
       await _tap(tester, 'pair-match');
       expect(
-        find.text(
-          'Kitchen tablet can now open this computer.',
-        ),
+        find.text('Kitchen tablet can now open this computer.'),
         findsOneWidget,
       );
       expect(access.deviceList.single.label, 'Kitchen tablet');

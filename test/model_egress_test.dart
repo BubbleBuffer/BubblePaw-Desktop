@@ -2,7 +2,6 @@
 // on the Models page. Runs against fake host settings and host links.
 
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
-import 'package:bubblepaw_desktop/src/platform/releases.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
 import 'package:flutter/widgets.dart';

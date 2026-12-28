@@ -13,11 +13,7 @@ import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'host_failure.dart';
 
 class GuardedBackend implements AgentBackend, BackendConstraintsProvider {
-  GuardedBackend(
-    this._inner, {
-    required this.onFailure,
-    this.onNeedsSetup,
-  });
+  GuardedBackend(this._inner, {required this.onFailure, this.onNeedsSetup});
 
   final AgentBackend _inner;
 

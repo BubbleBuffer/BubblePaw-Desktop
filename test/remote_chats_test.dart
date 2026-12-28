@@ -238,29 +238,32 @@ void main() {
       expect(rows.of('new-1'), isNull);
     });
 
-    test('an older host refusal without a path shows its own message', () async {
-      final backend = RemoteBackend(
-        _Inner(),
-        RemoteChatRows(),
-        rawRequest: (method, params) async => throw const RpcRefusal(
-          workspaceRefusedCode,
-          'Host profile does not permit session.open',
-        ),
-      );
-      await expectLater(
-        backend.createChat(workspace: '/home/maya/garden-api'),
-        throwsA(
-          isA<KitDenied>().having(
-            (e) => e.message,
-            'message',
-            allOf(
-              contains('Host profile does not permit session.open'),
-              isNot(contains('garden-api')),
+    test(
+      'an older host refusal without a path shows its own message',
+      () async {
+        final backend = RemoteBackend(
+          _Inner(),
+          RemoteChatRows(),
+          rawRequest: (method, params) async => throw const RpcRefusal(
+            workspaceRefusedCode,
+            'Host profile does not permit session.open',
+          ),
+        );
+        await expectLater(
+          backend.createChat(workspace: '/home/maya/garden-api'),
+          throwsA(
+            isA<KitDenied>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('Host profile does not permit session.open'),
+                isNot(contains('garden-api')),
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('another host error is a plain failure, not a refusal', () async {
       final backend = RemoteBackend(

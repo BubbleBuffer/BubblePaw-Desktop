@@ -117,12 +117,12 @@ class PairDialog extends StatelessWidget {
             style: ts(theme.typeScale.ui, theme.dangerInk),
           )
         else
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: Space.xl),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.xl),
             child: Center(
               child: Semantics(
                 label: 'Making a pairing code',
-                child: Spinner(key: ValueKey('pair-loading')),
+                child: const Spinner(key: ValueKey('pair-loading')),
               ),
             ),
           ),
