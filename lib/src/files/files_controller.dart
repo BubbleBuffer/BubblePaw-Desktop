@@ -36,7 +36,8 @@ class Drafts {
   bool _discarded = false;
 
   /// Done once the store's drafts are in memory.
-  Future<void> get ready => _ready.future;
+  Future<void> get ready =>
+      _ready.isCompleted ? Future<void>.value() : _ready.future;
 
   Future<void> _load() async {
     try {
