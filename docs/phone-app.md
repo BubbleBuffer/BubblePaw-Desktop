@@ -58,11 +58,11 @@ The remote-only test (`native/src/remote_only_tests.rs`) starts a relay and a ho
 
 ## Build and CI
 
-The Android project is generated in CI (`flutter create --platforms=android`, then `tool/android_setup.py` for the name, INTERNET and CAMERA permissions, minSdk 26 and the arm64 ABI). `cargo ndk` builds `libbubblepaw_desktop_native.so` into `jniLibs/arm64-v8a`, and `flutter build apk --debug -t lib/main_phone.dart` makes a debug-signed APK, uploaded as the `bubblepaw-phone-debug-apk` artifact. It is not published anywhere. The default relay is `wss://paw-relay.breadcat.cc`.
+The Android project is generated in CI (`flutter create --platforms=android`, then `tool/android_setup.py` for the name, INTERNET and CAMERA permissions, minSdk 26 and the chosen ABI; libraries of the other ABIs are excluded from packaging). `cargo ndk` builds `libbubblepaw_desktop_native.so` into `jniLibs/arm64-v8a`, and `flutter build apk --debug -t lib/main_phone.dart` makes a debug-signed APK, uploaded as the `bubblepaw-phone-debug-apk` artifact. It is not published anywhere. The default relay is `wss://paw-relay.breadcat.cc`.
 
 ### Release APK
 
-The `phone-apk` workflow (manual dispatch only) builds the same Android project as the arm64 release APK (`flutter build apk --release -t lib/main_phone.dart`, versionCode = epoch minutes) and uploads it as the `bubblepaw-phone-release-apk` artifact for three days. The APK is only debug-signed there: CI holds no release key and no secret. To publish, download the artifact and feed it to the owner's private APK repository publisher (`apk-publish bubblepaw`), which checks the package id (`cc.breadcat.bubblepaw_desktop`), aligns the APK, signs it with the app's release key and publishes it for Droid-ify. The key is a permanent identity: an installed app only updates from builds signed with it.
+The `phone-apk` workflow (manual dispatch only) builds the same Android project as the arm64 release APK (`flutter build apk --release -t lib/main_phone.dart`, versionCode = epoch minutes, `--split-debug-info=build/symbols`) and uploads it as the `bubblepaw-phone-release-apk` artifact for three days, with the debug symbols as `bubblepaw-phone-release-symbols`. The APK is only debug-signed there: CI holds no release key and no secret. To publish, download the artifact and feed it to the owner's private APK repository publisher (`apk-publish bubblepaw`), which checks the package id (`cc.breadcat.bubblepaw_desktop`), aligns the APK, signs it with the app's release key and publishes it for Droid-ify. The key is a permanent identity: an installed app only updates from builds signed with it.
 
 ### The phone against a real host (CI)
 

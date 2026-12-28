@@ -41,3 +41,8 @@ bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = 
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

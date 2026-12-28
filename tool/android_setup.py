@@ -5,7 +5,8 @@ The Android project is not committed: CI (and anyone building the phone app)
 runs `flutter create --platforms=android` and then this script. It sets the
 app name, the launcher icon (assets/icon/android), the permissions (internet, camera for the pairing QR code), the
 minimum SDK and the one ABI the app ships: arm64-v8a, or $ANDROID_ABI (the
-x86_64 emulator smoke test in CI).
+x86_64 emulator smoke test in CI). Libraries of the other ABIs that plugins
+carry are excluded from packaging.
 """
 import os
 import pathlib
@@ -51,5 +52,27 @@ for name in ("build.gradle.kts", "build.gradle"):
             g,
             count=1,
         )
+    if "jniLibs" not in g:
+        others = [a for a in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64") if a != abi]
+        pattern = re.compile(r"(android \{\n)")
+        if name.endswith(".kts"):
+            block = (
+                "    packaging {\n"
+                "        jniLibs {\n"
+                "            excludes += listOf(%s)\n"
+                "        }\n"
+                "    }\n"
+                % ", ".join('"lib/%s/**"' % a for a in others)
+            )
+        else:
+            block = (
+                "    packagingOptions {\n"
+                "        jniLibs {\n"
+                "            excludes += [%s]\n"
+                "        }\n"
+                "    }\n"
+                % ", ".join("'lib/%s/**'" % a for a in others)
+            )
+        g = pattern.sub(lambda m: m.group(1) + block, g, count=1)
     gradle.write_text(g, encoding="utf-8")
 print("android/ patched")
