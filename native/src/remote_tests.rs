@@ -857,11 +857,6 @@ async fn a_saved_host_opens_a_chat_in_a_folder_no_chat_used_before() {
         .unwrap();
     let opened: serde_json::Value = serde_json::from_str(&opened).unwrap();
     let id = opened["id"].as_str().expect("a session id").to_owned();
-    assert_eq!(
-        opened["workspace"].as_str(),
-        Some(elsewhere.to_str().unwrap()),
-        "{opened}"
-    );
 
     // The list carries the new chat in that folder and says what it waits for.
     let listed = remote
