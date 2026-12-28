@@ -50,6 +50,7 @@ class RemoteRail extends StatelessWidget {
     this.onPick,
     this.onSwitchHost,
     this.onSettings,
+    this.onOpenFiles,
     this.hasMore = false,
     this.loadingMore = false,
     this.loadMoreFailed = false,
@@ -98,6 +99,7 @@ class RemoteRail extends StatelessWidget {
   final ValueChanged<String?>? onPick;
   final VoidCallback? onSwitchHost;
   final VoidCallback? onSettings;
+  final VoidCallback? onOpenFiles;
   final bool hasMore;
   final bool loadingMore;
   final bool loadMoreFailed;
@@ -254,7 +256,14 @@ class RemoteRail extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.only(top: Space.sm),
-              child: _SettingsLink(onTap: onSettings),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (onOpenFiles != null) _FilesLink(onTap: onOpenFiles),
+                  _SettingsLink(onTap: onSettings),
+                ],
+              ),
             ),
           ),
         ),
@@ -773,6 +782,49 @@ class _SettingsLink extends StatelessWidget {
               const Gap(Space.md),
               Text(
                 'Settings',
+                style: ts(
+                  theme.typeScale.ui,
+                  theme.railMuted,
+                  weight: Weight.strong,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilesLink extends StatelessWidget {
+  const _FilesLink({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.bb;
+    return Semantics(
+      button: true,
+      label: 'Files',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Hover(
+        key: const ValueKey('rail-files'),
+        onTap: onTap,
+        borderRadius: Radii.ctl,
+        hoverBackground: theme.railHover,
+        pressedBackground: theme.railSelected,
+        lift: 0,
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: _hit(context, ControlSize.sm)),
+          child: Row(
+            children: [
+              Icon20(Ico.folder, size: IconSize.sm, color: theme.railMuted),
+              const Gap(Space.md),
+              Text(
+                'Files',
                 style: ts(
                   theme.typeScale.ui,
                   theme.railMuted,

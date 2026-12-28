@@ -5,9 +5,13 @@
 import 'package:bb_files/bb_files.dart';
 import 'package:bb_files/testing.dart';
 import 'package:bb_mascots/bb_mascots.dart';
-import 'package:bb_ui/chat_fake.dart';
 import 'package:bb_ui/bb_ui.dart' show Density;
+import 'package:bb_ui/chat.dart' show FileDiff, FileEdit;
+import 'package:bb_ui/chat_fake.dart';
+import 'package:bb_ui/code_editor.dart';
+import 'package:bb_ui/files.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
+import 'package:bubblepaw_desktop/src/files/files_pane.dart';
 import 'package:bubblepaw_desktop/src/host_controller.dart';
 import 'package:bubblepaw_desktop/src/platform/phone_services.dart';
 import 'package:bubblepaw_desktop/src/preferences.dart';
@@ -17,6 +21,7 @@ import 'package:bubblepaw_desktop/src/remote/remote_chats.dart'
     show RemoteBackend;
 import 'package:bubblepaw_desktop/src/scripted.dart' show playedScript;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:url_launcher_platform_interface/link.dart';
@@ -59,9 +64,11 @@ Future<(HostController, FakeHostLinks, _Started)> _open(
   FakeViewPadding? bars,
   FakeRemoteAccess? access,
   FakeFiles? files,
+  void Function(RemoteFixture fixture)? prepare,
 }) async {
   final links = FakeHostLinks(hosts: hosts);
   final started = _Started();
+  prepare?.call(started.fixture);
   final controller = Played(hostLinks: links).controller(
     localHost: false,
     phoneAccess: (_) => access ?? FakeRemoteAccess(),
@@ -98,6 +105,16 @@ Future<void> _tap(WidgetTester tester, String key) async {
   final finder = find.byKey(ValueKey(key));
   await tester.ensureVisible(finder);
   await tester.tap(finder);
+  await settle(tester);
+}
+
+/// The Android system Back button.
+Future<void> _back(WidgetTester tester) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    'flutter/navigation',
+    const JSONMethodCodec().encodeMethodCall(const MethodCall('popRoute')),
+    (_) {},
+  );
   await settle(tester);
 }
 
@@ -317,6 +334,125 @@ void main() {
       expect(
         find.byKey(ValueKey('host-menu-item-${_maya.id}')),
         findsOneWidget,
+      );
+    });
+  });
+
+  group('Phone, Files', () {
+    testWidgets('Files from the chat list edits, saves and Back walks out', (
+      tester,
+    ) async {
+      final (_, _, started) = await _open(tester, hosts: [_maya]);
+      await _tap(tester, 'rail-files');
+      final pane = tester.widget<FilesPane>(find.byType(FilesPane));
+      expect(pane.controller.folderPath, gardenApi);
+      expect(find.text('README.md'), findsOneWidget);
+
+      await tester.tap(find.text('README.md'));
+      await settle(tester);
+      expect(find.byType(CodeView), findsOneWidget);
+      expect(find.byType(FileBrowser), findsNothing);
+      // The name is in the crumbs only, not in the code title row.
+      expect(find.text('README.md'), findsOneWidget);
+
+      await _tap(tester, 'files-edit');
+      final editor = tester.widget<CodeEditor>(find.byType(CodeEditor));
+      editor.controller.edit(
+        const CodeSelection.at(CodePosition(0, 0)),
+        'Edited\n',
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('files-save')), findsOneWidget);
+      await _tap(tester, 'files-save');
+      expect(
+        started.fixture.hostFiles.files['$gardenApi/README.md'],
+        startsWith('Edited\n'),
+      );
+
+      // An unsaved edit stays in Drafts through Back and asks nothing.
+      editor.controller.edit(
+        const CodeSelection.at(CodePosition(0, 0)),
+        'Draft\n',
+      );
+      await tester.pump();
+      expect(pane.controller.dirty, isTrue);
+      await _back(tester);
+      expect(find.text('Discard changes?'), findsNothing);
+      expect(find.byType(FileBrowser), findsOneWidget);
+      expect(pane.controller.filePath, isNull);
+      expect(
+        pane.controller.drafts['$gardenApi/README.md']?.text,
+        startsWith('Draft\nEdited\n'),
+      );
+
+      await _back(tester);
+      expect(find.byKey(const ValueKey('needs-row-c1')), findsOneWidget);
+    });
+
+    testWidgets('an edit row opens its file in Files', (tester) async {
+      await _open(
+        tester,
+        hosts: [_maya],
+        prepare: (fixture) {
+          fixture.backend.items = [
+            FileEdit(
+              id: 'edit-1',
+              diff: FileDiff(path: 'README.md'),
+            ),
+          ];
+        },
+      );
+      await _tap(tester, 'needs-row-c1');
+      expect(find.text('Open'), findsOneWidget);
+      await tester.tap(find.text('Open'));
+      await settle(tester);
+      expect(find.byType(CodeView), findsOneWidget);
+      final view = tester.widget<CodeView>(find.byType(CodeView));
+      expect(view.code, contains('Garden API'));
+    });
+
+    testWidgets('rotating keeps unsaved text', (tester) async {
+      await _open(tester, hosts: [_maya]);
+      await _tap(tester, 'rail-files');
+      await tester.tap(find.text('README.md'));
+      await settle(tester);
+      await _tap(tester, 'files-edit');
+      final editor = tester.widget<CodeEditor>(find.byType(CodeEditor));
+      editor.controller.edit(
+        const CodeSelection.at(CodePosition(0, 0)),
+        'Unsaved\n',
+      );
+      await tester.pump();
+
+      tester.view.physicalSize = const Size(812, 375);
+      await settle(tester);
+      expect(find.byType(CodeEditor), findsOneWidget);
+      expect(editor.controller.text, startsWith('Unsaved\n'));
+
+      tester.view.physicalSize = phone;
+      await settle(tester);
+      expect(find.byType(CodeEditor), findsOneWidget);
+      expect(editor.controller.text, startsWith('Unsaved\n'));
+    });
+
+    testWidgets('the keyboard keeps Save and the editor in view', (
+      tester,
+    ) async {
+      await _open(tester, hosts: [_maya]);
+      await _tap(tester, 'rail-files');
+      await tester.tap(find.text('README.md'));
+      await settle(tester);
+      await _tap(tester, 'files-edit');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await settle(tester);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('files-save'))).bottom,
+        lessThanOrEqualTo(phone.height - 300),
+      );
+      expect(
+        tester.getRect(find.byType(CodeEditor)).bottom,
+        lessThanOrEqualTo(phone.height - 300),
       );
     });
   });

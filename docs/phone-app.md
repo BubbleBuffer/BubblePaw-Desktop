@@ -19,6 +19,21 @@ There is no feedback button or page. Shaking the phone opens the same sheet as C
 
 Push-based. The chat list is home, a tapped chat opens full screen, and there is no partial sidebar. `Workbench(phone: true)` starts `RemoteWorkbench` with `startOnList`, so the rail (a full-size sliding list at compact width) is open until a chat is picked. With no host open, `PhoneHome` shows the host button, Settings, the mascot (it waves before the first host is added, thinks while one opens and is confused when none is open; see [architecture.md](architecture.md), "The mascot") and why there are no chats. The list has the search box ("Search all projects") when the host lists `session.list.title_search`; found chats are grouped by project and open like any row (see [remote-access.md](remote-access.md), "Chat search"). There is no Ctrl+K hint.
 
+## Files and Context
+
+The phone has the same workspace as the desktop: the kit's `AgentWorkspace`
+shows it as a full-screen sheet over the chat at compact width and starts
+closed. The chat header's workspace button and context meter open it as on the
+desktop. The chat list's foot has a Files row with the folder icon beside
+Settings; it opens a Files pane at the host's home folder, without a chat open.
+Edit rows and local file links open their file in the same sheet.
+
+Android Back first leaves an open file (in a narrow Files pane) for its folder
+list, then closes the workspace, then does what it did before. Unsaved text
+stays in `Drafts` and nothing asks. The keyboard shrinks the sheet so Save and
+the caret's line stay in view. The pane uses the kit's touch density; its own
+action buttons are 48 px high.
+
 On start the phone opens the saved host it connected to last (`HostController._openLastHost`). The host button opens a bottom sheet (`HostSheet`, `workspace_menu.dart`) that lists the hosts and "Add a host".
 
 ## Settings
@@ -61,7 +76,7 @@ To run it again, push the branch. By hand: an emulator with the debug APK's Andr
 
 ## Tests
 
-The shake rule is tested in bb-ui; `test/feedback_ui_test.dart` checks that a shake event opens the sheet. `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
+The shake rule is tested in bb-ui; `test/feedback_ui_test.dart` checks that a shake event opens the sheet. `test/phone_test.dart` covers the phone states (no host, saved hosts, a host that cannot be opened, the host menu, Settings, adding a host by link and by scan, Files from the list, editing and saving, Back, edit rows, rotation and the keyboard) with fake host links. `test/phone_golden_test.dart` has the 375x812 goldens, light and dark, rendered at touch density like the phone build; `test/phone_test.dart` runs at touch density too.
 
 ## States not built
 

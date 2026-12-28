@@ -258,10 +258,11 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
   Context pane (and the header's context button) only when the backend has the
   capability. The workspace also holds the **Files** pane
   ([files.md](files.md)), offered in the + menu beside Context on this computer
-  and on a saved host; the phone has neither. A saved host's chat (`RemoteWorkbench`) gets the same pane from
+  and on a saved host, and on the phone's full-screen sheet; the phone's chat
+  list has a Files row at its foot. A saved host's chat (`RemoteWorkbench`) gets the same pane from
   the same button: it reads `loadContext` and the snapshot's context view from
   the open host, nothing is stored here, and a host without the capability
-  has no context button. The phone has no pane. The scripted
+  has no context button. The scripted
   backend has it.
 - **Rewind from here**: the kit puts this on user messages when the backend has
   the rewind capability, and calls the port's `rewind`. `BubblePawBackend`
@@ -299,7 +300,7 @@ Settings > Remote access is described in [remote-access.md](remote-access.md). `
 | `test/v01_test.dart` | Idle exit, avatar initials, plan, question, context pane present and absent, branch |
 | `test/local_search_test.dart` | Chat search on this computer's rail: the box, grouped and marked results, no match, a stale answer, no box without the feature, Ctrl+K, a result in the same project and in another (switch and open), `sameWorkspace` |
 | `test/chat_search_test.dart` | Chat search on a saved host: debounce, a stale answer dropped, grouped and marked results, no match, a failed search that says why, no box without `session.list.title_search`, Ctrl+K, Escape and clear |
-| `test/remote_context_test.dart` | The Context pane on a saved host (opens, shows the host's data), absent without the capability, absent on the phone |
+| `test/remote_context_test.dart` | The Context pane on a saved host (opens, shows the host's data), absent without the capability, and opens on the phone from the header |
 | `test/files_logic_test.dart` | Host paths, `files.*` calls and error sentences, the folder/file controller, drafts, line endings and BOM |
 | `test/files_pane_test.dart` | The Files pane with a fake host: folders, editing, Ctrl+S, conflicts, resizing across 720 px, and an edit row opening its file |
 | `test/files_golden_test.dart` | The Files pane light and dark: folder list narrow, open file narrow, list and file wide |

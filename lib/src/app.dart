@@ -18,6 +18,7 @@ import 'code_languages.dart';
 import 'config.dart' show sameWorkspace;
 import 'feedback/feedback_controller.dart';
 import 'feedback/feedback_sheet.dart';
+import 'files/files_back.dart';
 import 'files/files_controller.dart';
 import 'files/files_kind.dart';
 import 'files/files_pane.dart';
@@ -612,17 +613,17 @@ class _WorkbenchState extends State<Workbench> {
     debugLabel: 'remote workbench',
   );
   final Drafts _drafts = Drafts();
+  final FilesBack _filesBack = FilesBack();
   final Map<String, FilesController> _files = {};
   final Map<String, String?> _fileSessions = {};
   bool _pruneScheduled = false;
 
   // The workspace holds the Context pane when the backend has it, and the
-  // Files panes the person opens when the backend has files. The phone has no
-  // room beside the chat.
+  // Files panes the person opens when the backend has files. On a compact
+  // screen the kit shows it as a full-screen sheet, closed at the start.
   late final WorkspaceController? _workspace =
-      widget.phone ||
-          (widget.files == null &&
-              !widget.backend.capabilities.has(KitCapability.context))
+      widget.files == null &&
+          !widget.backend.capabilities.has(KitCapability.context)
       ? null
       : _makeWorkspace();
 
@@ -658,6 +659,7 @@ class _WorkbenchState extends State<Workbench> {
       controller.dispose();
     }
     _files.clear();
+    _filesBack.dispose();
     _workspace?.dispose();
     super.dispose();
   }
@@ -724,6 +726,7 @@ class _WorkbenchState extends State<Workbench> {
     return FilesPane(
       key: ValueKey('files-pane-${tab.id}'),
       controller: controller,
+      back: widget.remoteRows != null ? _filesBack : null,
     );
   }
 
@@ -799,6 +802,20 @@ class _WorkbenchState extends State<Workbench> {
         .firstOrNull;
     if (added == null) return;
     _makeFilesController(added.id, sessionId: sessionId, openPath: path);
+    _showWorkspace();
+  }
+
+  /// Opens a Files pane on the host's home folder, without a chat.
+  void _openFilesAtHome() {
+    final workspace = _workspace;
+    if (workspace == null || widget.files == null) return;
+    final before = {for (final tab in workspace.layout.tabs) tab.id};
+    workspace.addPane(filesKind.id);
+    final added = workspace.layout.tabs
+        .where((tab) => !before.contains(tab.id))
+        .firstOrNull;
+    if (added == null) return;
+    _makeFilesController(added.id, sessionId: null);
     _showWorkspace();
   }
 
@@ -982,6 +999,11 @@ class _WorkbenchState extends State<Workbench> {
                 onSwitchHost: _openWorkspaceMenu,
                 workspaceController: _workspace,
                 filesPaneBuilder: _filesForTab,
+                back: _filesBack,
+                onOpenFiles:
+                    widget.phone && _workspace != null && widget.files != null
+                    ? _openFilesAtHome
+                    : null,
                 transcriptActions: _transcriptActions,
                 emptyPicture: _emptyCat,
                 onReviewApproval: (approval) {

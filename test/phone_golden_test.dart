@@ -118,6 +118,33 @@ void main() {
       settings: null,
       after: (tester, _) => _tap(tester, 'needs-row-c1'),
     ),
+    'phone-files-list': (
+      hosts: [maya],
+      failOpen: false,
+      settings: null,
+      after: (tester, _) => _tap(tester, 'rail-files'),
+    ),
+    'phone-files-open': (
+      hosts: [maya],
+      failOpen: false,
+      settings: null,
+      after: (tester, _) async {
+        await _tap(tester, 'rail-files');
+        await tester.tap(find.text('README.md'));
+        await settle(tester);
+      },
+    ),
+    'phone-files-editing': (
+      hosts: [maya],
+      failOpen: false,
+      settings: null,
+      after: (tester, _) async {
+        await _tap(tester, 'rail-files');
+        await tester.tap(find.text('README.md'));
+        await settle(tester);
+        await _tap(tester, 'files-edit');
+      },
+    ),
     'phone-open-failed': (
       hosts: [maya],
       failOpen: true,
@@ -189,6 +216,57 @@ void main() {
       ),
   };
   const themes = {'light': Brightness.light, 'dark': Brightness.dark};
+  for (final theme in themes.entries) {
+    testWidgets('phone-context_${theme.key}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final controller = Played(hostLinks: FakeHostLinks(hosts: [maya]))
+          .controller(
+            localHost: false,
+            phoneAccess: (_) => FakeRemoteAccess(),
+            remoteStarter: (links, id) async {
+              final fixture = RemoteFixture(context: true);
+              return fixture.start(links, id);
+            },
+          );
+      addTearDown(controller.close);
+      await pumpApp(
+        tester,
+        controller,
+        size: _phone,
+        brightness: theme.value,
+        density: Density.touch,
+        bars: _bars,
+      );
+      for (var i = 0; i < 4; i++) {
+        await settle(tester);
+      }
+      final row = find.byWidgetPredicate((w) {
+        final key = w.key;
+        if (key is! ValueKey<String>) return false;
+        return key.value.startsWith('needs-row-') ||
+            key.value.startsWith('rail-row-');
+      });
+      await tester.tap(row.first);
+      await settle(tester);
+      final semantics = tester.ensureSemantics();
+      final meter = find.bySemanticsLabel(RegExp('Open the context view'));
+      await tester.tap(
+        meter.evaluate().isNotEmpty
+            ? meter
+            : find.byKey(const ValueKey('header-workspace')),
+      );
+      await settle(tester);
+      semantics.dispose();
+      await expectLater(
+        find.byType(BubblePawApp),
+        matchesGoldenFile('goldens/phone-context_${theme.key}.png'),
+      );
+    });
+  }
   // Core v0.13.0: the Models page of a saved host and the key dialog.
   const keyScenes = <String, String?>{
     'phone-models-keys': null,
@@ -343,7 +421,9 @@ void main() {
       final name = '${scene.key}_${theme.key}';
       testWidgets(name, (tester) async {
         // The mascot of the empty home sits still for its picture.
-        if (scene.value.hosts.isEmpty || scene.value.failOpen) {
+        if (scene.value.hosts.isEmpty ||
+            scene.value.failOpen ||
+            scene.key.startsWith('phone-files')) {
           tester.platformDispatcher.accessibilityFeaturesTestValue =
               const FakeAccessibilityFeatures(disableAnimations: true);
           addTearDown(

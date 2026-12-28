@@ -90,6 +90,9 @@ void main() {
     expect(controller.filePath, '/home/maya/project/notes.txt');
     expect(find.byType(FileBrowser), findsNothing);
     expect(find.byType(CodeView), findsOneWidget);
+    expect(find.text('notes.txt'), findsOneWidget);
+    expect(find.text('Close'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('files-edit')));
     await tester.pump();
@@ -149,6 +152,7 @@ void main() {
 
     expect(controller.conflict, isTrue);
     expect(find.text('Changed on the PC'), findsOneWidget);
+    expect(find.text('This file changed since you opened it.'), findsNothing);
     expect(find.byKey(const ValueKey('files-overwrite')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('files-overwrite')));
     await settle(tester);

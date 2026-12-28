@@ -173,7 +173,8 @@ Context pane as on this computer beside a saved host's chat (Now, History,
 Compactions). It reads the context view from the chat snapshot and the
 structure through `loadContext`, `loadHistoryRange` and `loadSummary` on the
 open host; nothing is stored here. A host that does not report the `context`
-capability has no button and no pane, and the phone never has one.
+capability has no button and no pane. The phone opens the same pane in its
+full-screen workspace sheet ([phone-app.md](phone-app.md#files-and-context)).
 
 Limits:
 

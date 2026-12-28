@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
 import '../code_languages.dart';
+import 'files_back.dart';
 import 'files_controller.dart';
 import 'host_path.dart';
 
@@ -19,9 +20,12 @@ enum _Mode { view, edit }
 
 /// The Files pane for one tab.
 class FilesPane extends StatefulWidget {
-  const FilesPane({super.key, required this.controller});
+  const FilesPane({super.key, required this.controller, this.back});
 
   final FilesController controller;
+
+  /// Lets system Back step out of an open file to its folder list.
+  final FilesBack? back;
 
   @override
   State<FilesPane> createState() => _FilesPaneState();
@@ -37,6 +41,7 @@ class _FilesPaneState extends State<FilesPane> {
   _Mode _mode = _Mode.view;
   String? _path;
   String? _syncedText;
+  bool _wantsBack = false;
 
   FilesController get _files => widget.controller;
 
@@ -50,6 +55,15 @@ class _FilesPaneState extends State<FilesPane> {
   @override
   void didUpdateWidget(FilesPane old) {
     super.didUpdateWidget(old);
+    if (!identical(old.back, widget.back)) {
+      final previous = old.back;
+      if (previous != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => previous.remove(this),
+        );
+      }
+      _wantsBack = false;
+    }
     if (!identical(old.controller, _files)) {
       old.controller.removeListener(_onFiles);
       _files.addListener(_onFiles);
@@ -62,6 +76,10 @@ class _FilesPaneState extends State<FilesPane> {
 
   @override
   void dispose() {
+    final back = widget.back;
+    if (back != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => back.remove(this));
+    }
     _files.removeListener(_onFiles);
     _view.dispose();
     _editor.dispose();
@@ -168,6 +186,18 @@ class _FilesPaneState extends State<FilesPane> {
     _files.closeFile();
   }
 
+  void _syncBack(bool active) {
+    final back = widget.back;
+    if (back == null) return;
+    final want = active && _files.hasFile;
+    if (want == _wantsBack) return;
+    _wantsBack = want;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      back.set(this, _wantsBack ? _done : null);
+    });
+  }
+
   void _openFileCrumb(String path) {
     _mode = _Mode.view;
     _files.closeFile();
@@ -197,11 +227,15 @@ class _FilesPaneState extends State<FilesPane> {
     final c = _files;
     final folder = c.folderPath;
     final error = c.folderError;
+    final drives =
+        folder == '/' &&
+        c.entries.any((entry) => entry.isDir && isDriveName(entry.name));
+    final trail = parts(folder ?? '');
     final crumbs = <Crumb>[
-      for (final part in parts(folder ?? ''))
+      for (var i = 0; i < trail.length; i++)
         Crumb(
-          label: part.label,
-          intent: Run(() => unawaited(c.openFolder(part.path))),
+          label: i == 0 && drives ? 'This PC' : trail[i].label,
+          intent: Run(() => unawaited(c.openFolder(trail[i].path))),
         ),
     ];
     final message =
@@ -250,6 +284,7 @@ class _FilesPaneState extends State<FilesPane> {
 
   Widget _fileHeader(BuildContext context, String path, String name) {
     final c = _files;
+    final buttonSize = context.touch ? ControlSize.xxl : null;
     final actions = <Widget>[
       if (c.dirty)
         Padding(
@@ -261,6 +296,7 @@ class _FilesPaneState extends State<FilesPane> {
           key: const ValueKey('files-view'),
           label: 'View',
           icon: Ico.eye,
+          size: buttonSize,
           intent: Run(_toView),
         )
       else
@@ -268,6 +304,7 @@ class _FilesPaneState extends State<FilesPane> {
           key: const ValueKey('files-edit'),
           label: 'Edit',
           icon: Ico.pencil,
+          size: buttonSize,
           intent: c.savedText != null && !c.fileLoading
               ? Run(_toEdit)
               : const Run(null),
@@ -276,6 +313,7 @@ class _FilesPaneState extends State<FilesPane> {
         Button.quiet(
           key: const ValueKey('files-discard'),
           label: 'Discard',
+          size: buttonSize,
           intent: c.saving ? const Run(null) : Run(_discard),
         ),
       if (_mode == _Mode.edit || c.dirty)
@@ -289,7 +327,7 @@ class _FilesPaneState extends State<FilesPane> {
         ),
       Button.secondary(
         key: const ValueKey('files-done'),
-        label: 'Done',
+        label: 'Close',
         intent: Run(_done),
       ),
     ];
@@ -317,7 +355,12 @@ class _FilesPaneState extends State<FilesPane> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CrumbBar(crumbs: crumbs),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: context.touch ? ControlSize.xxl.height : 0,
+                ),
+                child: CrumbBar(crumbs: crumbs),
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: Space.xs),
                 child: Wrap(
@@ -359,32 +402,23 @@ class _FilesPaneState extends State<FilesPane> {
       return CodeEditor(
         controller: _editor,
         onChanged: _onEditorChanged,
-        title: name,
+        language: name,
         wrap: wrap,
         focusNode: _editorFocus,
       );
     }
-    return CodeView(text, controller: _view, title: name, wrap: wrap);
+    return CodeView(text, controller: _view, language: name, wrap: wrap);
   }
 
   Widget _fileContent(BuildContext context) {
     final c = _files;
     final path = c.filePath;
-    if (path == null) {
-      return Center(
-        child: Text(
-          'Choose a file to open.',
-          style: ts(context.type.ui, context.colors.textSecondary),
-        ),
-      );
-    }
+    if (path == null) return const SizedBox.shrink();
     final name = nameOf(path);
     final banner = c.conflict
         ? NoticeBanner(
             title: 'Changed on the PC',
-            message:
-                c.fileError?.sentence ??
-                'This file changed since you opened it.',
+            message: '',
             kind: NoticeKind.attention,
             compact: true,
             actions: [
@@ -436,6 +470,7 @@ class _FilesPaneState extends State<FilesPane> {
       child: LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= FilesSizes.wide;
+          _syncBack(!wide && TickerMode.valuesOf(context).enabled);
           final hasFile = _files.hasFile;
           final list = KeyedSubtree(key: _listKey, child: _browser(context));
           final file = KeyedSubtree(

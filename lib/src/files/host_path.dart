@@ -8,6 +8,9 @@ final _drive = RegExp(r'^[A-Za-z]:');
 final _driveName = RegExp(r'^[A-Za-z]:[\\/]?$');
 final _slashes = RegExp(r'[\\/]+');
 
+/// Whether [name] is a Windows drive root such as `C:` or `C:\`.
+bool isDriveName(String name) => _driveName.hasMatch(name);
+
 bool _isWindows(String path) {
   return path.startsWith(r'\') || _drive.hasMatch(path);
 }
