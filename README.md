@@ -39,7 +39,7 @@ flowchart LR
 | --- | --- | --- |
 | `bubblepaw_desktop` | [`lib/`](lib) | The desktop app shell for BubblePaw on the agent kit: the host's lifetime, settings, tray, feedback, updates |
 | `bubblepaw_desktop_native` | [`native/`](native) | Rust crate on `bubblepaw-sdk` (Core `v0.19.1`): open, call, notifications and close, as JSON-RPC text. [`rust_builder/`](rust_builder) is the Cargokit glue that builds it with the app |
-| `bb_ui` | [`packages/bb_ui`](https://github.com/BubbleBuffer/bb-ui/tree/38031357b243655ee803ce8d7f6e36ce90246ff2/packages/bb_ui) | The BubbleBuffer UI kit for Flutter without Material: components, theme and the agent chat |
+| `bb_ui` | [`packages/bb_ui`](https://github.com/BubbleBuffer/bb-ui/tree/v0.47.0/packages/bb_ui) | The BubbleBuffer UI kit for Flutter without Material: components, theme and the agent chat |
 
 ## Build
 
