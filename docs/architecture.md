@@ -162,7 +162,8 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
 
 - **Settings** (`lib/src/settings/`): `SettingsShell` shows a 240 px section list beside
   the page at medium and expanded widths, and the list as the first screen with pushed
-  pages at compact width. There are no MCP servers or Remote access items yet.
+  pages at compact width. The open page is one widget that moves between the two, so what
+  is typed, the scroll position and the focus stay when the window crosses 600 px.
   - **General**: theme (System, Light, Dark), Turn layout (Collapsed or Open; how the steps of a finished turn start in a chat, default Collapsed), Open at login, Start in the tray (on only
     with Open at login), Keep running in the tray when the window is closed. These are
     app preferences in `preferences.json` (`AppPrefs`), beside `config.json`, and apply
@@ -276,7 +277,11 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
   used.
 
 Layout follows the kit's size classes (`AdaptiveLayout`, measured on the widget's
-own width); the app adds no breakpoints. The theme follows the platform's light or
+own width, never the window's); the app adds no breakpoints. The window can be resized to
+anything from 360x480 up without losing state or cutting something off: a page that
+changes its place in the tree keeps a `GlobalKey` (`SettingsShell`, `RemoteWorkbench`), and
+a row whose parts no longer fit side by side puts its actions below. The update, pairing and key
+dialogs and the context pane over the chat are not covered yet. The theme follows the platform's light or
 dark setting, and the form factor is always desktop.
 
 ## Remote access

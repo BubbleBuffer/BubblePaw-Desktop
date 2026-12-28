@@ -445,8 +445,7 @@ class _ServerCard extends StatelessWidget {
             intent: SignInMcpServerIntent(name),
           )
         : null;
-    final actions = <Widget>[
-      StatusPill(pillText, kind: kind),
+    final controls = <Widget>[
       ?signIn,
       Button.quiet(
         label: 'Edit',
@@ -461,7 +460,6 @@ class _ServerCard extends StatelessWidget {
         semanticLabel: 'Server $name',
       ),
     ];
-    final compact = sizeClassOf(context).isCompact;
     final title = Hover(
       key: ValueKey('server-open-$name'),
       onTap: onOpen,
@@ -518,34 +516,37 @@ class _ServerCard extends StatelessWidget {
         Space.md,
         Space.sm,
       ),
-      child: compact
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      // By the row's own width. One tree for both, so a button keeps the focus.
+      child: AdaptiveLayout(
+        builder: (context, size) => Flex(
+          direction: size.isCompact ? Axis.vertical : Axis.horizontal,
+          crossAxisAlignment: size.isCompact
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.center,
+          children: [
+            Expanded(flex: size.isCompact ? 0 : 1, child: title),
+            Gap(size.isCompact ? Space.xxs : Space.md),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.sm,
+              runSpacing: Space.xs,
               children: [
-                title,
-                const Gap(Space.xxs),
+                StatusPill(pillText, kind: kind),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    actions.first,
-                    const Spacer(),
-                    ...[
-                      for (final w in actions.skip(1)) ...[
-                        w,
-                        const Gap(Space.sm),
-                      ],
-                    ]..removeLast(),
+                    for (final (i, control) in controls.indexed) ...[
+                      if (i > 0) const Gap(Space.sm),
+                      control,
+                    ],
                   ],
                 ),
               ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(child: title),
-                const Gap(Space.md),
-                for (final w in actions) ...[w, const Gap(Space.sm)],
-              ]..removeLast(),
             ),
+          ],
+        ),
+      ),
     );
     final rows = <Widget>[];
     final errorText = phase == McpPhase.error

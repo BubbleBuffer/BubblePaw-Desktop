@@ -770,39 +770,42 @@ class _RemotePageState extends State<RemotePage> {
                 ),
               ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    StatusPill(
-                      label,
-                      key: const ValueKey('remote-pill'),
-                      kind: kind,
-                    ),
-                    if (why.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.xxs),
-                        child: Text(
-                          why,
-                          key: const ValueKey('remote-why'),
-                          style: ts(
-                            theme.typeScale.uiSmall,
-                            theme.muted,
-                            weight: Weight.regular,
+                // The button goes under the state when both do not fit.
+                child: InlineOrStacked(
+                  gap: Space.sm,
+                  main: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusPill(
+                        label,
+                        key: const ValueKey('remote-pill'),
+                        kind: kind,
+                      ),
+                      if (why.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.xxs),
+                          child: Text(
+                            why,
+                            key: const ValueKey('remote-why'),
+                            style: ts(
+                              theme.typeScale.uiSmall,
+                              theme.muted,
+                              weight: Weight.regular,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
+                  trailing: canRetry
+                      ? Button.secondary(
+                          key: const ValueKey('remote-start-again'),
+                          label: 'Start again',
+                          intent: const StartSharingAgainIntent(),
+                          icon: Ico.refresh,
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ),
-              if (canRetry) ...[
-                const Gap(Space.sm),
-                Button.secondary(
-                  key: const ValueKey('remote-start-again'),
-                  label: 'Start again',
-                  intent: const StartSharingAgainIntent(),
-                  icon: Ico.refresh,
-                ),
-              ],
             ],
           ),
         ),
