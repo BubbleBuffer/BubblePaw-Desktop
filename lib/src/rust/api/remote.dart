@@ -9,7 +9,7 @@ import 'host.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `closed`, `new`, `other`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `with_options`
 
 /// The host's `[remote]` settings, read fresh from its config files.
@@ -45,8 +45,7 @@ abstract class PairOffer implements RustOpaqueInterface {
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PairRequest>>
 abstract class PairRequest implements RustOpaqueInterface {
-  /// Stores the device under `name` (empty keeps the name it gave) with the
-  /// offer's profile.
+  /// Stores the device under `name` (empty keeps the name it gave).
   Future<DeviceEntry> approve({required String name});
 
   /// The six-digit number the device shows too; approve only when they match.
@@ -123,11 +122,10 @@ abstract class RemoteShare implements RustOpaqueInterface {
     deviceName: deviceName,
   );
 
-  /// Opens a pairing offer for a device that will get `profile` (`read`,
-  /// `edit` or `full`). One offer is open at a time: a new one replaces the
-  /// last. Sharing must be online. With `egress` the device may also send
-  /// its model traffic through this computer.
-  Future<PairOffer> pair({required String profile, required bool egress});
+  /// Opens a pairing offer for a device. One offer is open at a time: a new
+  /// one replaces the last. Sharing must be online. With `egress` the device
+  /// may also send its model traffic through this computer.
+  Future<PairOffer> pair({required bool egress});
 
   /// Replaces the key with a fresh one. Stops sharing first and leaves it
   /// stopped. Every pairing in both directions is cleared.
@@ -264,9 +262,6 @@ class DeviceEntry {
   final String id;
   final String label;
 
-  /// `read`, `edit` or `full`.
-  final String profile;
-
   /// `desktop`, `phone`, `tablet` or `other`.
   final String kind;
 
@@ -282,7 +277,6 @@ class DeviceEntry {
   const DeviceEntry({
     required this.id,
     required this.label,
-    required this.profile,
     required this.kind,
     this.pairedAt,
     this.lastSeen,
@@ -293,7 +287,6 @@ class DeviceEntry {
   int get hashCode =>
       id.hashCode ^
       label.hashCode ^
-      profile.hashCode ^
       kind.hashCode ^
       pairedAt.hashCode ^
       lastSeen.hashCode ^
@@ -306,7 +299,6 @@ class DeviceEntry {
           runtimeType == other.runtimeType &&
           id == other.id &&
           label == other.label &&
-          profile == other.profile &&
           kind == other.kind &&
           pairedAt == other.pairedAt &&
           lastSeen == other.lastSeen &&

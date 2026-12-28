@@ -57,7 +57,7 @@ impl Share {
         Err(unsupported())
     }
 
-    pub(crate) async fn pair(&self, _profile: String, _egress: bool) -> Result<Offer, ShareError> {
+    pub(crate) async fn pair(&self, _egress: bool) -> Result<Offer, ShareError> {
         Err(unsupported())
     }
 

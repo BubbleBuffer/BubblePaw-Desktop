@@ -22,7 +22,6 @@ final _studio = fakeSavedHost(
   id: 'HOST-9Z8Y-7X6W-5V4U',
   label: 'Studio mini',
   via: HostVia.direct,
-  profile: 'read',
 );
 
 class _Started {

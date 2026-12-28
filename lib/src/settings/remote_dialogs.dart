@@ -42,13 +42,6 @@ Future<void> showPairDialog(
   }
 }
 
-String profileName(String profile) => switch (profile) {
-  'read' => 'Read',
-  'edit' => 'Edit',
-  'full' => 'Full',
-  final other => other,
-};
-
 class PairDialog extends StatelessWidget {
   const PairDialog({
     super.key,

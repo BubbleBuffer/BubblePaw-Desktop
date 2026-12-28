@@ -239,9 +239,6 @@ class ProviderKeyChange {
 /// The JSON-RPC code of a method the host does not have.
 const methodNotFoundCode = -32601;
 
-/// The JSON-RPC code of a call the pair profile does not allow.
-const profileRefusedCode = -32003;
-
 /// A refused or failed settings call. [message] is safe to show.
 class HostSettingsException implements Exception {
   const HostSettingsException(this.message, {this.code, this.key});
@@ -298,17 +295,17 @@ abstract interface class HostSettings {
   Stream<McpServerStatus> mcpUpdates();
 
   /// Whether [provider] has a key and where it comes from
-  /// (`providers.key.get`, the Read profile). A host older than Core v0.13.0
-  /// fails with [methodNotFoundCode].
+  /// (`providers.key.get`). A host older than Core v0.13.0 fails with
+  /// [methodNotFoundCode].
   Future<ProviderKeyStatus> providerKey(String provider);
 
-  /// Hands [value] to the host as [provider]'s key (`providers.key.set`, the
-  /// Full profile). The value goes into the call and nowhere else; nothing
-  /// here keeps, logs or reports it again, and a refusal never carries it.
+  /// Hands [value] to the host as [provider]'s key (`providers.key.set`). The
+  /// value goes into the call and nowhere else; nothing here keeps, logs or
+  /// reports it again, and a refusal never carries it.
   Future<ProviderKeyChange> setProviderKey(String provider, String value);
 
   /// Removes the stored key; the host falls back to the provider's
-  /// environment variable (`providers.key.remove`, the Full profile).
+  /// environment variable (`providers.key.remove`).
   Future<ProviderKeyChange> removeProviderKey(String provider);
 }
 
@@ -320,8 +317,8 @@ class TransportHostSettings implements HostSettings {
   final BubblePawTransport _transport;
 
   /// Keeps a refusal's code, which the kit's transport drops for everything
-  /// but the config refusals. The provider-key calls need it to tell a
-  /// profile refusal from a host without the method.
+  /// but the config refusals. The provider-key calls need it to tell a host
+  /// without the method apart from other refusals.
   final RawRequest? _raw;
 
   Future<Map<String, Object?>> _call(
@@ -498,11 +495,6 @@ class TransportHostSettings implements HostSettings {
           : await _transport.request(method, params);
     } on RpcRefusal catch (refusal) {
       throw switch (refusal.code) {
-        profileRefusedCode => const HostSettingsException(
-          "This device's profile does not allow changing provider keys. "
-          'It needs the Full profile.',
-          code: profileRefusedCode,
-        ),
         methodNotFoundCode => const HostSettingsException(
           'This host does not manage provider keys. Update BubblePaw Core to '
           'v0.13.0 or later.',

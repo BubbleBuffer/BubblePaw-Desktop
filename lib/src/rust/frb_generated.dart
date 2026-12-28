@@ -210,7 +210,6 @@ abstract class RustLibApi extends BaseApi {
 
   Future<PairOffer> crateApiRemoteRemoteSharePair({
     required RemoteShare that,
-    required String profile,
     required bool egress,
   });
 
@@ -1563,7 +1562,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @override
   Future<PairOffer> crateApiRemoteRemoteSharePair({
     required RemoteShare that,
-    required String profile,
     required bool egress,
   }) {
     return handler.executeNormal(
@@ -1574,7 +1572,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          sse_encode_String(profile, serializer);
           sse_encode_bool(egress, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -1589,7 +1586,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_share_error,
         ),
         constMeta: kCrateApiRemoteRemoteSharePairConstMeta,
-        argValues: [that, profile, egress],
+        argValues: [that, egress],
         apiImpl: this,
       ),
     );
@@ -1598,7 +1595,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiRemoteRemoteSharePairConstMeta =>
       const TaskConstMeta(
         debugName: "RemoteShare_pair",
-        argNames: ["that", "profile", "egress"],
+        argNames: ["that", "egress"],
       );
 
   @override
@@ -2624,16 +2621,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DeviceEntry dco_decode_device_entry(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return DeviceEntry(
       id: dco_decode_String(arr[0]),
       label: dco_decode_String(arr[1]),
-      profile: dco_decode_String(arr[2]),
-      kind: dco_decode_String(arr[3]),
-      pairedAt: dco_decode_opt_box_autoadd_u_64(arr[4]),
-      lastSeen: dco_decode_opt_box_autoadd_u_64(arr[5]),
-      egress: dco_decode_bool(arr[6]),
+      kind: dco_decode_String(arr[2]),
+      pairedAt: dco_decode_opt_box_autoadd_u_64(arr[3]),
+      lastSeen: dco_decode_opt_box_autoadd_u_64(arr[4]),
+      egress: dco_decode_bool(arr[5]),
     );
   }
 
@@ -2835,17 +2831,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SavedHostEntry dco_decode_saved_host_entry(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return SavedHostEntry(
       id: dco_decode_String(arr[0]),
       label: dco_decode_String(arr[1]),
       address: dco_decode_String(arr[2]),
       via: dco_decode_host_via(arr[3]),
-      profile: dco_decode_String(arr[4]),
-      pairedAt: dco_decode_opt_box_autoadd_u_64(arr[5]),
-      lastConnected: dco_decode_opt_box_autoadd_u_64(arr[6]),
-      egress: dco_decode_bool(arr[7]),
+      pairedAt: dco_decode_opt_box_autoadd_u_64(arr[4]),
+      lastConnected: dco_decode_opt_box_autoadd_u_64(arr[5]),
+      egress: dco_decode_bool(arr[6]),
     );
   }
 
@@ -3260,7 +3255,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_label = sse_decode_String(deserializer);
-    var var_profile = sse_decode_String(deserializer);
     var var_kind = sse_decode_String(deserializer);
     var var_pairedAt = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_lastSeen = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -3268,7 +3262,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return DeviceEntry(
       id: var_id,
       label: var_label,
-      profile: var_profile,
       kind: var_kind,
       pairedAt: var_pairedAt,
       lastSeen: var_lastSeen,
@@ -3526,7 +3519,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_label = sse_decode_String(deserializer);
     var var_address = sse_decode_String(deserializer);
     var var_via = sse_decode_host_via(deserializer);
-    var var_profile = sse_decode_String(deserializer);
     var var_pairedAt = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_lastConnected = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_egress = sse_decode_bool(deserializer);
@@ -3535,7 +3527,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       label: var_label,
       address: var_address,
       via: var_via,
-      profile: var_profile,
       pairedAt: var_pairedAt,
       lastConnected: var_lastConnected,
       egress: var_egress,
@@ -3982,7 +3973,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.label, serializer);
-    sse_encode_String(self.profile, serializer);
     sse_encode_String(self.kind, serializer);
     sse_encode_opt_box_autoadd_u_64(self.pairedAt, serializer);
     sse_encode_opt_box_autoadd_u_64(self.lastSeen, serializer);
@@ -4221,7 +4211,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.label, serializer);
     sse_encode_String(self.address, serializer);
     sse_encode_host_via(self.via, serializer);
-    sse_encode_String(self.profile, serializer);
     sse_encode_opt_box_autoadd_u_64(self.pairedAt, serializer);
     sse_encode_opt_box_autoadd_u_64(self.lastConnected, serializer);
     sse_encode_bool(self.egress, serializer);
@@ -4463,8 +4452,7 @@ class PairRequestImpl extends RustOpaque implements PairRequest {
         RustLib.instance.api.rust_arc_decrement_strong_count_PairRequestPtr,
   );
 
-  /// Stores the device under `name` (empty keeps the name it gave) with the
-  /// offer's profile.
+  /// Stores the device under `name` (empty keeps the name it gave).
   Future<DeviceEntry> approve({required String name}) => RustLib.instance.api
       .crateApiRemotePairRequestApprove(that: this, name: name);
 
@@ -4567,16 +4555,11 @@ class RemoteShareImpl extends RustOpaque implements RemoteShare {
   Future<bool> loginWait({required int timeoutSecs}) => RustLib.instance.api
       .crateApiRemoteRemoteShareLoginWait(that: this, timeoutSecs: timeoutSecs);
 
-  /// Opens a pairing offer for a device that will get `profile` (`read`,
-  /// `edit` or `full`). One offer is open at a time: a new one replaces the
-  /// last. Sharing must be online. With `egress` the device may also send
-  /// its model traffic through this computer.
-  Future<PairOffer> pair({required String profile, required bool egress}) =>
-      RustLib.instance.api.crateApiRemoteRemoteSharePair(
-        that: this,
-        profile: profile,
-        egress: egress,
-      );
+  /// Opens a pairing offer for a device. One offer is open at a time: a new
+  /// one replaces the last. Sharing must be online. With `egress` the device
+  /// may also send its model traffic through this computer.
+  Future<PairOffer> pair({required bool egress}) => RustLib.instance.api
+      .crateApiRemoteRemoteSharePair(that: this, egress: egress);
 
   /// Replaces the key with a fresh one. Stops sharing first and leaves it
   /// stopped. Every pairing in both directions is cleared.

@@ -81,7 +81,7 @@ below describes gateway operations, not permissions granted by that adapter.
 | Queue changes | `steering_accepted` / `followup_queued` omit input IDs, so reload real `session.state.inputs`; response IDs are retained by commands. No edit/remove methods. | Follow-up kind exists; IDs require reload. |
 | Child events | **Built** (feature `child_events`): `child_run_state_changed` and `host_state_changed` keys `child_question` / `child_question_answer` mark the child stale and refresh; the diff yields `ChildSpawned`, `ChildQuestionAsked`, `ChildQuestionResolved`, `ChildFinished`. A finished child that runs again forces a gap. | Children missing. |
 | Compaction events | **Built:** `context_compaction {event_id,kind,trigger}` refreshes; `CompactionUpdated` for an applied fact, `ContextChanged` when the view differs. | Missing. |
-| Job events | Not advertised: `process.list` does not supply individual cancellation or streamed output. | Jobs missing. |
+| Job events | Not advertised: the host API has no job list, cancellation or streamed output. | Jobs missing. |
 | `usage.updated` | `usage.last_request`, run completion and snapshot refresh trigger a diff of authoritative own-session totals/context in `session.state.usage`. Changed values emit `UsageUpdated`; per-run totals are never added twice. | Run token counts; context meter missing. |
 | `gap` | `events.gap` or `events.after.resync`; reload state and replay from the last delivered durable cursor. A snapshot cursor does not discard undelivered events. Retention loss requires a snapshot reset. | gap/resync then reload. |
 | Other host state / `session_settled` | Unprojected host state is ignored; `session_settled` refreshes snapshot-derived fields without an unconditional gap. Unknown event kinds are ignored. | Host-state/settled are read triggers. |
@@ -108,7 +108,7 @@ tests are distinct from live-model acceptance; neither proves a paid provider.
 | `fork` | **Missing:** core `Store::fork_at` and HTTP fork do not create a stdio RPC. | Missing. |
 | `rewind` | **Partial:** `session.rewind {session_id,message_id}` creates a **new** session, including the selected message, and restores eligible checkpointed files. Adapter `rewindToNewChat` returns that summary and emits `createdChats`; source remains intact. | Missing. |
 | `cancelChild` | **Yes (Core v0.3.1):** `child.cancel {parent, child}`, feature `child.cancel` turns on `children`. Cancels the child and what it started; the parent must be the child's direct parent. The adapter refreshes the crew afterwards. | Children missing. |
-| `cancelJob` | **Missing:** `process.background` is not cancellation. | Jobs missing. |
+| `cancelJob` | **Missing:** the host API has no job cancellation. | Jobs missing. |
 | `undoEdit` | **Missing:** rewind is not per-edit undo. | `editUndo`. |
 | `listProviders`, `setDefaultModel`, `listModels`, `setModel` | **Yes (Core v0.3.1):** `providers.list` (feature `providers.list`, capability `providers`) returns providers, kinds, whether a key was found (never the key), models, `main` and `active_main`. `roles.set_main {model}` (feature `roles.set_main`, capability `defaultModel`) saves the default as `provider/model`. `models` needs both. The host has one default, not one per chat, so `setModel` sets it for every chat and a run in progress keeps its own model. | `models()`; choice passed to send. |
 | `listProfiles`, `setProfile` | **Missing.** | Missing. |

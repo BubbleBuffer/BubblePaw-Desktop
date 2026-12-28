@@ -20,7 +20,6 @@ import 'support.dart';
 final _phone = DeviceEntry(
   id: 'PHON-E123-4567-89AB',
   label: "Maya's phone",
-  profile: 'edit',
   kind: 'phone',
   pairedAt: BigInt.from(1700000000),
   lastSeen: BigInt.from(1700000100),
@@ -242,7 +241,7 @@ void main() {
       await _tap(tester, 'pair-cancel');
     });
 
-    testWidgets('Add device goes straight to the code and pairs with full', (
+    testWidgets('Add device goes straight to the code and pairs a device', (
       tester,
     ) async {
       final access = FakeRemoteAccess();
@@ -261,7 +260,6 @@ void main() {
       expect(find.byKey(const ValueKey('pair-added')), findsOneWidget);
       await _tap(tester, 'pair-done');
       expect(find.text("Maya's phone"), findsOneWidget);
-      expect(access.deviceList.single.profile, 'full');
     });
 
     testWidgets('the key page regenerates the key after a warning', (
