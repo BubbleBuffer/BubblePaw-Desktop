@@ -234,14 +234,16 @@ void main() {
     expect(find.byKey(const ValueKey('files-overwrite')), findsOneWidget);
   });
 
-  testWidgets('opening a file with a line shows that line', (tester) async {
+  testWidgets('a path pressed in a chat opens its file at the line', (
+    tester,
+  ) async {
     final fixture = RemoteFixture();
     final lines = [for (var i = 1; i <= 15; i++) 'line $i'];
     fixture.hostFiles.addFile('$gardenApi/lib/a.dart', lines.join('\n'));
     fixture.backend.items = [
-      FileEdit(
-        id: 'edit-1',
-        diff: FileDiff(path: 'README.md'),
+      const AssistantMessage(
+        id: 'a1',
+        markdown: 'Look at `lib/a.dart:12` and `lib/a.dart:999`.',
       ),
     ];
     final controller = fixture.controller();
@@ -249,22 +251,16 @@ void main() {
     await pumpApp(tester, controller);
     await tester.runAsync(() => controller.openRemoteHost(fixture.host.id));
     await settle(tester);
-    await tester.tap(find.text('Open'));
+
+    await tester.tap(find.text('lib/a.dart:12'));
     await settle(tester);
     expect(find.byType(AgentWorkspace), findsOneWidget);
     expect(find.byType(CodeView), findsOneWidget);
-    final pane = tester.widget<FilesPane>(find.byType(FilesPane));
-    await tester.runAsync(
-      () => pane.controller.openFile('$gardenApi/lib/a.dart', line: 12),
-    );
-    await settle(tester);
     var view = tester.widget<CodeView>(find.byType(CodeView));
     expect(view.code, contains('line 12'));
     expect(view.controller!.selection.start.line, 11);
 
-    await tester.runAsync(
-      () => pane.controller.openFile('$gardenApi/lib/a.dart', line: 999),
-    );
+    await tester.tap(find.text('lib/a.dart:999'));
     await settle(tester);
     view = tester.widget<CodeView>(find.byType(CodeView));
     expect(view.controller!.selection.start.line, 14);
