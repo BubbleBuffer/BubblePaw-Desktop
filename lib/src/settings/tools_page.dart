@@ -204,8 +204,7 @@ class _ToolsPageState extends State<ToolsPage> {
     final sure = await showConfirm(
       context,
       title: 'Delete $name?',
-      message: 'The toolset $name is removed from the list.',
-      confirmLabel: 'Delete $name',
+      confirmLabel: 'Delete',
       danger: true,
     );
     if (!sure || !mounted) return;
@@ -317,7 +316,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 const Gap(Space.sm),
                 const Button.secondary(
                   key: ValueKey('tools-retry'),
-                  label: 'Try again',
+                  label: 'Retry',
                   expand: true,
                   intent: RetryToolsLoadIntent(),
                 ),
@@ -415,7 +414,8 @@ class _ToolsPageState extends State<ToolsPage> {
           title: 'Toolsets',
           action: Button.secondary(
             key: const ValueKey('new-toolset'),
-            label: 'New toolset',
+            label: 'Add',
+            semanticLabel: 'Add toolset',
             intent: const NewToolsetIntent(),
             icon: Ico.plus,
           ),
@@ -606,7 +606,8 @@ class _ToolsPageState extends State<ToolsPage> {
               children: [
                 Button.danger(
                   key: const ValueKey('delete-toolset'),
-                  label: 'Delete toolset',
+                  label: 'Delete',
+                  semanticLabel: 'Delete toolset',
                   intent: DeleteToolsetIntent(name),
                   icon: Ico.trash,
                 ),

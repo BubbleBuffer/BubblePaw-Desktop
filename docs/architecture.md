@@ -21,7 +21,7 @@ DesktopIntegration   tray menu, close-to-tray, login entry (lib/src/platform/)
 ## Dependencies
 
 The widgets, the theme and the agent chat come from `BubbleBuffer/bb-ui`, package
-`bb_ui`, pinned to the commit `f17ffdfc` (a trial; a release tag before it is merged). `bb_ui.dart` holds the components, `chat.dart` the
+`bb_ui`, pinned to the commit `5c500f37` (a trial; a release tag before it is merged). `bb_ui.dart` holds the components, `chat.dart` the
 chat and its models, `surface.dart` pages
 drawn from data. The BubblePaw backend is the app's own, in `lib/src/bubblepaw/`. Settings > General is one: `generalSurface` describes the page and
 `GeneralPage` answers its `SurfaceIntent`s by control id.
@@ -177,7 +177,7 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
     through `TransportHostSettings`, `lib/src/core/host_settings.dart`). A `restart_required`
     reply shows "Saved as <model>. Applies after restart." and the page keeps showing the model
     the host runs. A refusal shows the error line "Could not make <model> the default." Each provider card
-    that takes a key (it names a `key_env`) shows "Key set" or "No key" and an Add key or Edit key
+    that takes a key (it names a `key_env`) shows "Key set" or "No key" and an Add or Edit
     button (Core v0.13.0, `provider_key_dialog.dart`; see "Provider keys" below). Each provider card ends with "Send model traffic
     through…" (Core v0.11.0): Direct and the saved hosts that granted this device model traffic
     (`SavedHostEntry.egress`), chosen with `config.set providers.<name>.via` (Direct clears the
@@ -188,13 +188,13 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
     `key_env` whenever it reads the providers. The pill is "Key set" when `is_set`, whatever the
     source; a key from the environment adds "The key comes from the environment variable
     <NAME> on the host. A stored key replaces it." A provider without a key says "Add a key to
-    use these models." Add key and Edit key open "Add key for <name>" or "Edit key for <name>"
-    (one masked field, "Stored on the host that runs this provider.", Cancel, Save key). Save key
+    use these models." Add and Edit open "Add key for <name>" or "Edit key for <name>"
+    (one masked field, "Stored on the host that runs this provider.", Cancel, Save). Save
     sends `providers.key.set {name, value}` once, with the text trimmed, straight from the
     field into the call (`TransportHostSettings.setProviderKey`); the field's controller is
     emptied after a save, on Cancel and when the dialog closes any other way, and the app keeps
     no copy: no state, no log line, no report or diagnostics line. A stored key also shows
-    Remove key (`providers.key.remove`), with the line that the host then falls back to the
+    Remove (`providers.key.remove`), with the line that the host then falls back to the
     environment variable when it is set. A reply with `restart_needed` and not `applied`
     adds "Saved. The host applies the key after it restarts." The calls use the code-keeping
     raw request (the kit's transport drops every code but the config refusals): `-32003` reads
@@ -215,14 +215,14 @@ reaction, holding pets it, and a touch on the tail or an ear makes it wobble.
   - **Skills** (Core v0.7.1, `skills_page.dart`): `skills.list` gives each skill's name, description, source (Project for a workspace skill, User for one under `~/.config/bubblepaw/skills`) and the folder it was found in, shown from its `SKILL.md` path. The switch writes `skills.<name>.enabled` and applies at the next turn. With no skills the page names the three folders the host looks in.
   - **MCP servers** (Core v0.7.3, `mcp_page.dart`, `mcp_form.dart`, rules in `mcp_servers.dart`): `mcp.servers.list` gives each server's state, sign-in state, stored header names and tools; the `mcp.server` notification updates a row live. The card's switch writes `mcp.servers.<name>.enabled`; a tool switch writes `exclude_tools` (and `include_tools` when an include list omits the tool). Sign in calls `mcp.auth.start` and opens the returned address through `PlatformServices.open`, then waits for the host's notification; Cancel and Sign out call `mcp.auth.sign_out`. The Add and Edit dialog builds an ordered list of operations (`planAdd`, `planEdit`) and writes it on Add server or Done, not per keystroke, since each write restarts the server. Add and Edit write the whole entry with one object `config.set` on `mcp.servers.<name>` (Core v0.7.2), built by `mcpEntry`: the form's keys on top of the entry's other keys as the config holds them (`approval`, `startup_timeout_secs`, `enabled`...), so nothing the form does not edit is lost. A new server with stored headers is written with `enabled=false`, then its headers (`mcp.headers.set`; a bare token becomes `Bearer <token>`), then `enabled=true`, so it does not start without them; one without headers is a single write. On a refusal the page shows the host's message as is under the field it is about and a new server is removed with `config.set mcp.servers.<name> null`. Core (v0.7.3) puts the full dotted key of the failing leaf in the typed error's `data.key` (`HostSettingsException.key`); `mcpFieldForKey` maps the leaf under the entry onto a form field (`command`, `args`, `cwd`, `url`, `call_timeout_secs` to the timeout, `env` and `env_from` to the variables, `headers_from` to the headers, or to the token when only the token reads an env var), and a refusal with no key, a foreign key or a leaf the form does not edit stays on the general line ("Could not save. ..."). The name cannot change when editing. Changing the type is the same single write, with no delete, so stored headers and sign-in survive (headers stay unused on a command server and apply again on a URL one; Core drops OAuth tokens only when the URL changes). Request timeout is `call_timeout_secs` (120 when unset). Arguments are split on whitespace with double-quote grouping. Header values are never read back. The phone paste-callback path (`mcp.auth.complete`) is not built.
   - **About**: Updates (BubblePaw state, Channel Stable or Nightly, "Check automatically",
-    Last checked with Review update and Check now), then the versions of the app, agent
+    Last checked with Review and Check), then the versions of the app, agent
     kit, the embedded Core and protocol. Core has no update row: it ships with the app. See
     [Core and updates](core-and-updates.md). **Licences** lists `LicenseRegistry` entries
     (packages, the font licences from `assets/fonts/licenses`) and the Rust
     crates compiled into the native library (group "Core crates", with version and declared
     licence), grouped, searchable and expandable. Where the crate list comes from:
     [licences.md](licences.md).
-  - **Feedback**: the saved reports with Open folder, Copy as Markdown and Delete, and a
+  - **Feedback**: the saved reports with Open folder, Copy (as Markdown) and Delete, and a
     way to write a new one. **About** gains a Help section (Send feedback, Saved feedback).
     See [feedback.md](feedback.md).
 - **Tray and background** (`lib/src/platform/`): `DesktopIntegration` talks to three
@@ -342,5 +342,5 @@ pins; renders from another platform will not match.
 - Worktrees, crew and the Context pane show only what the stdio backend reports. With BubblePaw-Core v0.3.0 that includes the context (pane, summaries, history ranges) and child questions; it still reports no jobs. Compaction needs a real model, so the demo provider shows an empty structure.
 - The header shows a branch only when the backend reports one; the
   stdio host reports none, so none is shown.
-- **A first run has no provider, and that is not a failure.** The embedded host loads the CLI's configuration layers and starts without a usable provider (Core v0.5.1). A send then fails with `no_provider_configured` (code -32004); the chat shows the host's message in its error line, and a notice reads "No model provider is set up. Add one in Settings > Models." with an Open Models button. Providers are still set in the host config, not in the app; the Models page lists them, takes their keys and can make one the default.
+- **A first run has no provider, and that is not a failure.** The embedded host loads the CLI's configuration layers and starts without a usable provider (Core v0.5.1). A send then fails with `no_provider_configured` (code -32004); the chat shows the host's message in its error line, and a notice reads "No model provider is set up. Add one in Settings > Models." with an Open button. Providers are still set in the host config, not in the app; the Models page lists them, takes their keys and can make one the default.
 - The Windows build of the native crate is checked in CI only.

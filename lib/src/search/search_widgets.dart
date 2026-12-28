@@ -51,7 +51,7 @@ class ChatSearchResults extends StatelessWidget {
             key: const ValueKey('search-failed'),
             title: 'Search failed',
             body: search.error ?? '',
-            action: 'Try again',
+            action: 'Retry',
             onAction: search.retry,
           )
         else if (results.isEmpty && search.phase == ChatSearchPhase.searching)

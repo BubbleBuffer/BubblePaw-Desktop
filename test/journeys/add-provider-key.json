@@ -8,6 +8,6 @@
     {"tap": {"key": "key-save"}},
     {"expect": {"find": {"key": "key-field"}, "present": false}},
     {"expect": {"find": {"text": "Key set"}}},
-    {"expect": {"find": {"text": "Edit key"}}}
+    {"expect": {"find": {"text": "Edit"}}}
   ]
 }

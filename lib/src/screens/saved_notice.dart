@@ -54,7 +54,8 @@ class SavedNotice extends StatelessWidget {
               const Gap(Space.md),
               if (canOpen)
                 Button.quiet(
-                  label: 'Open folder',
+                  label: 'Open',
+                  semanticLabel: 'Open folder',
                   key: const ValueKey('feedback-saved-open'),
                   intent: const OpenSavedFeedbackIntent(),
                 ),

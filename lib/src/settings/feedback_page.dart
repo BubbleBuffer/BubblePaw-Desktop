@@ -79,7 +79,8 @@ class FeedbackPage extends StatelessWidget {
       final reports = feedback.reports;
       final send = Button.primary(
         key: const ValueKey('feedback-page-send'),
-        label: 'Send feedback',
+        label: 'Send',
+        semanticLabel: 'Send feedback',
         icon: Ico.messageSquareText,
         intent: const SendFeedbackIntent(),
       );
@@ -192,8 +193,8 @@ class _Empty extends StatelessWidget {
             ),
             const Gap(Space.xxs),
             Text(
-              'Send feedback saves a report on this computer: your text, a '
-              'screenshot and diagnostics. Press Ctrl+Shift+F in any window.',
+              'A report stays on this computer: your text, a screenshot and '
+              'diagnostics. Press Ctrl+Shift+F in any window.',
               textAlign: TextAlign.center,
               style: ts(
                 theme.typeScale.ui,
@@ -204,7 +205,8 @@ class _Empty extends StatelessWidget {
             const Gap(Space.md),
             Button.primary(
               key: const ValueKey('feedback-empty-send'),
-              label: 'Send feedback',
+              label: 'Send',
+              semanticLabel: 'Send feedback',
               icon: Ico.messageSquareText,
               intent: const SendFeedbackIntent(),
             ),
@@ -302,7 +304,8 @@ class _ReportRow extends StatelessWidget {
               intent: OpenFeedbackReportIntent(entry.id),
             ),
             Button.quiet(
-              label: copied ? 'Copied' : 'Copy as Markdown',
+              label: copied ? 'Copied' : 'Copy',
+              semanticLabel: copied ? 'Copied' : 'Copy as Markdown',
               key: ValueKey('feedback-copy-${entry.id}'),
               icon: copied ? Ico.check : Ico.copy,
               intent: CopyFeedbackReportIntent(entry.id),

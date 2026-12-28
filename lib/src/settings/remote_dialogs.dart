@@ -16,114 +16,6 @@ import 'action_widgets.dart';
 import 'remote_dialog_intents.dart';
 import 'settings_widgets.dart';
 
-/// The frame every Remote access dialog shares: a title with an optional
-/// step line, the body and its [DialogButtons]. Only the body scrolls, so the
-/// buttons stay in view.
-class DialogFrame extends StatelessWidget {
-  const DialogFrame({
-    super.key,
-    required this.title,
-    required this.body,
-    required this.footer,
-    this.step = '',
-  });
-
-  final String title;
-  final String step;
-  final List<Widget> body;
-  final Widget footer;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.bb;
-    return Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
-      namesRoute: true,
-      label: title,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.xl,
-              Space.md,
-              Space.md,
-              Space.md,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: ts(
-                        theme.typeScale.h2,
-                        theme.ink,
-                        weight: Weight.strong,
-                      ),
-                    ),
-                  ),
-                ),
-                if (step.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Space.sm),
-                    child: Text(
-                      step,
-                      key: const ValueKey('dialog-step'),
-                      style: ts(
-                        theme.typeScale.uiSmall,
-                        theme.muted,
-                        weight: Weight.regular,
-                      ),
-                    ),
-                  ),
-                Button.icon(
-                  Ico.close,
-                  key: const ValueKey('dialog-close'),
-                  semanticLabel: 'Close',
-                  intent: const DismissIntent(),
-                ),
-              ],
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: theme.seam)),
-            ),
-            child: const SizedBox(width: double.infinity),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                Space.xl,
-                Space.lg,
-                Space.xl,
-                Space.sm,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: body,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.xl,
-              Space.sm,
-              Space.xl,
-              Space.lg,
-            ),
-            child: footer,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// "Pair a device". Resolves when the dialog closes.
 Future<void> showPairDialog(
   BuildContext context, {
@@ -369,7 +261,7 @@ class PairDialog extends StatelessWidget {
           ),
           Button.primary(
             key: const ValueKey('pair-continue'),
-            label: 'Make a code',
+            label: 'Next',
             intent: const MakePairingCodeIntent(),
           ),
         ],
@@ -483,7 +375,8 @@ class PairDialog extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Button.secondary(
               key: const ValueKey('pair-copy-link'),
-              label: 'Copy pairing link',
+              label: 'Copy link',
+              semanticLabel: 'Copy link for pairing',
               icon: Ico.copy,
               intent: const CopyPairingLinkIntent(),
             ),
@@ -561,8 +454,8 @@ class PairDialog extends StatelessWidget {
           ),
         ),
         Text(
-          "If the numbers differ, someone else may be using the code. Choose "
-          "They don't match; the code is cancelled.",
+          'If the numbers differ, someone else may be using the code. Choose '
+          'No match; the code is cancelled.',
           style: ts(
             theme.typeScale.uiSmall,
             theme.muted,
@@ -589,12 +482,12 @@ class PairDialog extends StatelessWidget {
         children: [
           Button.secondary(
             key: const ValueKey('pair-mismatch'),
-            label: "They don't match",
+            label: 'No match',
             intent: const PairingMismatchIntent(),
           ),
           Button.primary(
             key: const ValueKey('pair-match'),
-            label: 'They match',
+            label: 'Match',
             intent: const PairingMatchIntent(),
           ),
         ],
@@ -709,8 +602,8 @@ Future<bool> confirmRevoke(BuildContext context, DeviceEntry device) =>
       context,
       title: 'Revoke ${device.label}?',
       message:
-          '${device.label} can no longer open this computer. It has to be '
-          'paired again with a new code. Its chats on this computer stay.',
-      confirmLabel: 'Revoke ${device.label}',
+          'It can no longer open this computer until it is paired again. Its '
+          'chats on this computer stay.',
+      confirmLabel: 'Revoke',
       danger: true,
     );

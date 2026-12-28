@@ -252,7 +252,7 @@ class _McpPageState extends State<McpPage> {
                 const Gap(Space.sm),
                 const Button.secondary(
                   key: ValueKey('mcp-retry'),
-                  label: 'Try again',
+                  label: 'Retry',
                   expand: true,
                   intent: RetryMcpLoadIntent(),
                 ),
@@ -266,7 +266,8 @@ class _McpPageState extends State<McpPage> {
             title: 'Servers',
             action: Button.secondary(
               key: const ValueKey('add-server'),
-              label: 'Add server',
+              label: 'Add',
+              semanticLabel: 'Add server',
               intent: const AddMcpServerIntent(),
               icon: Ico.plus,
             ),
@@ -441,7 +442,8 @@ class _ServerCard extends StatelessWidget {
         (phase == McpPhase.needsSignIn && !waiting) || phase == McpPhase.expired
         ? Button.primary(
             key: ValueKey('sign-in-$name'),
-            label: phase == McpPhase.expired ? 'Sign in again' : 'Sign in',
+            label: 'Sign in',
+            semanticLabel: 'Sign in to $name',
             intent: SignInMcpServerIntent(name),
           )
         : null;
@@ -449,6 +451,7 @@ class _ServerCard extends StatelessWidget {
       ?signIn,
       Button.quiet(
         label: 'Edit',
+        semanticLabel: 'Edit $name',
         key: ValueKey('server-edit-$name'),
         intent: EditMcpServerIntent(name),
       ),

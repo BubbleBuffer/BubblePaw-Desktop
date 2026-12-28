@@ -118,7 +118,7 @@ class _SkillsPageState extends State<SkillsPage> {
                 const Gap(Space.sm),
                 const Button.secondary(
                   key: ValueKey('skills-retry'),
-                  label: 'Try again',
+                  label: 'Retry',
                   expand: true,
                   intent: RetrySkillsLoadIntent(),
                 ),

@@ -16,7 +16,6 @@ import '../remote/remote_access.dart';
 import '../remote/remote_controller.dart';
 import 'action_widgets.dart';
 import 'remote_dialog_intents.dart';
-import 'remote_dialogs.dart';
 import 'settings_intents.dart';
 import 'settings_widgets.dart';
 
@@ -139,29 +138,29 @@ class DeviceKeyPage extends StatelessWidget {
           const Gap(Space.md),
           const SettingsHeading('Key file', top: Space.md),
           SettingsRow(
-            label: 'Export key file',
-            description:
-                'Saves a .bpkey file locked with a passphrase you choose. The '
-                'same key works in other BubbleBuffer apps.',
+            label: 'File locked with a passphrase',
+            description: 'The same key works in other BubbleBuffer apps.',
             trailing: Button.secondary(
               key: const ValueKey('key-export'),
-              label: 'Export…',
+              label: 'Export',
+              semanticLabel: 'Export key file',
               icon: Ico.download,
               intent: const OpenKeyExportIntent(),
             ),
           ),
           SettingsRow(
-            label: 'Import key file',
+            label: 'Key from another device',
             description:
                 "Replaces this device's key. Existing pairings stop working.",
             trailing: Button.secondary(
               key: const ValueKey('key-import'),
-              label: 'Import…',
+              label: 'Import',
+              semanticLabel: 'Import key file',
               icon: Ico.folderOpen,
               intent: const OpenKeyImportIntent(),
             ),
           ),
-          const SettingsHeading('Regenerate', top: Space.md),
+          const SettingsHeading('New key', top: Space.md),
           NoticeBox(
             key: const ValueKey('key-regen-warning'),
             tone: NoticeTone.danger,
@@ -172,7 +171,8 @@ class DeviceKeyPage extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Button.danger(
               key: const ValueKey('key-regenerate'),
-              label: 'Regenerate device key…',
+              label: 'Regenerate',
+              semanticLabel: 'Regenerate device key',
               icon: Ico.trash,
               intent: const AskRegenerateKeyIntent(),
             ),
@@ -280,18 +280,18 @@ class _ExportDialogState extends State<_ExportDialog> {
       return DialogFrame(
         title: 'Key file saved',
         body: [
-          NoticeBox(
-            key: const ValueKey('export-saved'),
-            tone: NoticeTone.good,
-            child: Text(
-              // A phone's save dialog lets the person rename the file and
-              // does not say what it became.
-              widget.services.keyFileInDownloads
-                  ? 'Saved ${saved.split(RegExp(r'[\\/]')).last} to Downloads.'
-                  : 'Saved the key file.',
+          // A phone's save dialog lets the person rename the file and does not
+          // say what it became.
+          if (widget.services.keyFileInDownloads) ...[
+            NoticeBox(
+              key: const ValueKey('export-saved'),
+              tone: NoticeTone.good,
+              child: Text(
+                'Saved ${saved.split(RegExp(r'[\\/]')).last} to Downloads.',
+              ),
             ),
-          ),
-          const Gap(Space.md),
+            const Gap(Space.md),
+          ],
           Text(
             'The file cannot be opened without its passphrase, and the '
             'passphrase cannot be recovered.',
@@ -321,7 +321,7 @@ class _ExportDialogState extends State<_ExportDialog> {
         ),
       },
       child: DialogFrame(
-        title: 'Export key file',
+        title: 'Export device key',
         body: [
           Text(
             "The file holds this device's key. Anyone with the file and "
@@ -358,7 +358,7 @@ class _ExportDialogState extends State<_ExportDialog> {
             Button.secondary(label: 'Cancel', intent: const DismissIntent()),
             Button.primary(
               key: const ValueKey('export-save'),
-              label: 'Save key file',
+              label: 'Export',
               icon: Ico.download,
               intent: const SaveKeyFileIntent(),
             ),
@@ -478,12 +478,12 @@ class _ImportDialogState extends State<_ImportDialog> {
         ),
       },
       child: DialogFrame(
-        title: 'Import key file',
+        title: 'Import device key',
         body: [
           NoticeBox(
             tone: NoticeTone.danger,
             child: Text(
-              'Importing replaces this device\'s key. All '
+              'This device\'s key is replaced. All '
               '${_counted(count, 'paired device', 'paired devices')} and '
               '${_counted(widget.hostCount, 'host', 'hosts')} stop '
               'recognising it and are cleared.',
@@ -512,7 +512,8 @@ class _ImportDialogState extends State<_ImportDialog> {
                 const Gap(Space.sm),
                 Button.secondary(
                   key: const ValueKey('import-choose'),
-                  label: 'Choose file…',
+                  label: 'Choose',
+                  semanticLabel: 'Choose key file',
                   icon: Ico.folderOpen,
                   intent: const ChooseKeyFileIntent(),
                 ),
@@ -536,7 +537,7 @@ class _ImportDialogState extends State<_ImportDialog> {
               opacity: ready ? 1 : Alpha.muted,
               child: const Button.danger(
                 key: ValueKey('import-key'),
-                label: 'Import key',
+                label: 'Import',
                 intent: ImportKeyIntent(),
               ),
             ),
@@ -642,7 +643,7 @@ class _RegenerateDialogState extends State<_RegenerateDialog> {
             Button.secondary(label: 'Cancel', intent: const DismissIntent()),
             Button.danger(
               key: const ValueKey('regen-confirm'),
-              label: 'Regenerate and clear pairings',
+              label: 'Regenerate',
               icon: Ico.trash,
               intent: const RegenerateKeyIntent(),
             ),

@@ -179,7 +179,7 @@ void main() {
       expect(settings.mcpCalls, ['sign-out:github']);
     });
 
-    testWidgets('an expired sign-in offers Sign in again', (tester) async {
+    testWidgets('an expired sign-in offers Sign in', (tester) async {
       await _openMcp(
         tester,
         sampleMcpSettings(
@@ -187,7 +187,7 @@ void main() {
         ),
       );
       expect(find.text('Sign-in expired'), findsOneWidget);
-      expect(find.text('Sign in again'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
     });
 
     testWidgets('a status the host pushes updates the row', (tester) async {
@@ -494,12 +494,11 @@ void main() {
       expect(settings.writes, isEmpty);
       expect(
         find.text(
-          'The server filesystem and its settings are removed. Its tools are '
-          'no longer available.',
+          'Its settings are deleted and its tools are no longer available.',
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Remove filesystem'));
+      await tester.tap(find.text('Remove').last);
       await settle(tester);
       expect(_written(settings), ['mcp.servers.filesystem=null']);
       expect(find.byKey(const ValueKey('server-filesystem')), findsNothing);

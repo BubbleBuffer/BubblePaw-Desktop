@@ -408,7 +408,8 @@ class _AppShellState extends State<AppShell> {
         actions: [
           Button.primary(
             key: const ValueKey('notice-start'),
-            label: 'Start the host',
+            label: 'Start',
+            semanticLabel: 'Start the host',
             icon: Ico.turnInto,
             intent: const RestartHostIntent(),
           ),

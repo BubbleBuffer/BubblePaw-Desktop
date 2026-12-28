@@ -366,7 +366,7 @@ void main() {
         final done = answer != null;
         if (done) expect(files.saved[name], access.exportedFile);
         expect(
-          find.text('Saved the key file.'),
+          find.text('Key file saved'),
           done ? findsOneWidget : findsNothing,
         );
         expect(find.byKey(const ValueKey('export-error')), findsNothing);
@@ -478,7 +478,7 @@ void main() {
       expect(find.byKey(const ValueKey('remote-device-id')), findsOneWidget);
       expect(find.byKey(const ValueKey('hosts-add')), findsOneWidget);
       expect(find.text('Share this host'), findsNothing);
-      expect(find.text('Pair a device'), findsNothing);
+      expect(find.byKey(const ValueKey('remote-pair')), findsNothing);
     });
   });
 

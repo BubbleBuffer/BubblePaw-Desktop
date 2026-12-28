@@ -6,7 +6,7 @@ mockups are in `design/feedback/` (open `index.html`).
 ## Opening it
 
 - **Ctrl+Shift+F** in any window state (chat, settings, a failure notice).
-- **Settings > Feedback > Send feedback**, and **Settings > About > Help > Send feedback**.
+- **Settings > Feedback > Send**, and **Settings > About > Help > Send**.
 - Not from the tray: the tray menu is unchanged.
 - **On the phone, shake the device.** The same sheet opens through the same code path (`_sendFeedback`). The phone has no feedback button, no Feedback page in Settings and no setting for the shake; the report is saved on the phone and nothing is sent. See [phone-app.md](phone-app.md).
 
@@ -95,9 +95,9 @@ it, and the feedback code reads only that and `loadChatForFeedback`. No kit chan
 
 ## Settings > Feedback
 
-`lib/src/settings/feedback_page.dart`: the path, **Open folder** and **Send feedback**,
+`lib/src/settings/feedback_page.dart`: the path, **Open folder** and **Send**,
 and the saved reports, newest first. Each row has the date, Screenshot / Chat markers,
-the first line ("Screenshot" for a report without text), and Open folder, Copy as Markdown (copies `report.md`) and Delete. Delete
+the first line ("Screenshot" for a report without text), and Open folder, Copy (`report.md`, as Markdown) and Delete. Delete
 asks first and names the files it removes. With none saved the page says "No feedback
 saved". At compact width the row actions are labelled buttons.
 
