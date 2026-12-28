@@ -1,9 +1,9 @@
 // The workbench of a saved host: the kit's chat pane beside the app's own
 // rail (project groups). AgentWorkbench builds its rail inside and takes no
 // replacement, so this composes the same public pieces: RailLayout, the chat
-// pane and the backend's list. The workspace column holds the Context pane
-// only, as on this computer, and is left out on the phone. The crew shows as
-// the strip under the header.
+// pane and the backend's list. The workspace column holds Context (when the
+// host has it) and the app's Files panes, as on this computer, and is left
+// out on the phone. The crew shows as the strip under the header.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -15,6 +15,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter/widgets.dart';
 
 import '../app_tokens.dart';
+import '../files/files_kind.dart';
 import '../screens/host_open_notice.dart';
 import '../screens/screen_intents.dart';
 import '../search/chat_search.dart';
@@ -40,6 +41,7 @@ class RemoteWorkbench extends StatefulWidget {
     this.emptyPicture,
     this.onReviewApproval,
     this.workspaceController,
+    this.filesPaneBuilder,
     this.barColor,
   });
 
@@ -76,15 +78,17 @@ class RemoteWorkbench extends StatefulWidget {
   final Widget Function(BuildContext context, bool failed)? emptyPicture;
   final ValueChanged<Approval>? onReviewApproval;
 
-  /// The layout of the workspace that holds the Context pane; null for none
-  /// (the phone, or a host without the context capability).
+  /// The layout of the workspace beside the chat; null for none (the phone).
   final WorkspaceController? workspaceController;
 
+  /// What a Files pane shows; supplied by the app's workbench.
+  final WorkspacePaneBuilder? filesPaneBuilder;
+
   @override
-  State<RemoteWorkbench> createState() => _RemoteWorkbenchState();
+  State<RemoteWorkbench> createState() => RemoteWorkbenchState();
 }
 
-class _RemoteWorkbenchState extends State<RemoteWorkbench> {
+class RemoteWorkbenchState extends State<RemoteWorkbench> {
   final RailController _rail = RailController();
   final GlobalKey _sheetKey = GlobalKey(debugLabel: 'remote sheet');
   List<ChatSummary> _chats = const [];
@@ -125,9 +129,17 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
   // The size class of the whole layout, for showing the rail from the keys.
   SizeClass _whole = SizeClass.expanded;
 
-  bool get _hasWorkspace =>
-      widget.workspaceController != null &&
+  bool get _hasWorkspace => widget.workspaceController != null;
+
+  bool get _canContext =>
       widget.backend.capabilities.has(KitCapability.context);
+
+  /// Shows the workspace beside the chat, as an edit row or a link from the
+  /// chat asks for.
+  void showWorkspace() {
+    if (!mounted || !_hasWorkspace) return;
+    _showWorkspace(true);
+  }
 
   @override
   void initState() {
@@ -172,9 +184,9 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
   }
 
   @override
-  void didUpdateWidget(RemoteWorkbench old) {
-    super.didUpdateWidget(old);
-    if (old.initialChatId != widget.initialChatId &&
+  void didUpdateWidget(RemoteWorkbench oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialChatId != widget.initialChatId &&
         widget.initialChatId != null) {
       _selected = widget.initialChatId;
       unawaited(_refresh());
@@ -297,7 +309,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
   /// show the workspace and bring the pane to the Now tab.
   void _openContext() {
     final controller = widget.workspaceController;
-    if (!_hasWorkspace || controller == null) return;
+    if (!_hasWorkspace || !_canContext || controller == null) return;
     final existing = controller.layout.tabs
         .where((t) => t.kind == WorkspaceKind.context.id)
         .firstOrNull;
@@ -329,6 +341,10 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
   }
 
   Widget _paneBuilder(BuildContext context, WorkspaceTab tab) {
+    if (tab.kind == filesKind.id) {
+      return widget.filesPaneBuilder?.call(context, tab) ??
+          const SizedBox.shrink();
+    }
     final chat = _selected;
     if (tab.kind != WorkspaceKind.context.id || chat == null) {
       return const SizedBox.shrink();
@@ -509,7 +525,10 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
         includeSemantics: false,
         child: AgentWorkspace(
           controller: widget.workspaceController!,
-          kinds: const [WorkspaceKind.context],
+          kinds: [
+            if (widget.filesPaneBuilder != null) filesKind,
+            if (_canContext) WorkspaceKind.context,
+          ],
           paneBuilder: _paneBuilder,
           open: shown,
           onClose: _toggleWorkspace,
@@ -571,7 +590,7 @@ class _RemoteWorkbenchState extends State<RemoteWorkbench> {
             onReviewApproval: widget.onReviewApproval,
             workspaceShown: _workspaceVisible,
             onToggleWorkspace: _hasWorkspace ? _toggleWorkspace : null,
-            onOpenContext: _hasWorkspace ? _openContext : null,
+            onOpenContext: _hasWorkspace && _canContext ? _openContext : null,
           );
     // The chat itself, so it keeps its state when the sheet around it goes.
     final kept = KeyedSubtree(key: _sheetKey, child: content);

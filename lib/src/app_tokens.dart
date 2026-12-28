@@ -96,6 +96,20 @@ abstract final class WorkbenchSizes {
   static const chatExpanded = (min: 444.0, max: 584.0, share: .44);
 }
 
+/// The Files pane: the folder column beside an open file and the width from
+/// which both fit side by side.
+abstract final class FilesSizes {
+  /// The width of the folder list beside an open file.
+  static const double list = 280;
+
+  /// From this width the folder list and the file show side by side; below it
+  /// one fills the pane and the other is hidden.
+  static const double wide = 720;
+
+  /// From this width the file's crumbs and actions share one row.
+  static const double headerInline = 560;
+}
+
 /// A QR code is dark modules on a light plate whatever the theme, so a
 /// camera reads it.
 abstract final class QrColors {

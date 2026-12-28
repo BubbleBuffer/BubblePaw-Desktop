@@ -13,6 +13,7 @@ import 'package:bubblepaw_desktop/src/remote/host_links.dart';
 import 'package:bubblepaw_desktop/src/remote/remote_chats.dart';
 
 import 'fake_remote.dart';
+import 'files_fakes.dart';
 import 'scenes.dart';
 
 /// Lists [chats], opens them empty and records the chats it was asked to
@@ -179,9 +180,17 @@ class RemoteFixture {
   }) : host = fakeSavedHost(lastConnected: 1700000100),
        backend = ListedBackend(sampleRemoteChats, context: context) {
     rows.absorb(sampleRemoteRows(waitingFor: waitingFor));
+    hostFiles
+      ..sessionFolder('c1', gardenApi)
+      ..addFile(
+        '$gardenApi/README.md',
+        '# Garden API\n\nThe plants are watered.\n',
+      )
+      ..addFile('$gardenApi/lib/app.dart', 'void main() {}\n');
   }
 
   final rows = RemoteChatRows();
+  final hostFiles = FakeHostFiles(home: gardenApi);
   final ListedBackend backend;
   final bool titleSearch;
 
@@ -200,6 +209,9 @@ class RemoteFixture {
   /// The host's answer to a raw request: opens a chat in the workspace, or
   /// refuses it.
   Future<Object?> raw(String method, Map<String, Object?> params) async {
+    if (method.startsWith('files.')) {
+      return hostFiles.call(method, params);
+    }
     if (method == 'session.list') {
       searches.add(params);
       final answer = onSearch;
@@ -241,6 +253,7 @@ class RemoteFixture {
       remoteRows: rows,
       searchChats: remote.canSearchTitles ? remote.searchChats : null,
       settings: settings,
+      files: hostFiles.host,
     );
   }
 

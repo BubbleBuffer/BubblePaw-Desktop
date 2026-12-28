@@ -17,6 +17,7 @@ import 'guarded_backend.dart';
 import 'host_failure.dart';
 import 'preferences.dart';
 import 'scripted.dart';
+import 'files/host_files.dart';
 import 'remote/host_links.dart';
 import 'remote/hosts_controller.dart';
 import 'remote/phone_remote_access.dart';
@@ -41,6 +42,7 @@ class StartedBackend {
     this.settings,
     this.trust,
     this.remote,
+    this.files,
     this.remoteRows,
     this.searchChats,
     this.chatWorkspace,
@@ -63,6 +65,10 @@ class StartedBackend {
   /// The host's settings (config.get and config.set); null when the backend
   /// has none, as the scripted one.
   final HostSettings? settings;
+
+  /// The host's files calls (`files.list`, `files.read`, `files.save`); null
+  /// when the backend has none, as the scripted one.
+  final HostFiles? files;
 
   /// This computer's workspace trust (`workspace_trust.*`); null for a saved
   /// host, which never decides trust, and for the scripted backend.
@@ -133,6 +139,7 @@ Future<StartedBackend> startSavedHost(HostLinks links, String hostId) async {
       transport,
       rawRequest: transport.rawRequest,
     ),
+    files: HostFiles(transport.rawRequest),
   );
 }
 
@@ -179,6 +186,7 @@ Future<StartedBackend> startBubblePaw(
       transport,
       rawRequest: transport.rawRequest,
     ),
+    files: HostFiles(transport.rawRequest),
     trust: TransportWorkspaceTrust(
       rawRequest: transport.rawRequest,
       notifications: transport.notifications,
@@ -270,6 +278,7 @@ class HostController extends ChangeNotifier {
   DateTime? _remoteNow;
   ProjectRailState? _remoteRail;
   HostSettings? _remoteSettings;
+  HostFiles? _remoteFiles;
   Stream<ChatSummary>? _remoteCreatedChats;
   Future<void> Function()? _remoteDispose;
   int _remoteGeneration = 0;
@@ -279,6 +288,7 @@ class HostController extends ChangeNotifier {
   HostFailure? _failure;
   GuardedBackend? _backend;
   HostSettings? _settings;
+  HostFiles? _files;
   WorkspaceTrustController? _trust;
   RemoteController? _remote;
   Stream<ChatSummary>? _createdChats;
@@ -434,6 +444,9 @@ class HostController extends ChangeNotifier {
   /// remote host's own settings while it is open.
   HostSettings? get settings => _remoteSettings ?? _settings;
 
+  /// The open host's files calls, or null when it has none.
+  HostFiles? get files => _remoteFiles ?? _files;
+
   /// The hosts this device can open; null when there is no such side (the
   /// scripted backend).
   HostsController? get hosts {
@@ -506,6 +519,7 @@ class HostController extends ChangeNotifier {
       _openHostId = id;
       _remoteDispose = started.dispose;
       _remoteSettings = started.settings;
+      _remoteFiles = started.files;
       _remoteCreatedChats = started.createdChats;
       _remoteRows = started.remoteRows;
       _remoteSearch = started.searchChats;
@@ -587,6 +601,7 @@ class HostController extends ChangeNotifier {
     _remoteNow = null;
     _remoteRail = null;
     _remoteSettings = null;
+    _remoteFiles = null;
     _remoteCreatedChats = null;
     _remoteDispose = null;
     _openHostId = null;
@@ -781,6 +796,7 @@ class HostController extends ChangeNotifier {
     _now = started.now;
     _attached = started.attached;
     _settings = started.settings;
+    _files = started.files;
     final trust = started.trust;
     _trust = trust == null ? null : WorkspaceTrustController(trust);
     _trust?.addListener(_notify);
@@ -854,6 +870,7 @@ class HostController extends ChangeNotifier {
     final dispose = _dispose;
     _backend = null;
     _settings = null;
+    _files = null;
     _dropTrust();
     _localSearch = null;
     _localWorkspaceOf = null;
@@ -887,6 +904,7 @@ class HostController extends ChangeNotifier {
     _backend?.closing();
     _backend = null;
     _settings = null;
+    _files = null;
     _dropTrust();
     _localSearch = null;
     _localWorkspaceOf = null;

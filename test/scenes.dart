@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:bb_ui/chat_model.dart';
 import 'package:bb_ui/chat_fake.dart';
 import 'package:bubblepaw_desktop/src/config.dart';
+import 'package:bubblepaw_desktop/src/files/host_files.dart';
 import 'package:bubblepaw_desktop/src/core/host_settings.dart';
 import 'package:bubblepaw_desktop/src/core/workspace_trust.dart';
 import 'package:bubblepaw_desktop/src/remote/host_links.dart';
@@ -147,6 +148,7 @@ class Played {
     this.trust,
     this.remote,
     this.hostLinks,
+    this.files,
   });
 
   final List<ChatScript>? scripts;
@@ -170,6 +172,7 @@ class Played {
 
   /// The hosts this device can open; null for none.
   final HostLinks? hostLinks;
+  final HostFiles? files;
   Future<Object>? connectionLost;
 
   /// Chats the host creates by itself, as BubblePawBackend does for a rewind.
@@ -197,6 +200,7 @@ class Played {
       settings: settings,
       trust: trust,
       remote: remote,
+      files: files,
     );
   }
 
