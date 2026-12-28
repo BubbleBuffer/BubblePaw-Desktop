@@ -1,0 +1,307 @@
+// The logic behind the Files tab: host paths, the host's files calls, the
+// controller's state and its drafts.
+
+import 'dart:async';
+
+import 'package:bubblepaw_desktop/src/files/files_controller.dart';
+import 'package:bubblepaw_desktop/src/files/host_files.dart';
+import 'package:bubblepaw_desktop/src/files/host_path.dart';
+import 'package:bubblepaw_desktop/src/remote/remote_chats.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, Object?> folderListing(
+  String path, {
+  String? parent,
+  List<String> names = const [],
+  bool truncated = false,
+}) => {
+  'path': path,
+  'parent': ?parent,
+  'entries': [
+    for (final name in names) {'name': name, 'kind': 'file'},
+  ],
+  'truncated': truncated,
+};
+
+void main() {
+  test('host paths work as text on Windows, Unix and UNC', () {
+    final cases = <(String, String, List<HostPathPart>)>[
+      (
+        r'C:\a\b',
+        'b',
+        [
+          (label: 'This PC', path: '/'),
+          (label: r'C:\', path: r'C:\'),
+          (label: 'a', path: r'C:\a'),
+          (label: 'b', path: r'C:\a\b'),
+        ],
+      ),
+      (
+        '/a/b',
+        'b',
+        [
+          (label: '/', path: '/'),
+          (label: 'a', path: '/a'),
+          (label: 'b', path: '/a/b'),
+        ],
+      ),
+      (
+        r'\\server\share\x',
+        'x',
+        [
+          (label: r'\\server\share', path: r'\\server\share'),
+          (label: 'x', path: r'\\server\share\x'),
+        ],
+      ),
+    ];
+    for (final (path, name, expected) in cases) {
+      expect(parts(path), expected, reason: path);
+      expect(nameOf(path), name, reason: path);
+    }
+    expect(nameOf('/'), '/');
+    expect(nameOf(r'C:\'), r'C:\');
+
+    expect(join(r'C:\Users\maya', 'notes.txt'), r'C:\Users\maya\notes.txt');
+    expect(join(r'C:\', 'notes.txt'), r'C:\notes.txt');
+    expect(join('/', r'C:\'), r'C:\');
+    expect(join('/', 'notes.txt'), '/notes.txt');
+    expect(join('/home/maya/', 'notes.txt'), '/home/maya/notes.txt');
+    expect(join('/home/maya', '/etc'), '/etc');
+  });
+
+  test('a late folder answer never replaces a newer one', () async {
+    final pending = <String, Completer<Object?>>{};
+    final files = HostFiles((method, params) {
+      expect(method, 'files.list');
+      final path = params['path']! as String;
+      return (pending[path] = Completer<Object?>()).future;
+    });
+    final controller = FilesController(files, drafts: Drafts());
+    addTearDown(controller.dispose);
+
+    final first = controller.openFolder('/first');
+    pending['/first']!.complete(folderListing('/first', names: ['a.txt']));
+    await first;
+    expect(controller.entries.single.name, 'a.txt');
+
+    final second = controller.openFolder('/second');
+    expect(controller.folderLoading, isTrue);
+    expect(controller.folderPath, '/first');
+    expect(controller.entries.single.name, 'a.txt');
+
+    final third = controller.openFolder('/third');
+    pending['/third']!.complete(folderListing('/third', names: ['c.txt']));
+    await third;
+    pending['/second']!.complete(folderListing('/second', names: ['b.txt']));
+    await second;
+
+    expect(controller.folderPath, '/third');
+    expect(controller.entries.single.name, 'c.txt');
+    expect(controller.folderLoading, isFalse);
+    expect(controller.folderError, isNull);
+  });
+
+  test('a draft survives closing the tab', () async {
+    final drafts = Drafts();
+    final files = HostFiles((method, params) async {
+      expect(method, 'files.read');
+      return {
+        'path': params['path'],
+        'text': 'on disk',
+        'size': 7,
+        'version': 'v1',
+      };
+    });
+    final first = FilesController(files, drafts: drafts);
+    await first.openFile('/note.txt');
+    first.edit('unsaved words');
+    expect(first.dirty, isTrue);
+    first.dispose();
+
+    final second = FilesController(files, drafts: drafts);
+    addTearDown(second.dispose);
+    await second.openFile('/note.txt');
+    expect(second.text, 'unsaved words');
+    expect(second.savedText, 'on disk');
+    expect(second.dirty, isTrue);
+    expect(drafts['/note.txt']?.version, 'v1');
+  });
+
+  test('text typed while saving stays as a newer draft', () async {
+    final save = Completer<Object?>();
+    Map<String, Object?>? sent;
+    final files = HostFiles((method, params) async {
+      switch (method) {
+        case 'files.read':
+          return {
+            'path': '/note.txt',
+            'text': 'one',
+            'size': 3,
+            'version': 'v1',
+          };
+        case 'files.save':
+          sent = params;
+          return save.future;
+      }
+      throw StateError(method);
+    });
+    final drafts = Drafts();
+    final controller = FilesController(files, drafts: drafts);
+    addTearDown(controller.dispose);
+    await controller.openFile('/note.txt');
+    controller.edit('two');
+    final writing = controller.save();
+    expect(controller.saving, isTrue);
+    controller.edit('three');
+    save.complete({'version': 'v2'});
+    await writing;
+
+    expect(sent?['version'], 'v1');
+    expect(sent?['text'], 'two');
+    expect(controller.saving, isFalse);
+    expect(controller.text, 'three');
+    expect(controller.savedText, 'two');
+    expect(controller.version, 'v2');
+    expect(controller.dirty, isTrue);
+    expect(drafts['/note.txt']?.text, 'three');
+    expect(drafts['/note.txt']?.version, 'v2');
+  });
+
+  test('changed keeps the text; overwrite saves without a version', () async {
+    final calls = <Map<String, Object?>>[];
+    var refuse = true;
+    final files = HostFiles((method, params) async {
+      if (method == 'files.read') {
+        return {'path': '/note.txt', 'text': 'old', 'size': 3, 'version': 'v1'};
+      }
+      if (method == 'files.save') {
+        calls.add(Map.of(params));
+        if (refuse) throw const RpcRefusal(-32024, 'file changed');
+        return {'version': 'v2'};
+      }
+      throw StateError(method);
+    });
+    final drafts = Drafts();
+    final controller = FilesController(files, drafts: drafts);
+    addTearDown(controller.dispose);
+    await controller.openFile('/note.txt');
+    controller.edit('mine');
+    await controller.save();
+
+    expect(controller.conflict, isTrue);
+    expect(controller.text, 'mine');
+    expect(controller.savedText, 'old');
+    expect(controller.dirty, isTrue);
+    expect(controller.fileError?.kind, FilesErrorKind.changed);
+    expect(calls.single['version'], 'v1');
+
+    refuse = false;
+    await controller.overwrite();
+    expect(calls.last.containsKey('version'), isFalse);
+    expect(calls.last['text'], 'mine');
+    expect(controller.conflict, isFalse);
+    expect(controller.dirty, isFalse);
+    expect(controller.text, 'mine');
+    expect(controller.savedText, 'mine');
+    expect(controller.version, 'v2');
+    expect(controller.fileError, isNull);
+  });
+
+  test('calls carry the session; host errors keep their sentences', () async {
+    final calls = <(String, Map<String, Object?>)>[];
+    final files = HostFiles((method, params) async {
+      calls.add((method, params));
+      switch (method) {
+        case 'files.list':
+          return {
+            'path': '/home/maya',
+            'parent': '/home',
+            'entries': [
+              {'name': 'notes.txt', 'kind': 'file', 'size': 12},
+              {'name': 'bin', 'kind': 'dir', 'hidden': true},
+            ],
+            'truncated': true,
+          };
+        case 'files.read':
+          return {
+            'path': '/home/maya/notes.txt',
+            'text': 'hello',
+            'size': 5,
+            'version': 'v1',
+          };
+        case 'files.save':
+          return {'version': 'v2'};
+      }
+      throw StateError(method);
+    });
+    final folder = await files.list(sessionId: 'chat-1');
+    expect(calls.last.$1, 'files.list');
+    expect(calls.last.$2, {'session_id': 'chat-1'});
+    expect(folder.path, '/home/maya');
+    expect(folder.parent, '/home');
+    expect(folder.truncated, isTrue);
+    expect(folder.entries.first.size, 12);
+    expect(folder.entries.last.isDir, isTrue);
+    expect(folder.entries.last.hidden, isTrue);
+
+    final file = await files.read(
+      sessionId: 'chat-1',
+      path: '/home/maya/notes.txt',
+    );
+    expect(file.text, 'hello');
+    expect(file.version, 'v1');
+    final saved = await files.save(
+      sessionId: 'chat-1',
+      path: '/home/maya/notes.txt',
+      text: 'hello',
+      version: 'v1',
+    );
+    expect(saved, 'v2');
+    expect(calls.last.$2, {
+      'session_id': 'chat-1',
+      'path': '/home/maya/notes.txt',
+      'text': 'hello',
+      'version': 'v1',
+    });
+
+    final codes = <int, FilesErrorKind>{
+      -32020: FilesErrorKind.missing,
+      -32021: FilesErrorKind.isFolder,
+      -32022: FilesErrorKind.tooLarge,
+      -32023: FilesErrorKind.notText,
+      -32024: FilesErrorKind.changed,
+      -32025: FilesErrorKind.noPermission,
+      -32601: FilesErrorKind.oldHost,
+    };
+    for (final entry in codes.entries) {
+      final failing = HostFiles((method, params) async {
+        throw RpcRefusal(entry.key, 'host');
+      });
+      try {
+        await failing.list();
+        fail('expected FilesError for ${entry.key}');
+      } on FilesError catch (error) {
+        expect(error.kind, entry.value);
+        expect(error.sentence, isNotEmpty);
+      }
+    }
+    final other = HostFiles((method, params) async {
+      throw const RpcRefusal(-32602, 'path must not be empty');
+    });
+    try {
+      await other.list();
+      fail('expected FilesError for other');
+    } on FilesError catch (error) {
+      expect(error.kind, FilesErrorKind.other);
+      expect(error.sentence, 'path must not be empty');
+    }
+    expect(
+      const FilesError(FilesErrorKind.missing).sentence,
+      'This file is gone.',
+    );
+    expect(
+      const FilesError(FilesErrorKind.oldHost).sentence,
+      'Update BubblePaw on that computer.',
+    );
+  });
+}
