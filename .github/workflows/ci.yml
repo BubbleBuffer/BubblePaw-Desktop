@@ -343,7 +343,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version=v0.20.0
+          version=v0.21.0
           base=https://github.com/BubbleBuffer/BubblePaw-Core/releases/download/$version
           dir="$RUNNER_TEMP/core"
           mkdir -p "$dir"
