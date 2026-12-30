@@ -19,9 +19,9 @@ local-host = ["bubblepaw-sdk/host"]
 anyhow = "1"
 flutter_rust_bridge = "=2.13.0"
 # The Core release Desktop embeds. Keep CORE_VERSION in src/lib.rs in step.
-bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.21.1", default-features = false }
+bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.21.2", default-features = false }
 # The key file format, for exporting the device key as contents (key_export.rs).
-bubblepaw-remote = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.21.1" }
+bubblepaw-remote = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.21.2" }
 serde_json = "1"
 tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
 zeroize = "1"
@@ -37,7 +37,7 @@ tokio-tungstenite = { version = "0.30", default-features = false, features = ["r
 tempfile = "3"
 # The host side of the remote-only tests; it turns the SDK's `host` feature on
 # for test builds only.
-bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.21.1", features = ["host"] }
+bubblepaw-sdk = { git = "https://github.com/BubbleBuffer/BubblePaw-Core", tag = "v0.21.2", features = ["host"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
